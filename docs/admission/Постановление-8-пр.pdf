@@ -1,0 +1,729 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru-RU">
+<head profile="http://gmpg.org/xfn/11">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta 
+	name="sputnik-verification" 
+	content="r2mYhUa3AbtK24y1"
+/>
+<title>КГБ ПОУ ХПЭТ</title>
+<link rel="stylesheet" href="https://khpet27.ru/wp-content/themes/Wordpress1_school_template/style.css" type="text/css" media="screen" />
+<!--[if IE 6]><link rel="stylesheet" href="https://khpet27.ru/wp-content/themes/Wordpress1_school_template/style.ie6.css" type="text/css" media="screen" /><![endif]-->
+<!--[if IE 7]><link rel="stylesheet" href="https://khpet27.ru/wp-content/themes/Wordpress1_school_template/style.ie7.css" type="text/css" media="screen" /><![endif]-->
+<link rel="pingback" href="https://khpet27.ru/xmlrpc.php" />
+<meta name='robots' content='max-image-preview:large' />
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<link rel="alternate" type="application/rss+xml" title="КГБ ПОУ ХПЭТ &raquo; Лента" href="https://khpet27.ru/feed/" />
+<link rel="alternate" type="application/rss+xml" title="КГБ ПОУ ХПЭТ &raquo; Лента комментариев" href="https://khpet27.ru/comments/feed/" />
+<script type="text/javascript">
+/* <![CDATA[ */
+window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16.0.1\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16.0.1\/svg\/","svgExt":".svg","source":{"concatemoji":"https:\/\/khpet27.ru\/wp-includes\/js\/wp-emoji-release.min.js?ver=6.8.3"}};
+/*! This file is auto-generated */
+!function(s,n){var o,i,e;function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(o,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data),a=(e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0),new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data));return t.every(function(e,t){return e===a[t]})}function u(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);for(var n=e.getImageData(16,16,1,1),a=0;a<n.data.length;a++)if(0!==n.data[a])return!1;return!0}function f(e,t,n,a){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!a(e,"\ud83e\udedf")}return!1}function g(e,t,n,a){var r="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):s.createElement("canvas"),o=r.getContext("2d",{willReadFrequently:!0}),i=(o.textBaseline="top",o.font="600 32px Arial",{});return e.forEach(function(e){i[e]=t(o,e,n,a)}),i}function t(e){var t=s.createElement("script");t.src=e,t.defer=!0,s.head.appendChild(t)}"undefined"!=typeof Promise&&(o="wpEmojiSettingsSupports",i=["flag","emoji"],n.supports={everything:!0,everythingExceptFlag:!0},e=new Promise(function(e){s.addEventListener("DOMContentLoaded",e,{once:!0})}),new Promise(function(t){var n=function(){try{var e=JSON.parse(sessionStorage.getItem(o));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+g.toString()+"("+[JSON.stringify(i),f.toString(),p.toString(),u.toString()].join(",")+"));",a=new Blob([e],{type:"text/javascript"}),r=new Worker(URL.createObjectURL(a),{name:"wpTestEmojiSupports"});return void(r.onmessage=function(e){c(n=e.data),r.terminate(),t(n)})}catch(e){}c(n=g(i,f,p,u))}t(n)}).then(function(e){for(var t in e)n.supports[t]=e[t],n.supports.everything=n.supports.everything&&n.supports[t],"flag"!==t&&(n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&n.supports[t]);n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&!n.supports.flag,n.DOMReady=!1,n.readyCallback=function(){n.DOMReady=!0}}).then(function(){return e}).then(function(){var e;n.supports.everything||(n.readyCallback(),(e=n.source||{}).concatemoji?t(e.concatemoji):e.wpemoji&&e.twemoji&&(t(e.twemoji),t(e.wpemoji)))}))}((window,document),window._wpemojiSettings);
+/* ]]> */
+</script>
+<style id='wp-emoji-styles-inline-css' type='text/css'>
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+</style>
+<link rel='stylesheet' id='wp-block-library-css' href='https://khpet27.ru/wp-includes/css/dist/block-library/style.min.css?ver=6.8.3' type='text/css' media='all' />
+<style id='classic-theme-styles-inline-css' type='text/css'>
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+</style>
+<style id='global-styles-inline-css' type='text/css'>
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+</style>
+<link rel='stylesheet' id='css-style-css' href='https://khpet27.ru/wp-content/plugins/comfortable-reading/css/custom.css?ver=6.8.3' type='text/css' media='all' />
+<link rel='stylesheet' id='fancybox-css' href='https://khpet27.ru/wp-content/plugins/easy-fancybox/fancybox/1.5.4/jquery.fancybox.min.css?ver=6.8.3' type='text/css' media='screen' />
+<style id='fancybox-inline-css' type='text/css'>
+#fancybox-outer{background:#ffffff}#fancybox-content{background:#ffffff;border-color:#ffffff;color:#000000;}#fancybox-title,#fancybox-title-float-main{color:#fff}
+</style>
+<script type="text/javascript" src="https://khpet27.ru/wp-includes/js/jquery/jquery.min.js?ver=3.7.1" id="jquery-core-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1" id="jquery-migrate-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/jquery-vertical-accordion-menu/js/jquery.hoverIntent.minified.js?ver=6.8.3" id="jqueryhoverintent-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/jquery-vertical-accordion-menu/js/jquery.cookie.js?ver=6.8.3" id="jquerycookie-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/jquery-vertical-accordion-menu/js/jquery.dcjqaccordion.2.9.js?ver=6.8.3" id="dcjqaccordion-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/wp-yandex-metrika/assets/YmEc.min.js?ver=1.2.2" id="wp-yandex-metrika_YmEc-js"></script>
+<script type="text/javascript" id="wp-yandex-metrika_YmEc-js-after">
+/* <![CDATA[ */
+window.tmpwpym={datalayername:'dataLayer',counters:JSON.parse('[{"number":"96806054","webvisor":"1"}]'),targets:JSON.parse('[]')};
+/* ]]> */
+</script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/wp-yandex-metrika/assets/frontend.min.js?ver=1.2.2" id="wp-yandex-metrika_frontend-js"></script>
+<link rel="https://api.w.org/" href="https://khpet27.ru/wp-json/" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://khpet27.ru/xmlrpc.php?rsd" />
+<meta name="cdp-version" content="1.5.1" /><script type="text/javascript" src="https://khpet27.ru/wp-includes/js/tw-sack.min.js?ver=1.6.1" id="sack-js"></script>
+        <!-- WP DS Blog Map Function -->
+        <link rel="stylesheet" href="https://khpet27.ru/wp-content/plugins/wp-ds-blog-map/wp-ds-blogmap.css" type="text/css" media="screen" />
+                <!-- END WP DS Blog Map Function -->
+<meta name="verification" content="f612c7d25f5690ad41496fcfdbf8d1" />        <!-- Yandex.Metrica counter -->
+        <script type="text/javascript">
+            (function (m, e, t, r, i, k, a) {
+                m[i] = m[i] || function () {
+                    (m[i].a = m[i].a || []).push(arguments)
+                };
+                m[i].l = 1 * new Date();
+                k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
+            })
+
+            (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+            ym("96806054", "init", {
+                clickmap: true,
+                trackLinks: true,
+                accurateTrackBounce: true,
+                webvisor: true,
+                ecommerce: "dataLayer",
+                params: {
+                    __ym: {
+                        "ymCmsPlugin": {
+                            "cms": "wordpress",
+                            "cmsVersion":"6.8",
+                            "pluginVersion": "1.2.2",
+                            "ymCmsRip": "1597463007"
+                        }
+                    }
+                }
+            });
+        </script>
+        <!-- /Yandex.Metrica counter -->
+        <link rel="icon" href="https://khpet27.ru/wp-content/uploads/2024/10/cropped-Знак1-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://khpet27.ru/wp-content/uploads/2024/10/cropped-Знак1-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://khpet27.ru/wp-content/uploads/2024/10/cropped-Знак1-180x180.png" />
+<meta name="msapplication-TileImage" content="https://khpet27.ru/wp-content/uploads/2024/10/cropped-Знак1-270x270.png" />
+<script type="text/javascript" src="https://khpet27.ru/wp-content/themes/Wordpress1_school_template/script.js"></script>
+</head>
+<body class="error404 wp-theme-Wordpress1_school_template">
+<div id="art-page-background-middle-texture">
+<div id="art-main">
+    <div class="cleared reset-box"></div>
+    <div class="art-box art-sheet">
+        <div class="art-box-body art-sheet-body"> 
+            <div class="art-header">
+               <div class="art-logo"></div>
+    <div class="tel">680006, г. Хабаровск, ул. Краснореченская, д.145 <br>Тел.:(4212) 54-43-59<br>Режим работы: ПН-ПТ 08:30 - 17:00    Перерыв 12:30-13:00<br>СБ 09:00-13:00 <br>Горячая линия по вопросам приема инвалидов и лиц с ОВЗ (4212) 54-48-32 <br>Приёмная комиссия: +79142101067 <!--<a href="https://forms.yandex.ru/u/68515fac50569021a051991d" class="button">Записаться на приём </a>-->
+<br><!--С ПН по ПТ с 9:00 до 16:00. В субботу с 9:00 до 13:00--></div>
+    <!--<div class="register"><a href="wp-login.php">Вход</a> <a href="wp-register.php">Регистрация</a></div>-->
+                <div class="art-bar art-nav">
+                    <div class="art-nav-outer">
+                    <div class="art-nav-wrapper">
+                    <div class="art-nav-inner">
+                	
+<ul class="art-hmenu">
+	<li class="menu-item-4245"><a href="https://khpet27.ru" title="Главная">Главная</a>
+	<ul>
+		<li class="menu-item-23933"><a href="https://khpet27.ru/glavnaya/kontakty-i-obratnaya-svyaz/" title="Контакты">Контакты</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-18"><a href="https://khpet27.ru/o-texnikume/" title="О техникуме">О техникуме</a>
+	<ul>
+		<li class="menu-item-45033"><a href="https://khpet27.ru/o-texnikume/direktor/" title="Директор">Директор</a>
+		</li>
+		<li class="menu-item-193"><a href="https://khpet27.ru/o-texnikume/istoriya-texnikuma/" title="История техникума">История техникума</a>
+		</li>
+		<li class="menu-item-195"><a href="https://khpet27.ru/o-texnikume/direktori-texnikuma/" title="Директора техникума">Директора техникума</a>
+		</li>
+		<li class="menu-item-3220"><a href="https://khpet27.ru/o-texnikume/muzej-istorii-xpet/" title="Музей истории ХПЭТ">Музей истории ХПЭТ</a>
+		</li>
+		<li class="menu-item-38286"><a href="https://bus.gov.ru/info-card/299772" title="Техникум на сайте bus.gov.ru">Техникум на сайте bus.gov.ru</a>
+		</li>
+		<li class="menu-item-13024"><a href="https://khpet27.ru/o-texnikume/vakansii/" title="Вакансии техникума">Вакансии техникума</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-20"><a href="#" title="Абитуриенту">Абитуриенту</a>
+	<ul>
+		<li class="menu-item-21924"><a href="https://khpet27.ru/abiturientu/specialnosti-i-professii-tekhnikuma/" title="Специальности и профессии техникума">Специальности и профессии техникума</a>
+		</li>
+		<li class="menu-item-14444"><a href="https://khpet27.ru/abiturientu/plan-priema/" title="План и правила приема">План и правила приема</a>
+		</li>
+		<li class="menu-item-1305"><a href="https://khpet27.ru/abiturientu/informaciya-o-priemnoj-komissii/" title="Режим работы приемной комиссии">Режим работы приемной комиссии</a>
+		</li>
+		<li class="menu-item-14451"><a href="https://khpet27.ru/abiturientu/obuchenie-po-dogovoram-ob-okazanii-platnyx-obrazovatelnyx-uslug/" title="Обучение по договорам об оказании платных образовательных услуг">Обучение по договорам об оказании&hellip;</a>
+		</li>
+		<li class="menu-item-14455"><a href="https://khpet27.ru/abiturientu/vstupitelnye-ispytaniya/" title="Вступительные испытания">Вступительные испытания</a>
+		</li>
+		<li class="menu-item-14460"><a href="https://khpet27.ru/abiturientu/dokumenty-dlya-postupleniya/" title="Документы для поступления">Документы для поступления</a>
+		</li>
+		<li class="menu-item-14466"><a href="https://khpet27.ru/abiturientu/priem-na-obuchenie-lic-s-ogranichennymi-vozmozhnostyami-zdorovya/" title="Прием на обучение лиц с ограниченными возможностями здоровья">Прием на обучение лиц с ограниченными&hellip;</a>
+		</li>
+		<li class="menu-item-14470"><a href="https://khpet27.ru/abiturientu/medicinskij-osmotr/" title="Медицинский осмотр">Медицинский осмотр</a>
+		</li>
+		<li class="menu-item-4884"><a href="https://khpet27.ru/abiturientu/informaciya-o-kolichestve-mest-v-obshhezhitii/" title="Общежитие">Общежитие</a>
+		</li>
+		<li class="menu-item-14497"><a href="https://khpet27.ru/abiturientu/pamyatka-abiturientu/" title="Памятка абитуриенту">Памятка абитуриенту</a>
+		</li>
+		<li class="menu-item-40633"><a href="https://khpet27.ru/abiturientu/celevoe-obuchenie/" title="Целевое обучение">Целевое обучение</a>
+		</li>
+		<li class="menu-item-14507"><a href="https://khpet27.ru/abiturientu/den-otkrytyx-dverej/" title="День открытых дверей">День открытых дверей</a>
+		</li>
+		<li class="menu-item-4408"><a href="https://khpet27.ru/abiturientu/obratnaya-svyaz/" title="Вопрос-ответ">Вопрос-ответ</a>
+		</li>
+		<li class="menu-item-14863"><a href="https://khpet27.ru/abiturientu/informaciya-o-kolichestve-podannyx-zayavlenij/" title="Приказы о зачислении в число обучающихся техникума">Приказы о зачислении в число обучающихся&hellip;</a>
+		</li>
+		<li class="menu-item-20837"><a href="https://khpet27.ru/abiturientu/rejjting-podannykh-zayavlenijj/" title="Рейтинг поданных заявлений">Рейтинг поданных заявлений</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-127"><a href="#" title="Студенту">Студенту</a>
+	<ul>
+		<li class="menu-item-38868"><a href="https://edu.gov.ru/press/news/#new_tab" title="Новости Мипросвещения России">Новости Мипросвещения России</a>
+		</li>
+		<li class="menu-item-162"><a href="https://khpet27.ru/studentu-2/zaochnoe-otdelenie/" title="Заочное отделение">Заочное отделение</a>
+		</li>
+		<li class="menu-item-5573"><a href="https://khpet27.ru/studentu-2/otdelenie-1/" title="Отделение ППССЗ">Отделение ППССЗ</a>
+		</li>
+		<li class="menu-item-825"><a href="https://khpet27.ru/studentu-2/biblioteka/" title="Библиотека и читальный зал">Библиотека и читальный зал</a>
+		</li>
+		<li class="menu-item-5575"><a href="https://khpet27.ru/studentu-2/otdelenie-2/" title="Отделение ППКРС">Отделение ППКРС</a>
+		</li>
+		<li class="menu-item-17893"><a href="https://khpet27.ru/studentu-2/distancionnoe-obespechenie/" title="Дистанционное обучение">Дистанционное обучение</a>
+		</li>
+		<li class="menu-item-21363"><a href="#" title="Спортивная жизнь">Спортивная жизнь</a>
+		<ul>
+			<li class="menu-item-17083"><a href="https://khpet27.ru/studentu-2/sportivnaya-zhizni/gto-2/" title="ВФСК ГТО">ВФСК ГТО</a>
+			</li>
+			<li class="menu-item-19903"><a href="https://khpet27.ru/studentu-2/sportivnaya-zhizni/sportivnyjj-klub/" title="Спортивный клуб">Спортивный клуб</a>
+			</li>
+		</ul>
+		</li>
+		<li class="menu-item-16195"><a href="https://khpet27.ru/studentu-2/kruzhki-i-sekcii/" title="Кружки и секции">Кружки и секции</a>
+		</li>
+		<li class="menu-item-32204"><a href="https://khpet27.ru/studentu-2/finansovaya-gramotnost/" title="Финансовая грамотность">Финансовая грамотность</a>
+		</li>
+		<li class="menu-item-26536"><a href="https://khpet27.ru/studentu-2/gosudarstvennaya-itogovaya-attestaciya/" title="Государственная итоговая аттестация">Государственная итоговая аттестация</a>
+		</li>
+		<li class="menu-item-14453"><a href="https://khpet27.ru/studentu-2/zayavlenie-o-vydache-dokumentov/" title="Образцы документов">Образцы документов</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-10601"><a href="#" title="Трудоустройство">Трудоустройство</a>
+	<ul>
+		<li class="menu-item-35796"><a href="https://khpet27.ru/trudoustrojstvo/meropriyatiya/" title="Мероприятия центра">Мероприятия центра</a>
+		</li>
+		<li class="menu-item-879"><a href="https://khpet27.ru/trudoustrojstvo/otdel-po-trudoustrojstvu-vypusknikov/" title="Центр профориентации и трудоустройства">Центр профориентации и трудоустройства</a>
+		</li>
+		<li class="menu-item-41653"><a href="https://khpet27.ru/trudoustrojstvo/monitoring-trudoustrojjstva-vypusknikov/" title="Мониторинг трудоустройства выпускников">Мониторинг трудоустройства выпускников</a>
+		</li>
+		<li class="menu-item-887"><a href="https://khpet27.ru/trudoustrojstvo/rabotodatelyu/" title="Работодателю">Работодателю</a>
+		</li>
+		<li class="menu-item-901"><a href="https://khpet27.ru/trudoustrojstvo/vypusknikam-i-studentam/" title="Выпускнику">Выпускнику</a>
+		<ul>
+			<li class="menu-item-34268"><a href="https://khpet27.ru/trudoustrojstvo/vypusknikam-i-studentam/baza-stazhirovok/" title="База стажировок">База стажировок</a>
+			</li>
+			<li class="menu-item-34265"><a href="https://khpet27.ru/trudoustrojstvo/vypusknikam-i-studentam/partnery/" title="партнеры">партнеры</a>
+			</li>
+		</ul>
+		</li>
+		<li class="menu-item-7163"><a href="https://khpet27.ru/trudoustrojstvo/sotrudnichestvo-i-otchety/" title="Сотрудничество">Сотрудничество</a>
+		</li>
+		<li class="menu-item-16638"><a href="https://khpet27.ru/trudoustrojstvo/nashi-vypuskniki/" title="Наши выпускники">Наши выпускники</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-21360"><a href="#" title="Деятельность">Деятельность</a>
+	<ul>
+		<li class="menu-item-24"><a href="https://khpet27.ru/deyatelnost/prepodavatelyu/" title="Методическая работа">Методическая работа</a>
+		</li>
+		<li class="menu-item-19774"><a href="https://khpet27.ru/deyatelnost/professionalnye-standarty/" title="Профессиональные стандарты">Профессиональные стандарты</a>
+		</li>
+		<li class="menu-item-21778"><a href="https://khpet27.ru/deyatelnost/demonstracionnyjj-ehkzamen/" title="Демонстрационный экзамен">Демонстрационный экзамен</a>
+		</li>
+		<li class="menu-item-12651"><a href="https://khpet27.ru/deyatelnost/dop-obrazovanie/" title="Дополнительное образование">Дополнительное образование</a>
+		</li>
+		<li class="menu-item-41748"><a href="https://khpet27.ru/deyatelnost/nastavniki/" title="СНО">СНО</a>
+		</li>
+		<li class="menu-item-21808"><a href="https://khpet27.ru/deyatelnost/malyjj-chempionat-molodye-professionaly/" title="Малый чемпионат &quot;Профессионалы&quot;">Малый чемпионат&hellip;</a>
+		</li>
+		<li class="menu-item-39803"><a href="https://khpet27.ru/deyatelnost/vospitatelnaya-rabota/" title="Воспитательная работа">Воспитательная работа</a>
+		</li>
+		<li class="menu-item-16462"><a href="https://khpet27.ru/deyatelnost/nauchno-issledovatelskaya-deyatelnost/" title="Студенческие научные общества">Студенческие научные общества</a>
+		</li>
+		<li class="menu-item-18696"><a href="https://khpet27.ru/deyatelnost/psixologo-pedagogicheskoe-soprovozhdenie/" title="Психолого-педагогическое сопровождение">Психолого-педагогическое сопровождение</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-17862"><a href="#" title="БПОО">БПОО</a>
+	<ul>
+		<li class="menu-item-16309"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/resursnyj-centr/" title="Центр профориентационной работы с обучающимися с инвалидностью и ОВЗ">Центр профориентационной работы с&hellip;</a>
+		</li>
+		<li class="menu-item-33860"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/virtualnaya-platforma-karernykh-strategijj-dlya-invalidov-i-lic-s-ovz/" title="Виртуальная платформа карьерных стратегий для инвалидов и лиц с ОВЗ">Виртуальная платформа карьерных&hellip;</a>
+		</li>
+		<li class="menu-item-38085"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/psikhologo-pedagogicheskoe-soprovozhdenie-obuchayushhikhsya-s-invalidnostyu-i-ovz/" title="Психолого-педагогическое сопровождение обучающихся с инвалидностью и ОВЗ">Психолого-педагогическое сопровождение&hellip;</a>
+		</li>
+		<li class="menu-item-20016"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/ehlektronnyjj-pasport-dostupnosti-uchrezhdeniya/" title="Электронный паспорт доступности учреждения">Электронный паспорт доступности&hellip;</a>
+		</li>
+		<li class="menu-item-19107"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/meropriyatiya-centra/" title="Мероприятия центра">Мероприятия центра</a>
+		</li>
+		<li class="menu-item-16625"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/informacionnoe-soprovozhdenie/" title="Информационное сопровождение">Информационное сопровождение</a>
+		</li>
+		<li class="menu-item-21687"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/zashhita-prav-invalidov/" title="Защита прав инвалидов">Защита прав инвалидов</a>
+		</li>
+		<li class="menu-item-20881"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/proforientaciya/" title="Профориентация">Профориентация</a>
+		</li>
+		<li class="menu-item-34094"><a href="https://khpet27.ru/bazovaya-organizaciya-po-realizacii-inklyuzivnogo-obrazovaniya/partnery/" title="Партнеры">Партнеры</a>
+		</li>
+	</ul>
+	</li>
+	<li class="menu-item-39088"><a href="https://khpet27.ru/novosti-4/" title="Новости">Новости</a>
+	</li>
+</ul>
+                    </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="cleared reset-box"></div>
+            </div>
+            <div class="cleared reset-box"></div>
+<div class="art-layout-wrapper">
+    <div class="art-content-layout">
+        <div class="art-content-layout-row">
+            <div class="art-layout-cell art-content">
+			
+
+
+			<div class="art-box art-post">
+	    <div class="art-box-body art-post-body">
+	            <div class="art-post-inner art-article">
+	            <!--<h2 class="art-postheader">Не найдено</h2> -->
+	                <div class="art-postcontent">
+	                    <!-- article-content -->
+	                    <p class="center">Извините, но запрошенную вами страницу найти не удалось. Попробуйте найти её с помощью поиска.</p>
+Поиск по сайту:
+<form class="art-search" method="get" name="searchform" action="https://khpet27.ru/">
+  <div><input class="art-search-text" name="s" type="text" value="" /></div>
+  <input class="art-search-button" type="submit" value="" />       
+</form><script type="text/javascript">jQuery('div.art-content input[name="s"]').focus();</script>	                    <!-- /article-content -->
+	                </div>
+	                <div class="cleared"></div>
+	               <!--  -->
+	            </div>
+			<div class="cleared"></div>
+	    </div>
+	</div>
+	
+				
+
+
+              <div class="cleared"></div>
+            </div>
+            <div class="art-layout-cell art-sidebar1">
+              <div class="art-box art-block widget widget_wp_cr_plugin" id="wp_cr_plugin-4">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body"><div id="cr_widget"><a href="#" id="cr_version_link">ВЕРСИЯ ДЛЯ СЛАБОВИДЯЩИХ</a></div>		<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-23">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><a><img class="aligncenter" src="https://khpet27.ru/wp-content/uploads/2024/12/почта.png" title="pochta" width="290" height="60"/></a>
+</div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_search" id="search-2">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">Поиск по сайту:
+<form class="art-search" method="get" name="searchform" action="https://khpet27.ru/">
+  <div><input class="art-search-text" name="s" type="text" value="" /></div>
+  <input class="art-search-button" type="submit" value="" />       
+</form>		<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_block widget_text" id="block-15">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">
+<p>Ответственный исполнитель за официальный сайт ПОО: Хасанов Родион Анварович<br>Администратор официального сайта: Рылова Алёна Денисовна<br>Почта: <a href="mailto:webmaster@khpet27.ru">webmaster@khpet27.ru</a></p>
+		<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-21">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><div class="val"><h2><span style="color: #008cf0; font-family: Helvetica;">Сведения об образовательной организации:</span></h2></div></div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget " id="dc_jqaccordion_widget-4">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">		
+		<div class="dcjq-accordion" id="dc_jqaccordion_widget-4-item">
+		
+			<ul id="menu-osnovnye-svedeniya" class="menu"><li id="menu-item-9658" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-9658"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/osnovnye-svedeniya/">Основные сведения</a>
+<ul class="sub-menu">
+	<li id="menu-item-9638" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9638"><a href="https://khpet27.ru/o-texnikume/">О техникуме</a></li>
+	<li id="menu-item-16537" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-16537"><a href="https://khpet27.ru/rezhim-i-grafik-raboty/">Режим и график работы</a></li>
+	<li id="menu-item-23936" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-23936"><a href="https://khpet27.ru/glavnaya/kontakty-i-obratnaya-svyaz/">Контакты</a></li>
+	<li id="menu-item-28037" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-28037"><a href="https://khpet27.ru/mesta-osushhestvleniya-obrazovatelnojj-deyatelnosti/">Места осуществления образовательной деятельности</a></li>
+	<li id="menu-item-41602" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-41602"><a href="https://khpet27.ru/akkreditaciya-obrazovatelnogo-uchrezhdeniya/">Лицензия на осуществление образовательной деятельности и государственная аккредитация образовательной деятельности</a></li>
+	<li id="menu-item-43309" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-43309"><a href="https://khpet27.ru/okhrana-truda/">Охрана труда</a></li>
+</ul>
+</li>
+<li id="menu-item-21353" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-21353"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/o-strukturnyx-porazdeleniyax/">Структура и органы управления образовательной организацией</a></li>
+<li id="menu-item-9656" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-9656"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/dokumenty/">Документы</a>
+<ul class="sub-menu">
+	<li id="menu-item-12492" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-12492"><a href="https://khpet27.ru/ustav-texnikuma/">Устав техникума</a></li>
+	<li id="menu-item-12850" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-12850"><a href="https://khpet27.ru/akkreditaciya-obrazovatelnogo-uchrezhdeniya/">Свидетельство о государственной аккредитации</a></li>
+	<li id="menu-item-28916" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-28916"><a href="https://khpet27.ru/wp-content/uploads/2025/01/Правила-внутреннего-распорядка.pdf">Правила внутреннего распорядка обучающихся</a></li>
+	<li id="menu-item-28923" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-28923"><a href="http://khpet27.ru/wp-content/uploads/2021/01/Правила_ВТР_2021_.pdf">Правила внутреннего трудового распорядка</a></li>
+	<li id="menu-item-27035" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-27035"><a href="https://khpet27.ru/wp-content/uploads/2026/03/ОТЧЁТ-по-САМООБСЛЕДОВАНИЮ-2024-2025.pdf">Отчет о результатах самообследования</a></li>
+	<li id="menu-item-18028" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-18028"><a href="https://khpet27.ru/gosudarstvennyj-kontrol/">Предписания органов, осуществляющих государственный контроль (надзор) в сфере образования</a></li>
+	<li id="menu-item-9643" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9643"><a href="https://khpet27.ru/lokalnye-normativno-pravovye-akty/">Локальные нормативно-правовые акты</a></li>
+	<li id="menu-item-23722" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-23722"><a href="http://khpet27.ru/wp-content/uploads/2021/07/Программа_развития_2021-2024.pdf">Программа развития техникума</a></li>
+	<li id="menu-item-45166" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-45166"><a href="https://khpet27.ru/attestaciya/">Аттестация</a></li>
+</ul>
+</li>
+<li id="menu-item-9614" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-9614"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/obrazovanie/">Образование</a>
+<ul class="sub-menu">
+	<li id="menu-item-17265" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17265"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/realizuemye-obrazovatelnye-programmy/">Образовательные стандарты</a></li>
+	<li id="menu-item-17870" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17870"><a href="https://khpet27.ru/opisanie-obrazovatelnyx-programm/">Описание образовательных программ</a></li>
+	<li id="menu-item-18575" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-18575"><a href="https://khpet27.ru/kalendarnye-uchebnye-grafiki/">Календарные учебные графики</a></li>
+	<li id="menu-item-17873" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17873"><a href="https://khpet27.ru/metodicheskie-i-inye-dokumenty-dlya-obespecheniya-obrazovatelnogo-processa/">Методические и иные документы для обеспечения образовательного процесса</a></li>
+	<li id="menu-item-16628" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-16628"><a href="https://khpet27.ru/adaptirovannye-obrazovatelnye-programmy/">Адаптированные образовательные программы</a></li>
+	<li id="menu-item-39413" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-39413"><a href="https://khpet27.ru/chislennost-obuchayushhikhsya/">Численность обучающихся</a></li>
+	<li id="menu-item-32597" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-32597"><a href="http://khpet27.ru/wp-content/uploads/2012/04/ПОЛОЖЕНИЕ-язык-образования-подпись-ЭЦП.pdf">О языках образования</a></li>
+	<li id="menu-item-12345" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-12345"><a href="https://khpet27.ru/o-rabote-priemnoj-komissii/">О результатах приема, перевода, восстановления и отчисления за 2025/2026 год</a></li>
+	<li id="menu-item-28924" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-28924"><a href="https://khpet27.ru/akkreditaciya-obrazovatelnogo-uchrezhdeniya/">Лицензия на осуществление образовательной деятельности</a></li>
+</ul>
+</li>
+<li id="menu-item-9669" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9669"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/rukovodstvo-2/">Руководство</a></li>
+<li id="menu-item-41350" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-41350"><a href="https://khpet27.ru/opisanie-obrazovatelnyx-programm/">Педагогический состав</a>
+<ul class="sub-menu">
+	<li id="menu-item-17649" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-17649"><a href="https://khpet27.ru/wp-content/uploads/2026/02/СВЕДЕНИЯ-ПЕД.РАБОТНИКИ-01.09.2025-2026.docx">Педагогические работники</a></li>
+	<li id="menu-item-16618" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-16618"><a href="https://khpet27.ru/specialisty-soprovozhdeniya/">Специалисты сопровождения инвалидов и лиц с ОВЗ</a></li>
+	<li id="menu-item-19510" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-19510"><a href="https://khpet27.ru/wp-content/uploads/2024/11/ПРЕПОДАВАТЕЛИ-ПРАКТИКИ-1-дополнение-по-Коржук-НС-11.docx">Сведения о преподавателях-практиках</a></li>
+</ul>
+</li>
+<li id="menu-item-21357" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-21357"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/">Материально-техническое обеспечение и оснащенность образовательного процесса. Доступная среда</a>
+<ul class="sub-menu">
+	<li id="menu-item-19185" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-19185"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/informaciya-ob-usloviyakh-obucheniya-invalidov-i-lic-s-ovz/">Доступная среда</a></li>
+	<li id="menu-item-19643" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-19643"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/kabinety-i-laboratorii/">Кабинеты и лаборатории</a></li>
+	<li id="menu-item-9626" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9626"><a href="https://khpet27.ru/uchebno-proizvodstvennye-masterskie/">Учебно-производственные мастерские</a></li>
+	<li id="menu-item-38049" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-38049"><a href="https://cloud.mail.ru/public/ivYy/R3MHZGLS8">Медиацентр</a></li>
+	<li id="menu-item-9630" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9630"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/sportivnaya-baza/">Спортивная база</a></li>
+	<li id="menu-item-9618" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9618"><a href="https://khpet27.ru/studentu-2/biblioteka/">Библиотека и читальный зал</a></li>
+	<li id="menu-item-18037" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-18037"><a href="https://khpet27.ru/aktovyj-zal/">Актовый зал</a></li>
+	<li id="menu-item-19149" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-19149"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/sensornaya-komnata/">Сенсорная комната</a></li>
+	<li id="menu-item-18072" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-18072"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/sredstva-obucheniya/">Средства обучения</a></li>
+	<li id="menu-item-17879" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17879"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/sredstva-obucheniya-i-vospitaniya/">Средства воспитания</a></li>
+	<li id="menu-item-9631" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9631"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/stolovaya/">Обеспечение питанием</a></li>
+	<li id="menu-item-9620" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9620"><a href="https://khpet27.ru/medpunkt/">Охрана здоровья</a></li>
+	<li id="menu-item-9619" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9619"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/kompyuternyj-centr/">Информационные системы и информационно-телекоммуникационные сети</a></li>
+	<li id="menu-item-17882" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17882"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/elektronnye-obrazovatelnye-resursy/">Электронные образовательные ресурсы</a></li>
+	<li id="menu-item-9629" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9629"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/materialno-tekhnicheskoe-obespechenie-i-osnashhennost-obrazovatelnogo-processa/poligrafiya/">Отдел типографии</a></li>
+</ul>
+</li>
+<li id="menu-item-28931" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-28931"><a href="https://khpet27.ru/deyatelnost/oplata-obuchenie/">Платные образовательные услуги</a></li>
+<li id="menu-item-21350" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-21350"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/finansovo-khozyajjstvennaya-deyatelnost/">Финансово-хозяйственная деятельность</a></li>
+<li id="menu-item-17266" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17266"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/vakantnye-mesta-dlya-perevoda/">Вакантные места для приёма (перевода) обучающихся</a></li>
+<li id="menu-item-21356" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-21356"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/stipendialnoe-obespechenie/">Стипендии и меры поддержки обучающихся</a>
+<ul class="sub-menu">
+	<li id="menu-item-17885" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-17885"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/stipendialnoe-obespechenie/">Стипендии и иные виды материальной поддержки</a></li>
+	<li id="menu-item-9641" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9641"><a href="https://khpet27.ru/abiturientu/informaciya-o-kolichestve-mest-v-obshhezhitii/">Предоставление общежития</a></li>
+	<li id="menu-item-9617" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-9617"><a href="https://khpet27.ru/trudoustrojstvo/otdel-po-trudoustrojstvu-vypusknikov/">Трудоустройство</a></li>
+</ul>
+</li>
+<li id="menu-item-33893" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-33893"><a href="https://khpet27.ru/organizaciya-pitaniya-v-tekhnikume/">Организация питания в образовательной организации</a></li>
+<li id="menu-item-28045" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-28045"><a href="https://khpet27.ru/mezhdunarodnoe-sotrudnichestvo/">Международное сотрудничество</a></li>
+<li id="menu-item-23929" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-23929"><a href="https://khpet27.ru/grafik-lichnogo-priema-grazhdan/">Обращения граждан</a></li>
+<li id="menu-item-34696" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-34696"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/dokumenty/gos-zadaniya/">Гос. задания</a></li>
+<li id="menu-item-44467" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children menu-item-44467"><a href="https://khpet27.ru/klyuchevye-proekty/">Ключевые проекты</a>
+<ul class="sub-menu">
+	<li id="menu-item-35572" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-35572"><a href="https://khpet27.ru/federalnaya-pilotnaya-ploshhadka-institut-razvitiya-professionalnogo-obrazovaniya/">Федеральная пилотная площадка &#171;Институт развития профессионального образования&#187;</a></li>
+	<li id="menu-item-38556" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-38556"><a href="https://khpet27.ru/svedeniya-ob-obrazovatelnojj-organizacii/dokumenty/profilaktika-prestuplenijj-svyazannykh-s-ispolzovaniem-seti-internet-i-sredstv-mobilnojj-svyazi/">Профилактика преступлений, связанных с использованием сети &#171;интернет&#187; и средств мобильной связи.</a></li>
+	<li id="menu-item-39029" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-39029"><a href="https://zakupki.gov.ru/epz/contract/contractCard/common-info.html?reestrNumber=1771047437523000107">Карточка контракта</a></li>
+	<li id="menu-item-41092" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-41092"><a href="https://khpet27.ru/uchebnyjj-proizvodstvennyjj-kompleks/">Учебный производственный комплекс</a></li>
+</ul>
+</li>
+<li id="menu-item-38865" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-38865"><a href="https://khpet27.ru/?p=38885">Образовательный кредит</a></li>
+</ul>		
+		</div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-22">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><h2><center><span style="color: #008cf0; font-family: Helvetica;">Свежие новости</span></center></h2></div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_recent_entries" id="recent-posts-2">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">
+		
+		
+		<ul>
+											<li>
+					<a href="https://khpet27.ru/istoriya-moejj-strany-ehto-istoriya-moejj-semi-poka-zhiva-ehta-nit-zhiva-i-nasha-rossiya/">«История моей страны — это история моей семьи. Пока жива эта нить, жива и наша Россия»</a>
+											<span class="post-date">08.05.2026</span>
+									</li>
+											<li>
+					<a href="https://khpet27.ru/prodolzhaem-itogi-chempionata-abilimpiks-%f0%9f%94%a5/">Продолжаем итоги Чемпионата «Абилимпикс»! 🔥</a>
+											<span class="post-date">29.04.2026</span>
+									</li>
+											<li>
+					<a href="https://khpet27.ru/itogi-chempionata-khabarovskogo-kraya-abilimpiks-2026-%f0%9f%8f%86/">Итоги Чемпионата Хабаровского края «Абилимпикс» 2026! 🏆</a>
+											<span class="post-date">29.04.2026</span>
+									</li>
+					</ul>
+
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_block" id="block-17">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">
+<div class="wp-block-media-text is-stacked-on-mobile"><figure class="wp-block-media-text__media"><img fetchpriority="high" decoding="async" width="527" height="525" src="https://khpet27.ru/wp-content/uploads/2026/03/Screenshot_20260316_075852_MAX.jpg" alt="" class="wp-image-44829 size-full" srcset="https://khpet27.ru/wp-content/uploads/2026/03/Screenshot_20260316_075852_MAX.jpg 527w, https://khpet27.ru/wp-content/uploads/2026/03/Screenshot_20260316_075852_MAX-300x300.jpg 300w" sizes="(max-width: 527px) 100vw, 527px" /></figure><div class="wp-block-media-text__content">
+<p>Чат бот для педагогов, разработчик - центр Псилогия! Алгоритмы действий в кризисных ситуациях с обучающимися! Бот устроен так, что вы отвечаете на вопросы, а бот пошагово подсказывает, что делать дальше: кого уведомить, какие документы оформить. <a href="https://t.me/ForPPS_bot">https://t.me/ForPPS_bot</a></p>
+</div></div>
+		<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-9">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><div class="val"><h2><span style="color: #008cf0; font-family: Helvetica;">ПОЛЕЗНОЕ:</span></h2><p>
+<a title="Форум" href="https://khpet27.ru/?page_id=18158">Форум</a><br />
+<a title="Структура сайта" href="https://khpet27.ru/?page_id=1094">Карта сайта</a><br />
+<a title="Схема проезда" href="https://khpet27.ru/?page_id=28035">Схема проезда</a><br /> 
+<a title="Полезные ссылки" href="https://khpet27.ru/?page_id=2767">Полезные ссылки</a><br /> 
+<a title="Вопрос-ответ"  href="https://khpet27.ru/?page_id=4408">Вопрос-ответ</a><br />
+<a title="Телефонный справочник"  href="https://khpet27.ru/?page_id=23933">Телефонный справочник</a><br />
+<a title="Виртуальная экскурсия"  href="https://cloud.mail.ru/public/4kEf/3SXJ2h5WQ">Виртуальная экскурсия по техникуму</a><br />
+
+&nbsp;&nbsp;&nbsp;
+<div class="val">
+<img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2024/12/Доверие.png" title="doverie" width="260" height="260"/>
+<a href="https://khpet27.ru/?page_id=33860"><img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2022/07/1virt.jpg" title="1virt" width="290" height="142"/></a>
+&nbsp;
+<a href="https://khpet27.ru/?page_id=29536"><img class="alignleft" src="http://khpet27.ru/wp-content/uploads/2021/02/вопрос_ответ.jpg" title="vopros" width="290" height="142"/></a>
+
+&nbsp;
+<a href="https://khpet27.ru/?page_id=19903"><img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2022/05/Спортклуб.png" title="Спортклуб" width="290" height="142"/></a>
+&nbsp;
+&nbsp;<a href="https://khpet27.ru/?page_id=30630"><img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2021/08/256.png" title="lable" width="200" height="162"/></a>
+&nbsp;
+<a href="https://khpet27.ru/?p=34794"><img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2022/10/плакат-спт-e1666322891360.jpg" title="Социально-психологическое тестирование" width="290" height="345"/></a>
+<a href="https://khpet27.ru/?p=35282"><img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2022/12/p427_antiterror-300x195.jpg" title="Обеспечение анти-террористической безопасности" width="290" height="189"/></a>
+&nbsp;
+</div>
+
+
+
+
+
+
+</p></div></div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-24">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><script src='https://pos.gosuslugi.ru/bin/script.min.js'></script> <style> #js-show-iframe-wrapper{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:293px;max-width:100%;background:linear-gradient(138.4deg,#38bafe 26.49%,#2d73bc 79.45%);color:#fff;cursor:pointer}#js-show-iframe-wrapper .pos-banner-fluid *{box-sizing:border-box}#js-show-iframe-wrapper .pos-banner-fluid .pos-banner-btn_2{display:block;width:240px;min-height:56px;font-size:18px;line-height:24px;cursor:pointer;background:#0d4cd3;color:#fff;border:none;border-radius:8px;outline:0}#js-show-iframe-wrapper .pos-banner-fluid .pos-banner-btn_2:hover{background:#1d5deb}#js-show-iframe-wrapper .pos-banner-fluid .pos-banner-btn_2:focus{background:#2a63ad}#js-show-iframe-wrapper .pos-banner-fluid .pos-banner-btn_2:active{background:#2a63ad}@-webkit-keyframes fadeInFromNone{0%{display:none;opacity:0}1%{display:block;opacity:0}100%{display:block;opacity:1}}@keyframes fadeInFromNone{0%{display:none;opacity:0}1%{display:block;opacity:0}100%{display:block;opacity:1}}@font-face{font-family:LatoWebLight;src:url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Light.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Light.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Light.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:LatoWeb;src:url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Regular.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Regular.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Regular.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:LatoWebBold;src:url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Bold.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Bold.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Lato/fonts/Lato-Bold.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:RobotoWebLight;src:url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Light.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Light.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Light.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:RobotoWebRegular;src:url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Regular.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Regular.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Regular.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:RobotoWebBold;src:url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Bold.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Bold.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Roboto/Roboto-Bold.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:ScadaWebRegular;src:url(https://pos.gosuslugi.ru/bin/fonts/Scada/Scada-Regular.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Scada/Scada-Regular.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Scada/Scada-Regular.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:ScadaWebBold;src:url(https://pos.gosuslugi.ru/bin/fonts/Scada/Scada-Bold.woff2) format("woff2"),url(https://pos.gosuslugi.ru/bin/fonts/Scada/Scada-Bold.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Scada/Scada-Bold.ttf) format("truetype");font-style:normal;font-weight:400}@font-face{font-family:Geometria;src:url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria.eot);src:url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria.eot?#iefix) format("embedded-opentype"),url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria.ttf) format("truetype");font-weight:400;font-style:normal}@font-face{font-family:Geometria-ExtraBold;src:url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria-ExtraBold.eot);src:url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria-ExtraBold.eot?#iefix) format("embedded-opentype"),url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria-ExtraBold.woff) format("woff"),url(https://pos.gosuslugi.ru/bin/fonts/Geometria/Geometria-ExtraBold.ttf) format("truetype");font-weight:900;font-style:normal} </style> <style> #js-show-iframe-wrapper .bf-2{position:relative;display:grid;grid-template-columns:var(--pos-banner-fluid-2__grid-template-columns);grid-template-rows:var(--pos-banner-fluid-2__grid-template-rows);width:100%;max-width:1060px;font-family:LatoWeb,sans-serif;box-sizing:border-box}#js-show-iframe-wrapper .bf-2__decor{grid-column:var(--pos-banner-fluid-2__decor-grid-column);grid-row:var(--pos-banner-fluid-2__decor-grid-row);padding:var(--pos-banner-fluid-2__decor-padding);background:var(--pos-banner-fluid-2__bg-url) var(--pos-banner-fluid-2__bg-position) no-repeat;background-size:var(--pos-banner-fluid-2__bg-size)}#js-show-iframe-wrapper .bf-2__logo-wrap{position:absolute;top:var(--pos-banner-fluid-2__logo-wrap-top);bottom:var(--pos-banner-fluid-2__logo-wrap-bottom);right:0;display:flex;flex-direction:column;align-items:flex-end;padding:var(--pos-banner-fluid-2__logo-wrap-padding);background:#2d73bc;border-radius:var(--pos-banner-fluid-2__logo-wrap-border-radius)}#js-show-iframe-wrapper .bf-2__logo{width:128px}#js-show-iframe-wrapper .bf-2__slogan{font-family:LatoWebBold,sans-serif;font-size:var(--pos-banner-fluid-2__slogan-font-size);line-height:var(--pos-banner-fluid-2__slogan-line-height);color:#fff}#js-show-iframe-wrapper .bf-2__content{padding:var(--pos-banner-fluid-2__content-padding)}#js-show-iframe-wrapper .bf-2__description{display:flex;flex-direction:column;margin-bottom:24px}#js-show-iframe-wrapper .bf-2__text{margin-bottom:12px;font-size:24px;line-height:32px;font-family:LatoWebBold,sans-serif;color:#fff}#js-show-iframe-wrapper .bf-2__text_small{margin-bottom:0;font-size:16px;line-height:24px;font-family:LatoWeb,sans-serif}#js-show-iframe-wrapper .bf-2__btn-wrap{display:flex;align-items:center;justify-content:center} </style> <div id='js-show-iframe-wrapper'> <div class='pos-banner-fluid bf-2'> <div class='bf-2__decor'> <div class='bf-2__logo-wrap'> <img class='bf-2__logo' src='https://pos.gosuslugi.ru/bin/banner-fluid/gosuslugi-logo.svg' alt='Госуслуги' /> <div class='bf-2__slogan'>Решаем вместе</div> </div> </div> <div class='bf-2__content'> <div class='bf-2__description'> <span class='bf-2__text'> Есть вопрос? </span> <span class='bf-2__text bf-2__text_small'> Напишите нам </span> </div> <div class='bf-2__btn-wrap'> <!-- pos-banner-btn_2 не удалять; другие классы не добавлять --> <button class='pos-banner-btn_2' type='button'>Сообщить о проблеме </button> </div> </div> </div> </div> <script> (function(){ "use strict";function ownKeys(e,t){var o=Object.keys(e);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(e);if(t)n=n.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable});o.push.apply(o,n)}return o}function _objectSpread(e){for(var t=1;t<arguments.length;t++){var o=null!=arguments[t]?arguments[t]:{};if(t%2)ownKeys(Object(o),true).forEach(function(t){_defineProperty(e,t,o[t])});else if(Object.getOwnPropertyDescriptors)Object.defineProperties(e,Object.getOwnPropertyDescriptors(o));else ownKeys(Object(o)).forEach(function(t){Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(o,t))})}return e}function _defineProperty(e,t,o){if(t in e)Object.defineProperty(e,t,{value:o,enumerable:true,configurable:true,writable:true});else e[t]=o;return e}var POS_PREFIX_2="--pos-banner-fluid-2__",posOptionsInitial={"grid-template-columns":"100%","grid-template-rows":"310px auto","decor-grid-column":"initial","decor-grid-row":"initial","decor-padding":"30px 30px 0 30px","bg-url":"url('https://pos.gosuslugi.ru/bin/banner-fluid/2/banner-fluid-bg-2-small.svg')","bg-position":"calc(10% + 64px) calc(100% - 20px)","bg-size":"cover","content-padding":"0 30px 30px 30px","slogan-font-size":"20px","slogan-line-height":"32px","logo-wrap-padding":"20px 30px 30px 40px","logo-wrap-top":"0","logo-wrap-bottom":"initial","logo-wrap-border-radius":"0 0 0 80px"},setStyles=function(e,t){Object.keys(e).forEach(function(o){t.style.setProperty(POS_PREFIX_2+o,e[o])})},removeStyles=function(e,t){Object.keys(e).forEach(function(e){t.style.removeProperty(POS_PREFIX_2+e)})};function changePosBannerOnResize(){var e=document.documentElement,t=_objectSpread({},posOptionsInitial),o=document.getElementById("js-show-iframe-wrapper"),n=o?o.offsetWidth:document.body.offsetWidth;if(n>405)t["slogan-font-size"]="24px",t["logo-wrap-padding"]="30px 50px 30px 70px";if(n>500)t["grid-template-columns"]="min-content 1fr",t["grid-template-rows"]="100%",t["decor-grid-column"]="2",t["decor-grid-row"]="1",t["decor-padding"]="30px 30px 30px 0",t["content-padding"]="30px",t["bg-position"]="0% calc(100% - 70px)",t["logo-wrap-padding"]="30px 30px 24px 40px",t["logo-wrap-top"]="initial",t["logo-wrap-bottom"]="0",t["logo-wrap-border-radius"]="80px 0 0 0";if(n>585)t["bg-position"]="0% calc(100% - 6px)";if(n>800)t["bg-url"]="url('https://pos.gosuslugi.ru/bin/banner-fluid/2/banner-fluid-bg-2.svg')",t["bg-position"]="0% center";if(n>1020)t["slogan-font-size"]="32px",t["line-height"]="40px",t["logo-wrap-padding"]="30px 30px 24px 50px";setStyles(t,e)}changePosBannerOnResize(),window.addEventListener("resize",changePosBannerOnResize),window.onunload=function(){var e=document.documentElement;window.removeEventListener("resize",changePosBannerOnResize),removeStyles(posOptionsInitial,e)}; })() </script> <script>Widget("https://pos.gosuslugi.ru/form", 369312)</script></div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-25">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><h2><center> Прямая трансляция Знание.ТВ </center></h2>
+<a href="https://znanierussia.ru/s/tv"><img class="alignleft" src="https://khpet27.ru/wp-content/uploads/2023/11/znanie_tv_qr_live2.jpg" title="znanietv" width="270" height="170"/></a>
+</div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-27">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=105285264', 'ym');
+
+    ym(105285264, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/105285264" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter --></div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div><div class="art-box art-block widget widget_text" id="text-20">
+    <div class="art-box-body art-block-body"><div class="art-box art-blockcontent">
+    <div class="art-box-body art-blockcontent-body">			<div class="textwidget"><script type="text/javascript">
+       (function(d, t, p) {
+           var j = d.createElement(t); j.async = true; j.type = "text/javascript";
+           j.src = ("https:" == p ? "https:" : "http:") + "//stat.sputnik.ru/cnt.js";
+           var s = d.getElementsByTagName(t)[0]; s.parentNode.insertBefore(j, s);
+       })(document, "script", document.location.protocol);
+    </script>
+ <center><span id="sputnik-informer"></span></center></div>
+				<div class="cleared"></div>
+    </div>
+</div>		<div class="cleared"></div>
+    </div>
+</div>              <div class="cleared"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="cleared"></div>
+<html>  
+<body> 
+<div id="pd-overlay" style="display:none;">
+    <div class="pd-modal">
+        <div class="pd-icon">🇷🇺</div>
+        <h3 class="pd-title">Обработка данных</h3>
+        <p class="pd-text">Мы используем файлы cookie и обрабатываем ваши персональные данные для корректной работы сайта. Продолжая использование, вы подтверждаете свое согласие на обработку данных в соответствии с <a href="http://www.consultant.ru/document/cons_doc_LAW_61801/" target="_blank" rel="nofollow">Федеральным законом РФ от 27.07.2006 № 152-ФЗ</a>.</p>
+        <button id="pd-accept">Я СОГЛАСЕН</button>
+    </div>
+</div>
+<style>
+#pd-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,0.9);z-index:9999999;display:flex;justify-content:center;align-items:center;padding:15px;backdrop-filter:blur(4px)}
+.pd-modal{background:#fff;padding:30px;max-width:480px;width:100%;border-radius:15px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);animation:pdFadeIn 0.3s ease-out}
+.pd-icon{font-size:48px;margin-bottom:15px}.pd-title{margin:0 0 10px;font-size:22px;font-weight:700;color:#1d2327}
+.pd-text{font-size:15px;line-height:1.5;color:#50575e;margin-bottom:25px}.pd-text a{color:#ff9500;text-decoration:underline}
+#pd-accept{background-color:#ff9500;color:#fff;border:none;padding:14px 30px;font-size:16px;font-weight:bold;text-transform:uppercase;border-radius:6px;cursor:pointer;width:100%;display:block}
+#pd-accept:hover{background-color:#e68600}
+@keyframes pdFadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+    var k='pd_consent_orange_v1',o=document.getElementById('pd-overlay');
+    if(!localStorage.getItem(k)){o.style.display='flex';document.body.style.overflow='hidden'}
+    document.getElementById('pd-accept').addEventListener('click',function(){localStorage.setItem(k,'true');o.style.display='none';document.body.style.overflow='auto'});
+});
+</script>
+
+        </div>
+    </div>
+
+    <div id="footer">
+        <div class="art-footer">
+            <div class="art-footer-body">
+                <div class="art-content-layout">
+    <div class="art-content-layout-row">
+					<div class="art-layout-cell art-layout-cell-size1">
+							<div class="art-center-wrapper">
+				<div class="art-center-inner">
+						
+			<div class="art-widget widget widget_block widget_text" id="block-12"><div class="art-widget-content">
+<p></p>
+</div></div>							</div>
+				</div>
+				
+				<div class="cleared"> </div>
+			</div>
+					
+    </div>
+</div>
+	                <div class="art-footer-text">
+                    <div style="display:flex; justify-content:center; align-items:center; gap:40px; flex-wrap:wrap; padding:25px 30px;">
+  <a href="https://edu.gov.ru/" style="display:flex; align-items:center; background:#fff; border-radius:6px; padding:8px 14px;">
+    <img title="Министерство просвещения" src="https://khpet27.ru/wp-content/uploads/2024/12/2024-12-06_01-16-24.png" alt="" width="280" height="70" style="display:block; border:none; margin:0;" />
+  </a>
+  <a href="https://minobr.khabkrai.ru/" style="display:flex; align-items:center; background:#fff; border-radius:6px; padding:8px 14px;">
+    <img title="Министерство образования" src="http://khpet27.ru/wp-content/uploads/2022/03/minobr_1.jpg" alt="" width="280" height="70" style="display:block; border:none; margin:0;" />
+  </a>
+  <a href="https://www.gosuslugi.ru/" style="display:flex; align-items:center; background:#fff; border-radius:6px; padding:8px 14px;">
+    <img title="Государственные услуги" src="https://khpet27.ru/wp-content/uploads/2024/12/госуслуги.png" alt="" width="220" height="70" style="display:block; border:none; margin:0;" />
+  </a>
+</div>                 </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<div id="wp-footer">
+                <noscript>
+                <div>
+                    <img src="https://mc.yandex.ru/watch/96806054" style="position:absolute; left:-9999px;" alt=""/>
+                </div>
+            </noscript>
+            <script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"\/*"},{"not":{"href_matches":["\/wp-*.php","\/wp-admin\/*","\/wp-content\/uploads\/*","\/wp-content\/*","\/wp-content\/plugins\/*","\/wp-content\/themes\/Wordpress1_school_template\/*","\/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+			<script type="text/javascript">
+				jQuery(document).ready(function($) {
+					jQuery('#dc_jqaccordion_widget-4-item .menu').dcAccordion({
+						eventType: 'click',
+						hoverDelay: 0,
+						menuClose: false,
+						autoClose: true,
+						saveState: false,
+						autoExpand: false,
+						classExpand: 'current-menu-item',
+						classDisable: '',
+						showCount: false,
+						disableLink: true,
+						cookie: 'dc_jqaccordion_widget-4',
+						speed: 'slow'
+					});
+				});
+			</script>
+		
+			<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/comfortable-reading/js/jquery.comfortable.reading.js?ver=1.1" id="add_cr_script-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/comfortable-reading/js/jquery.cookie.js?ver=1.1" id="cr_cookie-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/easy-fancybox/vendor/purify.min.js?ver=6.8.3" id="fancybox-purify-js"></script>
+<script type="text/javascript" id="jquery-fancybox-js-extra">
+/* <![CDATA[ */
+var efb_i18n = {"close":"\u0417\u0430\u043a\u0440\u044b\u0442\u044c","next":"\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439","prev":"\u041f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0438\u0439","startSlideshow":"\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u0441\u043b\u0430\u0439\u0434-\u0448\u043e\u0443","toggleSize":"\u0420\u0430\u0437\u043c\u0435\u0440 \u0442\u0443\u043c\u0431\u043b\u0435\u0440\u0430"};
+/* ]]> */
+</script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/easy-fancybox/fancybox/1.5.4/jquery.fancybox.min.js?ver=6.8.3" id="jquery-fancybox-js"></script>
+<script type="text/javascript" id="jquery-fancybox-js-after">
+/* <![CDATA[ */
+var fb_timeout, fb_opts={'autoScale':true,'showCloseButton':true,'width':560,'height':340,'margin':20,'pixelRatio':'false','padding':10,'centerOnScroll':false,'enableEscapeButton':true,'speedIn':300,'speedOut':300,'overlayShow':true,'hideOnOverlayClick':true,'overlayColor':'#000','overlayOpacity':0.6,'minViewportWidth':320,'minVpHeight':320,'disableCoreLightbox':'true','enableBlockControls':'true','fancybox_openBlockControls':'true' };
+if(typeof easy_fancybox_handler==='undefined'){
+var easy_fancybox_handler=function(){
+jQuery([".nolightbox","a.wp-block-file__button","a.pin-it-button","a[href*='pinterest.com\/pin\/create']","a[href*='facebook.com\/share']","a[href*='twitter.com\/share']"].join(',')).addClass('nofancybox');
+jQuery('a.fancybox-close').on('click',function(e){e.preventDefault();jQuery.fancybox.close()});
+/* IMG */
+						var unlinkedImageBlocks=jQuery(".wp-block-image > img:not(.nofancybox,figure.nofancybox>img)");
+						unlinkedImageBlocks.wrap(function() {
+							var href = jQuery( this ).attr( "src" );
+							return "<a href='" + href + "'></a>";
+						});
+var fb_IMG_select=jQuery('a[href*=".jpg" i]:not(.nofancybox,li.nofancybox>a,figure.nofancybox>a),area[href*=".jpg" i]:not(.nofancybox),a[href*=".png" i]:not(.nofancybox,li.nofancybox>a,figure.nofancybox>a),area[href*=".png" i]:not(.nofancybox),a[href*=".webp" i]:not(.nofancybox,li.nofancybox>a,figure.nofancybox>a),area[href*=".webp" i]:not(.nofancybox),a[href*=".jpeg" i]:not(.nofancybox,li.nofancybox>a,figure.nofancybox>a),area[href*=".jpeg" i]:not(.nofancybox)');
+fb_IMG_select.addClass('fancybox image');
+var fb_IMG_sections=jQuery('.gallery,.wp-block-gallery,.tiled-gallery,.wp-block-jetpack-tiled-gallery,.ngg-galleryoverview,.ngg-imagebrowser,.nextgen_pro_blog_gallery,.nextgen_pro_film,.nextgen_pro_horizontal_filmstrip,.ngg-pro-masonry-wrapper,.ngg-pro-mosaic-container,.nextgen_pro_sidescroll,.nextgen_pro_slideshow,.nextgen_pro_thumbnail_grid,.tiled-gallery');
+fb_IMG_sections.each(function(){jQuery(this).find(fb_IMG_select).attr('rel','gallery-'+fb_IMG_sections.index(this));});
+jQuery('a.fancybox,area.fancybox,.fancybox>a').each(function(){jQuery(this).fancybox(jQuery.extend(true,{},fb_opts,{'transition':'elastic','transitionIn':'elastic','transitionOut':'elastic','opacity':false,'hideOnContentClick':false,'titleShow':true,'titlePosition':'over','titleFromAlt':true,'showNavArrows':true,'enableKeyboardNav':true,'cyclic':false,'mouseWheel':'true','changeSpeed':250,'changeFade':300}))});
+};};
+jQuery(easy_fancybox_handler);jQuery(document).on('post-load',easy_fancybox_handler);
+/* ]]> */
+</script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/easy-fancybox/vendor/jquery.easing.min.js?ver=1.4.1" id="jquery-easing-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/easy-fancybox/vendor/jquery.mousewheel.min.js?ver=3.1.13" id="jquery-mousewheel-js"></script>
+<script type="text/javascript" src="https://khpet27.ru/wp-content/plugins/page-links-to/dist/new-tab.js?ver=3.3.7" id="page-links-to-js"></script>
+</div>
+
+</body>
+</html>

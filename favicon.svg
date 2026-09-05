@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="faviconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="32" height="32" fill="#f8fafc" rx="6"/>
+  <rect width="32" height="32" fill="url(#faviconGradient)" opacity="0.05" rx="6"/>
+  
+  <!-- Main text "КГБ" -->
+  <text x="6" y="18" font-family="Arial, sans-serif" font-size="12" font-weight="900" fill="url(#faviconGradient)">КГБ</text>
+  
+  <!-- Decorative line -->
+  <rect x="22" y="12" width="1.5" height="12" fill="url(#faviconGradient)" rx="0.75"/>
+  
+  <!-- Short text below -->
+  <text x="6" y="26" font-family="Arial, sans-serif" font-size="6" font-weight="600" fill="#374151">ХПЭТ</text>
+  
+  <!-- Small decorative dot -->
+  <circle cx="2" cy="2" r="1" fill="#f59e0b" opacity="0.6"/>
+</svg>

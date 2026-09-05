@@ -1,0 +1,1 @@
+function s(r=5){const o=(t,n,e)=>{t.style.setProperty("--rx",n),t.style.setProperty("--ry",e)};return{onPointerMove:t=>{if(t.pointerType==="touch")return;const n=t.currentTarget,e=n.getBoundingClientRect(),c=(t.clientX-e.left)/e.width-.5,i=(t.clientY-e.top)/e.height-.5;o(n,`${-i*r*2}deg`,`${c*r*2}deg`)},onPointerLeave:t=>o(t.currentTarget,"0deg","0deg")}}export{s as t};

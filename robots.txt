@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /design-system
+
+Sitemap: https://site-end.onrender.com/sitemap.xml
