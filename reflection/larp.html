@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0d0e"><title>В процессе ларпинга — Reflection</title>
-<link rel="icon" type="image/png" sizes="96x96" href="./mark-0.png"><meta name="description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<link rel="icon" type="image/png" sizes="96x96" href="./mark-0.png"><meta name="description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta property="og:site_name" content="Reflection B">
 <meta property="og:title" content="Кино, код и немного ларпинга">
-<meta property="og:description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<meta property="og:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://literaly980.github.io/reflection/">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Reflection — вечеринка в стиле «Социальной сети»">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Кино, код и немного ларпинга">
-<meta name="twitter:description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<meta name="twitter:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta name="twitter:image" content="https://literaly980.github.io/reflection/reflection-network.jpg">
 <meta name="robots" content="noindex"><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff492e;--accent:#ff644b;--paper:#f8f6ef;--muted:#a19f9d;--line:#ffffff2e;--pad:clamp(20px,5vw,110px);--mono:ui-monospace,Consolas,'Courier New',monospace}
@@ -273,7 +273,18 @@ body[data-page]:has(.waiting) .mast{position:absolute;inset:0 0 auto}
 @media(max-height:500px) and (orientation:landscape){.waiting{padding-block:75px 22px}.waiting h1{font-size:15vh}.waiting p{font-size:14px;margin-bottom:8px}.toProjects{font-size:12px;padding:7px 0}}
 @media(prefers-reduced-motion:no-preference){.copy{animation:rise .44s both}}
 
-@media(min-aspect-ratio:1/1){.waiting:before{left:24%;background-position:50% 50%;mask-image:linear-gradient(to right,transparent,#000 42%)}}</style></head><body data-page="larp"><header class="mast">
+@media(min-aspect-ratio:1/1){.waiting:before{left:24%;background-position:50% 50%;mask-image:linear-gradient(to right,transparent,#000 42%)}}#music{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;z-index:25;width:46px;height:46px;background:#080b10e8;box-shadow:0 2px 12px #0005;border:1px solid #ffffff47;border-radius:50%;color:var(--red)}
+#music span{display:flex;align-items:center;gap:2px;height:19px;position:relative}
+#music i{width:2px;background:currentColor;height:7px;transform-origin:50% 50%}
+#music i:nth-child(2){height:13px;animation-delay:-.29s!important}
+#music i:nth-child(3){height:18px;animation-delay:-.16s!important}
+#music i:nth-child(4){height:12px;animation-delay:-.43s!important}
+#music i:nth-child(5){height:6px;animation-delay:-.54s!important}
+#music[aria-pressed=true] i{animation:equalize .68s ease-in-out infinite alternate}
+#music[aria-pressed=false] span{color:white;opacity:.85}
+#music[aria-pressed=false] span:after{content:'';position:absolute;left:-4px;top:8px;width:26px;height:2px;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 1px #0e0e0e}
+#music:hover{border-color:var(--accent)}
+@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}</style></head><body data-page="larp"><header class="mast">
 <nav aria-label="Разделы Reflection">
 <a data-section="about" href="./larp.html?section=about">Обо мне</a>
 <a data-section="interests" href="./larp.html?section=interests">Интересы</a>
@@ -288,7 +299,8 @@ body[data-page]:has(.waiting) .mast{position:absolute;inset:0 0 auto}
 <p id="quip"></p>
 <a class="toProjects" href="./projects.html">К проектам <b>↗</b></a>
 </div>
-</main><script>
+</main><audio id="score" preload="metadata" loop src="./create-loop.mp3"></audio>
+<button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><script>
 (()=>{
  const face=document.querySelector('.monogram')
  const fav=document.querySelector('link[rel=icon]')
@@ -338,6 +350,83 @@ body[data-page]:has(.waiting) .mast{position:absolute;inset:0 0 auto}
  document.title=keys[id][0]+' — В процессе ларпинга · Reflection'
  document.querySelector('[data-section="'+id+'"]').setAttribute('aria-current','page')
 })()
+;(()=>{
+const btn=document.querySelector('#music')
+const song=document.querySelector('#score')
+const key='rf:score:'
+const get=k=>{try{return sessionStorage.getItem(key+k)}catch{return null}}
+const set=(k,v)=>{try{sessionStorage.setItem(key+k,v)}catch{}}
+let enabled=get('off')!=='1', raf=0, pending=false, stamp=0
+let rising=false
+let position=Number(get('time'))||0
+const draw=()=>{
+ const on=enabled&&!song.paused&&!song.ended
+ btn.setAttribute('aria-pressed',String(on))
+ btn.setAttribute('aria-label',on?'Выключить фоновую музыку':'Включить фоновую музыку')
+ btn.title=btn.getAttribute('aria-label')
+}
+function remember(){
+ if(song.readyState>0&&song.currentTime>0)set('time',String(song.currentTime))
+}
+function ramp(){
+ cancelAnimationFrame(raf)
+ const t0=performance.now()
+ const up=now=>{
+  const k=Math.min(1,(now-t0)/950)
+  try{song.volume=.84*k}catch{}
+  if(k<1&&!song.paused)raf=requestAnimationFrame(up)
+ }
+ raf=requestAnimationFrame(up)
+}
+function stop(){
+ ++stamp;pending=false
+ remember()
+ cancelAnimationFrame(raf)
+ song.pause()
+ draw()
+}
+async function play(){
+ if(!enabled||document.hidden||pending||!song.paused)return
+ const token=++stamp
+ pending=true
+ rising=true
+ try{song.volume=.02}catch{}
+ try{await song.play()}catch(e){
+  if(e.name==='NotSupportedError')btn.hidden=true
+ }finally{if(token===stamp){pending=false;draw()}}
+}
+btn.addEventListener('click',()=>{
+ enabled=song.paused&&!pending
+ set('off',enabled?'0':'1')
+ if(enabled)play();else stop()
+})
+function restore(){
+ if(position>0&&position<song.duration)song.currentTime=position
+}
+if(song.readyState>0)restore()
+else song.addEventListener('loadedmetadata',restore,{once:true})
+song.addEventListener('playing',()=>{if(rising){rising=false;ramp()}draw()})
+song.addEventListener('pause',draw)
+song.addEventListener('error',()=>{btn.hidden=true})
+function interaction(e){
+ if(!enabled||e.target.closest?.('#music, a:not([href^="#"])')||e.ctrlKey||e.altKey||e.metaKey)return
+ play()
+}
+document.addEventListener('touchend',interaction,{passive:true})
+document.addEventListener('click',interaction)
+document.addEventListener('keydown',interaction)
+document.addEventListener('visibilitychange',()=>document.hidden?stop():play())
+window.addEventListener('pagehide',stop)
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return
+ enabled=get('off')!=='1'
+ const at=Number(get('time'))
+ if(at>0&&at<song.duration)song.currentTime=at
+ draw();play()
+})
+draw();play()
+})();
+
 </script><!-- Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

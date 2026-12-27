@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0d0e"><title>Проекты — Reflection</title>
-<link rel="icon" type="image/png" sizes="96x96" href="./mark-0.png"><meta name="description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<link rel="icon" type="image/png" sizes="96x96" href="./mark-0.png"><meta name="description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta property="og:site_name" content="Reflection B">
 <meta property="og:title" content="Кино, код и немного ларпинга">
-<meta property="og:description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<meta property="og:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://literaly980.github.io/reflection/">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Reflection — вечеринка в стиле «Социальной сети»">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Кино, код и немного ларпинга">
-<meta name="twitter:description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<meta name="twitter:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta name="twitter:image" content="https://literaly980.github.io/reflection/reflection-network.jpg">
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff492e;--accent:#ff644b;--paper:#f8f6ef;--muted:#a19f9d;--line:#ffffff2e;--pad:clamp(20px,5vw,110px);--mono:ui-monospace,Consolas,'Courier New',monospace}
@@ -362,7 +362,100 @@ a.visit:hover{background:#ff6247}
  #projects .caseText p{font-size:15px}
 }
 @media(max-width:350px){#projects .linkSet{gap:13px;font-size:13px}#projects .visit{padding:10px 12px}}
-@media(prefers-reduced-motion:no-preference){#projects h1{animation:rise .38s both}.comparison{animation:appear .43s both}}</style></head><body data-page="projects"><header class="mast">
+@media(prefers-reduced-motion:no-preference){#projects h1{animation:rise .38s both}.comparison{animation:appear .43s both}}#projects .projectIndex{display:flex;align-items:center;gap:clamp(16px,3vw,60px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.projectIndex a{font:650 13px var(--mono);letter-spacing:.045em;white-space:nowrap;display:flex;align-items:center;gap:10px;min-height:56px;text-transform:uppercase}
+.projectIndex i{font-size:11px}
+#projects section[id],#projects .featureWork,.labTitle{scroll-margin:20px}
+.caseRow{display:grid;grid-template-columns:37fr 63fr;align-items:center;gap:5vw;padding:clamp(26px,3vw,60px) 0;border-top:1px solid var(--line)}
+#mentor,#framing{grid-template-columns:63fr 37fr}
+#mentor .apparatus,#framing .apparatus{grid-row:1;grid-column:1}
+#projects .narrative h3{font:700 clamp(38px,4.7vw,98px)/1.07 Oswald,'Arial Narrow',sans-serif;letter-spacing:-.036em;text-transform:uppercase;margin-top:20px;text-wrap:balance}
+.narrative small{font-size:12px}
+.narrative .source{display:inline-block;font-size:15px;font-weight:650;border-bottom:1px solid var(--red);padding:10px 0}
+.apparatus{min-width:0;position:relative;background:#141a20}
+.gravity{--glow:#75c7fc;--shade:#185378;min-height:clamp(390px,35vw,640px);background:#080e17;isolation:isolate;overflow:hidden;padding:clamp(22px,3.3vw,58px);position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.gravity[data-world="1"]{--glow:#efefeb;--shade:#707077}
+.gravity[data-world="2"]{--glow:#ff8754;--shade:#a2391c}
+.spaceArt,.spaceArt:before{position:absolute;inset:0;z-index:-1}
+.spaceArt{background:radial-gradient(ellipse at 68% 30%,color-mix(in srgb,var(--glow) 15%,#05090e),#05090e 70%)}
+.spaceArt:before{content:'';background-image:radial-gradient(#fff 0 .7px, transparent .9px),radial-gradient(#fff8 0 1px, transparent 1.1px);background-size:61px 69px,37px 43px;background-position:4px 8px,16px 31px;opacity:.34}
+.planet{position:absolute;width:74%;aspect-ratio:1;right:-21%;top:6%;border-radius:50%;box-shadow:-1px -1px 5px white,-8px -6px 25px color-mix(in srgb,var(--glow) 41%,transparent),-27px -4px 87px color-mix(in srgb,var(--glow) 19%,transparent);background:radial-gradient(circle at 76% 74%,#06090e 0 49%,transparent 73%),radial-gradient(circle at 50% 50%,#06090e 18%,var(--shade) 60%,var(--glow) 69%,#fff 71%);transition:box-shadow .45s}
+.planet:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:repeating-radial-gradient(ellipse 180% 80% at 94% 15%,transparent 0 7px,#fff4 8px 8.5px,transparent 9px 14px);mix-blend-mode:overlay;transform:rotate(-25deg)}
+.spaceArt:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#060a10de 88%),linear-gradient(90deg,#03071066,transparent 75%)}
+#projects .hud small{color:#ebf4ff}.hud{display:grid;gap:12px;z-index:1}
+#force{font:500 clamp(54px,6.6vw,120px)/1.1 Oswald,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.math{font:13px var(--mono);color:var(--glow)}
+.simulation label{display:flex;align-items:baseline;justify-content:space-between;font:600 14px Onest,sans-serif;margin:19px 0 4px}
+#mass{display:block;width:100%;margin:0;height:32px;accent-color:var(--glow);cursor:ew-resize}
+.worlds,.stillSwitch,.timeCodes{display:flex;gap:clamp(16px,2.4vw,48px)}
+.apparatus button:not(#reflex){color:#adb3bc;border-bottom:2px solid transparent;letter-spacing:.03em;min-height:44px;font:700 14px var(--mono)}
+.apparatus button[aria-pressed=true]:not(#reflex){color:#fff;border-color:var(--glow,var(--red))}
+#reflex{width:100%;min-height:clamp(355px,31vw,605px);padding:clamp(19px,2.3vw,50px);display:flex;flex-direction:column;text-align:center;justify-content:space-between;color:#fff;background:radial-gradient(ellipse at 50% 100%,#6f1a10 0%,transparent 72%),#140e10;user-select:none;touch-action:manipulation;transform:none;transition:none}
+#reflex[data-phase="waiting"]{background:#a62013}
+#reflex[data-phase="go"]{background:white;color:#090c0e}
+#reflex:is([data-phase="next"],[data-phase="done"]){background:#15202e}
+.readout{display:flex;justify-content:space-between;align-items:center;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.065em;gap:7px}
+.actionText{display:grid;place-items:center;gap:18px;margin-block:35px}
+#signal{font:700 clamp(64px,8.2vw,155px)/1 Oswald,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+#instruction{font-size:16px}
+.trials span{width:33%;border-top:1px solid currentColor;padding-top:13px}
+.framingLab{background:#101316;display:grid;gap:15px;justify-items:center;padding:12px clamp(14px,2.6vw,50px) 18px}
+.frames{width:100%;display:flex;justify-content:center;align-items:center;gap:4%}
+.frames figure{width:48%;margin:0}
+.frames figure div{width:100%;aspect-ratio:16/9;background:#080808;overflow:hidden}
+.frames[data-format="phone"] figure{width:min(44%,13vw)}
+.frames[data-format="phone"] figure div{aspect-ratio:9/19.5}
+.frames img{display:block;width:100%;height:100%;object-fit:cover}
+.frames figcaption{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:#d9dbdf;text-align:center;margin-top:12px}
+.frames figure+figure figcaption{color:var(--accent)}
+@media(max-width:940px){
+ #mentor,#framing,.caseRow{grid-template-columns:1fr;gap:18px}
+ #mentor .apparatus,#framing .apparatus{grid-row:auto}
+ #projects .narrative h3{margin-top:13px}
+ .frames[data-format="phone"] figure{width:min(39%,190px)}
+ #reflex{min-height:330px}
+ .planet{width:64%;right:-17%}
+ #projects .projectIndex{gap:18px}
+ .projectIndex a{font-size:12px}
+}
+@media(max-width:650px){
+ .projectIndex a{font-size:clamp(10px,2.77vw,12px);letter-spacing:.01em;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:48px}
+ #projects .projectIndex{gap:5px;justify-content:space-between;padding:6px 0}
+ #projects .narrative p{font-size:15px;margin-bottom:8px}
+ .narrative .source{margin-bottom:5px}
+ .planet{width:90%;right:-40%;top:12%}
+ #projects .narrative h3{font-size:10vw}
+ .gravity{min-height:340px}
+ #reflex{min-height:290px}
+ #signal{font-size:min(18vw,88px)}
+ #instruction{font-size:14px}
+ .apparatus button:not(#reflex){font-size:12px}
+ .readout,.frames figcaption{font-size:11px}
+ .framingLab{gap:10px}
+ #projects .labTitle{padding-right:40px}
+ #projects .demos summary{padding-right:12px}
+ #projects .offers{padding-bottom:50px}
+}
+@media(max-width:375px){.timeCodes{gap:10px}.timeCodes button{font-size:11px!important}.readout{font-size:10px;letter-spacing:.025em}}body[data-page="projects"] .mast{position:absolute;inset:0 0 auto}
+#projects .workReel{position:relative;display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;height:68vh;height:clamp(330px,68svh,950px);margin-inline:calc(-1 * max(var(--gutter),env(safe-area-inset-left)));padding-inline:max(var(--gutter),env(safe-area-inset-left));background:#0b0d0f;box-shadow:inset 0 -2px #ffffff21}
+.workReel video,.workReel:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-fit:cover;object-position:50% 40%;pointer-events:none}
+.workReel:after{content:'';z-index:-1;background:linear-gradient(180deg,#040708b8 0%,transparent 29%,transparent 54%,#05070a9c 88%,#0b0d0f),linear-gradient(28deg,#04060b99,transparent 41%)}
+#projects .workReel .sectionName{width:100%;border:0;padding:0 0 clamp(20px,4.2vh,50px);color:white;flex-wrap:nowrap}
+#projects .workReel .folio{white-space:nowrap;min-height:44px;display:grid;align-content:end}
+@media(min-width:2100px){#projects .workReel{margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);max-width:100vw}body[data-page="projects"]{overflow-x:clip}}
+@media(max-width:680px) and (orientation:portrait){#projects .workReel{height:60vh;height:clamp(340px,60svh,630px)}.workReel video{object-position:center}#projects .workReel .sectionName{padding-bottom:22px}}
+@media(max-height:500px) and (orientation:landscape){#projects .workReel{height:85svh;min-height:240px}}#music{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;z-index:25;width:46px;height:46px;background:#080b10e8;box-shadow:0 2px 12px #0005;border:1px solid #ffffff47;border-radius:50%;color:var(--red)}
+#music span{display:flex;align-items:center;gap:2px;height:19px;position:relative}
+#music i{width:2px;background:currentColor;height:7px;transform-origin:50% 50%}
+#music i:nth-child(2){height:13px;animation-delay:-.29s!important}
+#music i:nth-child(3){height:18px;animation-delay:-.16s!important}
+#music i:nth-child(4){height:12px;animation-delay:-.43s!important}
+#music i:nth-child(5){height:6px;animation-delay:-.54s!important}
+#music[aria-pressed=true] i{animation:equalize .68s ease-in-out infinite alternate}
+#music[aria-pressed=false] span{color:white;opacity:.85}
+#music[aria-pressed=false] span:after{content:'';position:absolute;left:-4px;top:8px;width:26px;height:2px;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 1px #0e0e0e}
+#music:hover{border-color:var(--accent)}
+@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}</style></head><body data-page="projects"><header class="mast">
 <nav aria-label="Разделы Reflection">
 <a data-section="about" href="./larp.html?section=about">Обо мне</a>
 <a data-section="interests" href="./larp.html?section=interests">Интересы</a>
@@ -371,8 +464,11 @@ a.visit:hover{background:#ff6247}
 <a data-section="history" href="./larp.html?section=history">История</a>
 </nav>
 </header><main id="projects">
+<div class="workReel">
+<video id="create" poster="./create.jpg" src="./create.mp4" autoplay muted playsinline loop preload="auto" disablepictureinpicture aria-hidden="true"></video>
 <div class="row sectionName"><h1>Проекты<span>.</span></h1><a class="folio" href="https://literaly980.github.io/portfolio/" target="_blank" rel="noopener">Портфолио ↗</a></div>
-<div class="featureWork">
+</div>
+<div class="projectIndex" aria-label="Быстрый переход"><a href="#college"><i>01</i>ХПЭТ</a><a href="#mentor"><i>02</i>Наставник</a><a href="#reaction"><i>03</i>Реакция</a><a href="#framing"><i>04</i>За кадром</a><a href="#more"><i>05</i>Ещё 5</a></div><div id="college" class="featureWork">
 <div class="caseText"><small><i>01</i>　Веб / Интерфейс</small>
 <h3>Сайт ХПЭТа</h3>
 <p>Участвовал в разработке и поддержке сайта Хабаровского промышленно-экономического техникума. Работал над страницами специальностей, навигацией и контактами. Проверял изменения после публикации.</p>
@@ -385,12 +481,63 @@ a.visit:hover{background:#ff6247}
 </div>
 <div class="switchView" role="group" aria-label="Показать версию сайта ХПЭТа"><button aria-pressed="true" data-view="both">Обе</button><button data-view="desktop" aria-pressed="false">Компьютер</button><button data-view="phone" aria-pressed="false">Телефон</button></div>
 </div></div>
-<div class="row labTitle"><h3>Ещё пять проектов</h3><small>Демо в браузере ↓</small></div>
-<div class="demos"><details data-kind="api"><summary><i>02</i><b>Проверки API</b><small>Python · pytest</small></summary><div class="demoBody"><div><p>Проверяю ответы REST API. Перенёс в браузер три теста из набора на pytest. Можно запустить их на JSONPlaceholder или локально. Подставь 99 записей вместо 100 и посмотри, какой тест упадёт.</p><div class="linkSet"><a href="https://github.com/literaly980/api_tests" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#api" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
-<details data-kind="jobs"><summary><i>03</i><b>Анализ вакансий</b><small>Python · CSV</small></summary><div class="demoBody"><div><p>В Python получаю вакансии через API «Работы России» и считаю, как часто встречаются навыки. Здесь можно вставить свои тексты по одному на строку. Повтор одного навыка в одной вакансии засчитывается один раз.</p><div class="linkSet"><a href="https://github.com/literaly980/job_finder" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#jobs" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
-<details data-kind="qa"><summary><i>04</i><b>Разбор дефекта</b><small>QA · Playwright</small></summary><div class="demoBody"><div><p>Нашёл ошибку в каталоге учебного магазина Swag Labs и описал её в баг-репорте. Переключись на problem_user и проверь картинки товаров.</p><div class="linkSet"><a href="https://github.com/literaly980/manual_testing" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#qa" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
-<details data-kind="budget"><summary><i>05</i><b>СтудБюджет</b><small>Android · Kotlin</small></summary><div class="demoBody"><div><p>В приложении для Android сохраняю расходы в SharedPreferences. Для демо взял дневной лимит 1 500 ₽. Добавь покупку и проверь остаток. Данные этого примера хранятся в браузере.</p><div class="linkSet"><a href="https://github.com/literaly980/StudBudget" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#budget" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
-<details data-kind="day"><summary><i>06</i><b>Философия дня</b><small>Android · Истории</small></summary><div class="demoBody"><div><p>Сделал приложение с интерактивными историями, озвученными эпизодами и дневником решений. Здесь один из вопросов. Ответ можно поменять в течение дня.</p><div class="linkSet"><a href="https://github.com/literaly980/filosofiya-dnya" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#day" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
+<section class="caseRow" id="mentor">
+<div class="narrative">
+<small><i>02</i>　Образование / Next.js</small>
+<h3>Сбер Наставник</h3>
+<p>В учебной команде я отвечал за архитектуру и ядро платформы. Мы собрали курсы, чат с ИИ-наставником и симуляторы. Для портфолио я перенёс один из опытов в браузер.</p>
+<a class="source" href="https://github.com/literaly980/sber_proga/tree/main/sber_ai" target="_blank" rel="noopener">Проект на GitHub ↗</a>
+</div>
+<div class="apparatus">
+<div class="gravity" data-world="0">
+<div class="spaceArt" aria-hidden="true"><div class="planet"></div></div>
+<div class="hud"><small>Сила тяжести</small><output id="force" for="mass">98,1 Н</output><span class="math" id="formula">10 кг × 9,81 м/с²</span></div>
+<div class="simulation">
+<div class="worlds" role="group" aria-label="Небесное тело">
+<button type="button" aria-pressed="true" data-g="9.81">Земля</button><button type="button" data-g="1.62" aria-pressed="false">Луна</button><button type="button" data-g="3.71" aria-pressed="false">Марс</button>
+</div>
+<label for="mass">Масса <output id="kg" for="mass">10 кг</output></label>
+<input id="mass" type="range" min="1" max="100" step="1" value="10">
+</div>
+</div>
+</div>
+</section>
+<section class="caseRow" id="reaction">
+<div class="narrative">
+<small><i>03</i>　Эксперимент / Python</small>
+<h3>Время реакции</h3>
+<p>В тренажёре на Python я измерял, как меняется скорость выбора от числа вариантов и размера цели. Здесь оставил самый быстрый тест. Нажми, когда экран станет белым. Три попытки покажут твой средний результат.</p>
+<a class="source" href="https://github.com/literaly980/new_vik" target="_blank" rel="noopener">Исходный тренажёр ↗</a>
+</div>
+<div class="apparatus tempo">
+<button id="reflex" type="button" data-phase="idle">
+<span class="readout"><span id="try">01 / 03</span><span id="record">Рекорд —</span></span>
+<span class="actionText" aria-live="polite"><b id="signal">Старт</b><span id="instruction">Нажми, чтобы начать</span></span>
+<span class="readout trials"><span>—</span><span>—</span><span>—</span></span>
+</button>
+</div>
+</section>
+<section class="caseRow" id="framing">
+<div class="narrative">
+<small><i>04</i>　Кино / JavaScript</small>
+<h3>За кадром</h3>
+<p>У эдита на главной квадратный кадр. На телефоне пропадала часть лица, на мониторе срезало верх. Я задал точку фокуса для каждого плана и привязал её ко времени видео. Переключи формат и сравни с обрезкой по центру.</p>
+<a class="source" href="./#menu">Вернуться к эдиту ↗</a>
+</div>
+<div class="apparatus framingLab">
+<div class="stillSwitch" role="group" aria-label="Формат кадра"><button type="button" data-format="phone" aria-pressed="true">Телефон</button><button type="button" data-format="wide" aria-pressed="false">Монитор</button></div>
+<div class="frames" data-format="phone">
+<figure><div><img class="origin" src="./club.jpg" loading="lazy" alt="Обрезка сцены по центру"></div><figcaption>По центру</figcaption></figure>
+<figure><div><img class="focused" src="./club.jpg" loading="lazy" alt="Сцена с коррекцией фокуса"></div><figcaption>С фокусом</figcaption></figure>
+</div>
+<div class="timeCodes" role="group" aria-label="Кадр из эдита"><button data-frame="0" aria-pressed="false" type="button">00:17,60</button><button type="button" data-frame="1" aria-pressed="true">00:30,40</button><button type="button" data-frame="2" aria-pressed="false">00:33,60</button></div>
+</div>
+</section><div class="row labTitle" id="more"><h3>Ещё пять проектов</h3><small>Демо в браузере ↓</small></div>
+<div class="demos"><details data-kind="api"><summary><i>05</i><b>Проверки API</b><small>Python · pytest</small></summary><div class="demoBody"><div><p>Проверяю ответы REST API. Перенёс в браузер три теста из набора на pytest. Можно запустить их на JSONPlaceholder или локально. Подставь 99 записей вместо 100 и посмотри, какой тест упадёт.</p><div class="linkSet"><a href="https://github.com/literaly980/api_tests" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#api" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
+<details data-kind="jobs"><summary><i>06</i><b>Анализ вакансий</b><small>Python · CSV</small></summary><div class="demoBody"><div><p>В Python получаю вакансии через API «Работы России» и считаю, как часто встречаются навыки. Здесь можно вставить свои тексты по одному на строку. Повтор одного навыка в одной вакансии засчитывается один раз.</p><div class="linkSet"><a href="https://github.com/literaly980/job_finder" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#jobs" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
+<details data-kind="qa"><summary><i>07</i><b>Разбор дефекта</b><small>QA · Playwright</small></summary><div class="demoBody"><div><p>Нашёл ошибку в каталоге учебного магазина Swag Labs и описал её в баг-репорте. Переключись на problem_user и проверь картинки товаров.</p><div class="linkSet"><a href="https://github.com/literaly980/manual_testing" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#qa" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
+<details data-kind="budget"><summary><i>08</i><b>СтудБюджет</b><small>Android · Kotlin</small></summary><div class="demoBody"><div><p>В приложении для Android сохраняю расходы в SharedPreferences. Для демо взял дневной лимит 1 500 ₽. Добавь покупку и проверь остаток. Данные этого примера хранятся в браузере.</p><div class="linkSet"><a href="https://github.com/literaly980/StudBudget" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#budget" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
+<details data-kind="day"><summary><i>09</i><b>Философия дня</b><small>Android · Истории</small></summary><div class="demoBody"><div><p>Сделал приложение с интерактивными историями, озвученными эпизодами и дневником решений. Здесь один из вопросов. Ответ можно поменять в течение дня.</p><div class="linkSet"><a href="https://github.com/literaly980/filosofiya-dnya" target="_blank" rel="noopener">Код на GitHub ↗</a><a href="https://literaly980.github.io/portfolio/#day" target="_blank" rel="noopener">В портфолио ↗</a></div></div><div class="sandbox"></div></div></details>
 </div>
 <div class="experienceWork">
 <h3>Опыт работы</h3>
@@ -405,7 +552,8 @@ a.visit:hover{background:#ff6247}
 <div><small>QA</small><h4>Проверка сайта</h4><p>Проверю форму в Chrome по десяти сценариям и покажу, как повторить найденные ошибки.</p></div>
 </div>
 <a class="visit" href="https://literaly980.github.io/portfolio/#services" target="_blank" rel="noopener">Обсудить задачу ↗</a></div>
-</main><script>
+</main><audio id="score" preload="metadata" loop src="./create-loop.mp3"></audio>
+<button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><script>
 (()=>{
  const face=document.querySelector('.monogram')
  const fav=document.querySelector('link[rel=icon]')
@@ -553,6 +701,180 @@ for(const target of document.querySelectorAll('.screens button')){
  }
 }
 
+
+;(()=>{
+const el=s=>document.querySelector(s)
+const all=s=>Array.from(document.querySelectorAll(s))
+function mark(selector,pick){all(selector).forEach(b=>b.setAttribute('aria-pressed',String(b===pick)))}
+const mass=el('#mass'), num=(v,n)=>v.toLocaleString('ru-RU',{maximumFractionDigits:n})
+function recalc(){
+ const m=Number(mass.value), g=Number(el('[data-g][aria-pressed=true]').dataset.g)
+ el('#kg').textContent=m+' кг'
+ el('#formula').textContent=m+' кг × '+num(g,2)+' м/с²'
+ el('#force').textContent=num(g*m,2)+' Н'
+}
+all('[data-g]').forEach((b,index)=>b.onclick=()=>{
+ mark('[data-g]',b);el('.gravity').dataset.world=index;recalc()
+})
+mass.oninput=recalc
+recalc()
+const test=el('#reflex'),tries=all('.trials span')
+let times=[],best=0,waiting=0,at=0
+try{best=Number(localStorage.getItem('reflection:best3'))||0}catch{}
+function paint(phase,hero,desc){
+ test.dataset.phase=phase
+ el('#try').textContent='0'+Math.min(3,times.length+1)+' / 03'
+ el('#record').textContent='Рекорд '+(best?best+' мс':'—')
+ el('#signal').textContent=hero
+ el('#instruction').textContent=desc
+ tries.forEach((s,i)=>s.textContent=times[i]?times[i]+' мс':'—')
+}
+function reset(){
+ clearTimeout(waiting)
+ times=[]
+ paint('idle','Старт','Нажми, чтобы начать')
+}
+function press(){
+ const p=test.dataset.phase,now=performance.now()
+ if(p==='waiting'){
+  clearTimeout(waiting)
+  paint('early','Рано','Фальстарт. Нажми, чтобы повторить')
+ }else if(p==='go'){
+  const delta=Math.round(now-at)
+  if(delta<70||delta>5000){
+   paint('early',delta<70?'Рано':'Пауза','Нажми, чтобы повторить');return
+  }
+  times.push(delta)
+  if(times.length<3)paint('next',delta+' мс','Нажми для следующей попытки')
+  else{
+   const avg=Math.round(times.reduce((a,b)=>a+b,0)/3)
+   const record=!best||avg<best
+   if(record){best=avg;try{localStorage.setItem('reflection:best3',String(best))}catch{}}
+   paint('done',avg+' мс',(record?'Новый рекорд':'Среднее за три попытки')+' · Ещё раз ↻')
+  }
+ }else{
+  if(p==='done')times=[]
+  paint('waiting','Жди','Нажми, когда поле станет белым')
+  waiting=setTimeout(()=>requestAnimationFrame(()=>{
+   if(test.dataset.phase!=='waiting'||document.hidden)return
+   paint('go','Жми!','Сейчас');at=performance.now()
+  }),1200+Math.random()*2400)
+ }
+}
+reset()
+test.addEventListener('pointerdown',e=>{if(e.button===0&&e.isPrimary&&['waiting','go'].includes(test.dataset.phase)){press();test.dataset.handled='yes'}else delete test.dataset.handled})
+test.addEventListener('click',e=>{const acted=test.dataset.handled;delete test.dataset.handled;if(e.detail===0||!acted)press()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&['waiting','go'].includes(test.dataset.phase))reset()})
+window.addEventListener('pagehide',()=>{if(['waiting','go'].includes(test.dataset.phase))reset()})
+const examples=[['./car.jpg',38,29],['./club.jpg',19,32],['./night.jpg',47,36]]
+let frame=1,phone=true
+const panel=el('.frames')
+function draw(){
+ const [src,x,y]=examples[frame]
+ panel.dataset.format=phone?'phone':'wide'
+ const ratio=phone?9/19.5:9/16
+ const offset=Math.min(100,Math.max(0,((phone?x:y)-50*ratio)/(1-ratio)))
+ for(const img of all('.frames img'))img.setAttribute('src',src)
+ el('img.focused').style.objectPosition=phone?offset+'% center':'center '+offset+'%'
+}
+all('[data-format]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{
+ mark('button[data-format]',b);phone=b.dataset.format==='phone'
+ frame=phone?1:0;mark('button[data-frame]',el('[data-frame="'+frame+'"]'));draw()
+})
+all('button[data-frame]').forEach(b=>b.onclick=()=>{frame=Number(b.dataset.frame);mark('button[data-frame]',b);draw()})
+draw()
+})();
+(()=>{
+ const clip=document.getElementById('create')
+ let inView=true
+ function sync(){
+  if(!inView||document.hidden)clip.pause()
+  else if(clip.paused)clip.play().catch(()=>{})
+ }
+ if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+  inView=entry.isIntersecting;sync()
+ }).observe(clip)
+ document.addEventListener('visibilitychange',sync)
+ document.addEventListener('click',sync)
+ window.addEventListener('pageshow',sync)
+ sync()
+})()
+;(()=>{
+const btn=document.querySelector('#music')
+const song=document.querySelector('#score')
+const key='rf:score:'
+const get=k=>{try{return sessionStorage.getItem(key+k)}catch{return null}}
+const set=(k,v)=>{try{sessionStorage.setItem(key+k,v)}catch{}}
+let enabled=get('off')!=='1', raf=0, pending=false, stamp=0
+let rising=false
+let position=Number(get('time'))||0
+const draw=()=>{
+ const on=enabled&&!song.paused&&!song.ended
+ btn.setAttribute('aria-pressed',String(on))
+ btn.setAttribute('aria-label',on?'Выключить фоновую музыку':'Включить фоновую музыку')
+ btn.title=btn.getAttribute('aria-label')
+}
+function remember(){
+ if(song.readyState>0&&song.currentTime>0)set('time',String(song.currentTime))
+}
+function ramp(){
+ cancelAnimationFrame(raf)
+ const t0=performance.now()
+ const up=now=>{
+  const k=Math.min(1,(now-t0)/950)
+  try{song.volume=.84*k}catch{}
+  if(k<1&&!song.paused)raf=requestAnimationFrame(up)
+ }
+ raf=requestAnimationFrame(up)
+}
+function stop(){
+ ++stamp;pending=false
+ remember()
+ cancelAnimationFrame(raf)
+ song.pause()
+ draw()
+}
+async function play(){
+ if(!enabled||document.hidden||pending||!song.paused)return
+ const token=++stamp
+ pending=true
+ rising=true
+ try{song.volume=.02}catch{}
+ try{await song.play()}catch(e){
+  if(e.name==='NotSupportedError')btn.hidden=true
+ }finally{if(token===stamp){pending=false;draw()}}
+}
+btn.addEventListener('click',()=>{
+ enabled=song.paused&&!pending
+ set('off',enabled?'0':'1')
+ if(enabled)play();else stop()
+})
+function restore(){
+ if(position>0&&position<song.duration)song.currentTime=position
+}
+if(song.readyState>0)restore()
+else song.addEventListener('loadedmetadata',restore,{once:true})
+song.addEventListener('playing',()=>{if(rising){rising=false;ramp()}draw()})
+song.addEventListener('pause',draw)
+song.addEventListener('error',()=>{btn.hidden=true})
+function interaction(e){
+ if(!enabled||e.target.closest?.('#music, a:not([href^="#"])')||e.ctrlKey||e.altKey||e.metaKey)return
+ play()
+}
+document.addEventListener('touchend',interaction,{passive:true})
+document.addEventListener('click',interaction)
+document.addEventListener('keydown',interaction)
+document.addEventListener('visibilitychange',()=>document.hidden?stop():play())
+window.addEventListener('pagehide',stop)
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return
+ enabled=get('off')!=='1'
+ const at=Number(get('time'))
+ if(at>0&&at<song.duration)song.currentTime=at
+ draw();play()
+})
+draw();play()
+})();
 
 </script><!-- Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 

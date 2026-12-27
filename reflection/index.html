@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0d0e"><title>Reflection</title>
-<link rel="icon" type="image/png" sizes="96x96" href="./mark-0.png"><meta name="description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<link rel="icon" type="image/png" sizes="96x96" href="./mark-0.png"><meta name="description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta property="og:site_name" content="Reflection B">
 <meta property="og:title" content="Кино, код и немного ларпинга">
-<meta property="og:description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<meta property="og:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://literaly980.github.io/reflection/">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Reflection — вечеринка в стиле «Социальной сети»">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Кино, код и немного ларпинга">
-<meta name="twitter:description" content="«Духless» на входе. Шесть проектов внутри. Включай звук.">
+<meta name="twitter:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta name="twitter:image" content="https://literaly980.github.io/reflection/reflection-network.jpg">
 <script>(()=>{
  const move=()=>{
@@ -96,10 +96,10 @@ button{border:none;background:none;cursor:pointer;padding:0}
  .open .mast a,.open .scene,.open .transport,.open .track{animation:roll .48s cubic-bezier(.15,.83,.16,1) both}
  .open .mast a{animation-delay:.06s}
  .open .mast a:nth-child(2n){animation-delay:.12s}
- .open .mast .monogram{animation-delay:0s}
+ .open .mast .monogram{animation-delay:-.045s}
  .open .scene{animation-delay:.2s}
  .open .transport{animation-delay:.26s}
- .open h1 span,.open h1 i{animation:splice .49s cubic-bezier(.12,.79,.19,1) both}
+ .open h1 span,.open h1 i{animation:splice .49s -.045s cubic-bezier(.12,.79,.19,1) both}
  .open h1 span:nth-child(2){animation-delay:.045s}
  .open h1 span:nth-child(3){animation-delay:.095s}
  .open h1 i{animation-delay:.155s}
@@ -167,8 +167,9 @@ button{border:none;background:none;cursor:pointer;padding:0}
 (()=>{
 const $=s=>document.querySelector(s)
 const video=$('#teaser'), hero=$('#hero'),overlay=$('.overlay'),sound=$('#audioSwitch'),retry=$('.retry')
-const DROP=14.45,returning=location.hash==='#menu'||(history.state?.rfReady&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')
-let visible=false,requested=0
+// Frame 259 is the one black frame between the caption and the next shot.
+const DROP=12.95,returning=location.hash==='#menu'||(history.state?.rfReady&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')
+let visible=false,requested=0,needsGesture=false
 function tick(){
  $('#clock').textContent=new Date().toLocaleTimeString('ru-RU',{timeZone:'Asia/Vladivostok',hour12:false})
 }
@@ -284,7 +285,7 @@ async function resume(){
  try{await video.play()}catch(err){
   if(token!==requested||document.hidden||err.name==='AbortError')return
   if(err.name==='NotAllowedError'&&!video.muted){
-   video.muted=true;report()
+   needsGesture=true;video.muted=true;report()
    try{await video.play();return}catch(e){
     if(token!==requested||document.hidden||e.name==='AbortError')return
     if(e.name!=='NotAllowedError'){failure();return}
@@ -294,15 +295,28 @@ async function resume(){
  }
 }
 function toggle(){
+ needsGesture=false
  video.muted=!video.muted
+ try{sessionStorage.setItem('rf:score:off',video.muted?'1':'0')}catch{}
  report()
  if(video.paused)resume()
 }
 function engage(){
- if(video.paused){video.muted=false;report();resume();return}
- if(video.muted)toggle()
+ needsGesture=false
+ video.muted=false
+ try{sessionStorage.setItem('rf:score:off','0')}catch{}
+ report()
+ resume()
 }
-video.addEventListener('click',engage)
+function firstGesture(e){
+ if(!needsGesture||!e.isTrusted||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('#audioSwitch,a[data-section]'))return
+ if(e.type==='pointerdown'&&(e.pointerType!=='mouse'||e.button!==0))return
+ if(e.type==='keydown'&&(e.repeat||['m',' ','escape','tab','shift','control','alt','meta'].includes(e.key.toLowerCase())))return
+ if(!visible&&video.currentTime<2.5&&video.seekable.length&&video.seekable.start(0)===0)video.currentTime=0
+ engage()
+}
+for(const type of ['pointerdown','touchend','click','keydown'])document.addEventListener(type,firstGesture,{capture:true,passive:true})
+video.addEventListener('click',()=>{if(video.paused||video.muted)engage()})
 retry.addEventListener('click',engage)
 sound.addEventListener('click',toggle)
 video.addEventListener('volumechange',report)
@@ -332,7 +346,11 @@ window.addEventListener('pageshow',e=>{if(e.persisted)resume()})
 const link=navigator.connection
 if(link?.saveData||['slow-2g','2g','3g'].includes(link?.effectiveType))video.src='./duhless.mp4'
 video.querySelector('source:last-of-type')?.addEventListener('error',failure)
-video.muted=false;report()
+video.defaultMuted=false
+video.muted=false
+try{video.volume=1}catch{}
+if(returning)try{video.muted=sessionStorage.getItem('rf:score:off')==='1'}catch{}
+report()
 if(video.error)failure()
 else resume()
 })()
