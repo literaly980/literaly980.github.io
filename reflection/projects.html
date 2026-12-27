@@ -382,7 +382,7 @@ a.visit:hover{background:#ff6247}
 #music[aria-pressed=false] span{color:white;opacity:.85}
 #music[aria-pressed=false] span:after{content:'';position:absolute;left:-4px;top:8px;width:26px;height:2px;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 1px #0e0e0e}
 #music:hover{border-color:var(--accent)}
-@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}</style></head><body data-page="projects"><audio id="score" preload="metadata" loop src="./create-loop.mp3"></audio>
+@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}</style></head><body data-page="projects">
 <button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><header class="mast">
 <nav aria-label="Разделы Reflection">
 <a data-section="about" href="./larp.html?section=about">Обо мне</a>
@@ -396,7 +396,10 @@ a.visit:hover{background:#ff6247}
 <video id="create" poster="./create.jpg" src="./create.mp4" autoplay muted playsinline loop preload="auto" disablepictureinpicture aria-hidden="true"></video>
 <div class="row sectionName"><h1>Проекты<span>.</span></h1><a class="folio" href="#nightshift">Nightshift ↓</a></div>
 </div>
-<div id="college" class="featureWork">
+<section id="record" aria-label="Саундтрек проектов" style="margin:22px 0 0;border-bottom:1px solid #ffffff26;padding-bottom:22px;scroll-margin-top:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px"><small><i>♫</i>　noimpurity · I Wanna Be Honest (OG Speed)</small><a style="font:12px var(--mono)" href="https://audiomack.com/noimpurity/song/i-wanna-be-honest-og-speed" target="_blank" rel="noopener">Audiomack ↗</a></div>
+<iframe title="noimpurity — I Wanna Be Honest (OG Speed)" id="track" style="display:block;width:100%;height:clamp(270px,22vw,320px);border:0;background:#111" scrolling="no" allow="autoplay; encrypted-media" src="https://audiomack.com/embed/noimpurity/song/i-wanna-be-honest-og-speed?background=1&amp;autoplay=1"></iframe>
+</section><div id="college" class="featureWork">
 <div class="caseText"><small><i>01</i>　Веб / Интерфейс</small>
 <h3>Сайт ХПЭТа</h3>
 <p>Участвовал в разработке и поддержке сайта Хабаровского промышленно-экономического техникума. Работал над страницами специальностей, навигацией и контактами. Проверял изменения после публикации.</p>
@@ -494,77 +497,17 @@ for(const target of document.querySelectorAll('.screens button')){
  document.addEventListener('click',sync)
  window.addEventListener('pageshow',sync)
  sync()
-})()
-;(()=>{
-const btn=document.querySelector('#music')
-const song=document.querySelector('#score')
-const key='rf:score:'
-const get=k=>{try{return sessionStorage.getItem(key+k)}catch{return null}}
-const set=(k,v)=>{try{sessionStorage.setItem(key+k,v)}catch{}}
-let enabled=get('off')!=='1', raf=0, pending=false, stamp=0
-let rising=false
-let position=Number(get('time'))||0
-const draw=()=>{
- const on=enabled&&!song.paused&&!song.ended
- btn.setAttribute('aria-pressed',String(on))
- btn.setAttribute('aria-label',on?'Выключить фоновую музыку':'Включить фоновую музыку')
- btn.title=btn.getAttribute('aria-label')
-}
-function remember(){
- if(song.readyState>0&&song.currentTime>0)set('time',String(song.currentTime))
-}
-function ramp(){
- cancelAnimationFrame(raf)
- const t0=performance.now()
- const up=now=>{
-  const k=Math.min(1,(now-t0)/950)
-  try{song.volume=.42+.53*k}catch{}
-  if(k<1&&!song.paused)raf=requestAnimationFrame(up)
- }
- raf=requestAnimationFrame(up)
-}
-function stop(){
- ++stamp;pending=false
- remember()
- cancelAnimationFrame(raf)
- song.pause()
- draw()
-}
-async function play(){
- if(!enabled||document.hidden||pending||!song.paused)return
- const token=++stamp
- pending=true
- rising=true
- try{song.volume=.42}catch{}
- try{await song.play()}catch(e){
-  if(e.name==='NotSupportedError')btn.hidden=true
- }finally{if(token===stamp){pending=false;draw()}}
-}
-btn.addEventListener('click',()=>{
- enabled=song.paused&&!pending
- set('off',enabled?'0':'1')
- if(enabled)play();else stop()
-})
-function restore(){
- if(position>0&&position<song.duration)song.currentTime=position
-}
-if(song.readyState>0)restore()
-else song.addEventListener('loadedmetadata',restore,{once:true})
-song.addEventListener('playing',()=>{if(rising){rising=false;ramp()}draw()})
-song.addEventListener('pause',draw)
-song.addEventListener('error',()=>{btn.hidden=true})
-document.addEventListener('visibilitychange',()=>document.hidden?stop():play())
-window.addEventListener('pagehide',stop)
-window.addEventListener('pageshow',e=>{
- if(!e.persisted)return
- enabled=get('off')!=='1'
- const at=Number(get('time'))
- if(at>0&&at<song.duration)song.currentTime=at
- draw();play()
-})
-draw();play()
 })();
-
+(()=>{
+ const button=document.querySelector('#music'),frame=document.querySelector('#track')
+ button.removeAttribute('aria-pressed')
+ button.setAttribute('aria-label','Перейти к плееру • I Wanna Be Honest')
+ button.title='Перейти к плееру'
+ button.onclick=()=>{
+  frame.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  frame.focus({preventScroll:true})
+ }
+})()
 </script><!-- Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
