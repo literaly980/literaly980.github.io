@@ -57,10 +57,21 @@ button{border:none;background:none;cursor:pointer;padding:0}
 }
 @media(max-width:350px){.mast a{font-size:9.6px}.mast a.monogram{padding:0 3px}}
 @media(max-height:500px) and (orientation:landscape){.mast{padding-block:8px}.mast .portrait{width:37px}.mast a{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}:root{--face:url("./mark-0.png");--smirk:url("./mark-1.png");--wink:url("./mark-2.png")}body[data-page="home"]{overflow:hidden;height:100dvh;background:#050505}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}:root{--face:url("./mark-0.png");--smirk:url("./mark-1.png");--wink:url("./mark-2.png")}#audioSwitch{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;z-index:25;width:46px;height:46px;background:#080b10e8;box-shadow:0 2px 12px #0005;border:1px solid #ffffff47;border-radius:50%;color:var(--red)}
+#audioSwitch span{display:flex;align-items:center;gap:2px;height:19px;position:relative}
+#audioSwitch i{width:2px;background:currentColor;height:7px;transform-origin:50% 50%}
+#audioSwitch i:nth-child(2){height:13px;animation-delay:-.29s!important}
+#audioSwitch i:nth-child(3){height:18px;animation-delay:-.16s!important}
+#audioSwitch i:nth-child(4){height:12px;animation-delay:-.43s!important}
+#audioSwitch i:nth-child(5){height:6px;animation-delay:-.54s!important}
+#audioSwitch[aria-pressed=true] i{animation:equalize .68s ease-in-out infinite alternate}
+#audioSwitch[aria-pressed=false] span{color:white;opacity:.85}
+#audioSwitch[aria-pressed=false] span:after{content:'';position:absolute;left:-4px;top:8px;width:26px;height:2px;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 1px #0e0e0e}
+#audioSwitch:hover{border-color:var(--accent)}
+@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}body[data-page="home"]{overflow:hidden;height:100dvh;background:#050505}
 #hero,#frame,#teaser,.overlay{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 #hero{isolation:isolate;color:#fff}
-#teaser{display:block;cursor:pointer;object-fit:cover;touch-action:manipulation}
+#teaser{display:block;cursor:default;object-fit:cover;touch-action:manipulation}
 #teaser.intertitle{top:50%;height:145vw;transform:translateY(-50%);object-position:center!important;mask-image:linear-gradient(transparent,#000 17%,#000 83%,transparent)}
 .overlay{pointer-events:none;z-index:1;background:linear-gradient(180deg,#010914a8,transparent 24%,transparent 59%,#06090e94 92%,#030607c7),linear-gradient(28deg,#03081355,transparent 40%)}
 .overlay a,.overlay button{pointer-events:auto}
@@ -78,9 +89,6 @@ button{border:none;background:none;cursor:pointer;padding:0}
 .track{position:absolute;bottom:0;left:0;right:0;height:3px;background:#fff2}
 #line{width:100%;background:var(--red);height:100%;transform:scaleX(0);transform-origin:left center}
 .retry{position:absolute;top:50%;left:50%;z-index:4;transform:translate(-50%,-50%);font-size:21px}
-#hero:fullscreen .mast,#hero:fullscreen .title,.tab-view .mast,.tab-view .title{display:none}
-#hero:fullscreen .overlay,.tab-view .overlay{background:none}
-#hero:fullscreen .lower,.tab-view .lower{justify-content:flex-end}
 @media(min-width:761px) and (max-aspect-ratio:1/1){.lower{bottom:6vh}.title h1{font-size:15vw}}
 @media(max-width:760px) and (orientation:portrait){
  .lower{display:block;bottom:max(4vh,calc(env(safe-area-inset-bottom) + 18px))}
@@ -89,7 +97,6 @@ button{border:none;background:none;cursor:pointer;padding:0}
  .transport{position:absolute;right:0;bottom:calc(21.4vw + 6px);gap:8px;padding:0}
  .transport button{width:42px}
  .overlay{background:linear-gradient(180deg,#020812b0,transparent 20%,transparent 60%,#0307119c 95%,#000b)}
- #hero:fullscreen .transport,.tab-view .transport{bottom:0}
 }
 @media(max-height:500px) and (orientation:landscape){.title h1{font-size:19vh}.scene{font-size:10px;margin-bottom:9px}.lower{bottom:6vh}.transport button{width:42px}}
 @media(prefers-reduced-motion:no-preference){
@@ -105,7 +112,9 @@ button{border:none;background:none;cursor:pointer;padding:0}
  .open h1 i{animation-delay:.155s}
  @keyframes roll{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
  @keyframes splice{from{transform:translateY(25%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
-}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
+}
+.transport #audioSwitch{position:relative;right:auto;bottom:auto;width:52px;height:52px}
+@media(max-width:760px) and (orientation:portrait){.transport{bottom:calc(21.4vw + 19px)}.transport #audioSwitch{width:46px;height:46px}}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
@@ -119,12 +128,11 @@ button{border:none;background:none;cursor:pointer;padding:0}
 </header>
 <div class="lower">
 <div class="title">
-<div class="scene"><span>ДУХLESS</span><i>/</i><time id="clock"></time></div>
+
 <h1 aria-label="Reflection"><span>REF</span><span>LEC</span><span>TION</span><i>.</i></h1>
 </div>
-<div class="transport"><button id="audioSwitch" title="Включить звук" aria-label="Включить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/></svg></button>
-<button id="expand" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
-</div>
+<div class="transport">
+<button type="button" id="audioSwitch" aria-label="Включить звук" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button></div>
 </div>
 <div class="track"><div id="line"></div></div>
 </div>
@@ -170,19 +178,19 @@ const video=$('#teaser'), hero=$('#hero'),overlay=$('.overlay'),sound=$('#audioS
 // Frame 259 is the one black frame between the caption and the next shot.
 const DROP=12.95,returning=location.hash==='#menu'||(history.state?.rfReady&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')
 let visible=false,requested=0,needsGesture=false
-function tick(){
- $('#clock').textContent=new Date().toLocaleTimeString('ru-RU',{timeZone:'Asia/Vladivostok',hour12:false})
-}
+let previous=0,passed=false
 function reveal(animate=true){
  if(visible)return
  visible=true
  try{history.replaceState({rfReady:true},'')}catch{}
- tick();setInterval(tick,1000)
+
  overlay.classList.toggle('open',animate)
  overlay.hidden=false
 }
 const line=$('#line')
 function onFrame(t){
+ if(!passed&&previous>video.duration-1.5&&t<1.5){passed=true;video.muted=true;report()}
+ previous=t
  if(t>=DROP-.0001)reveal()
  if(visible&&video.duration)line.style.transform='scaleX('+Math.min(1,t/video.duration)+')'
 }
@@ -248,26 +256,7 @@ if(video.requestVideoFrameCallback){
  video.addEventListener('playing',()=>{cancelAnimationFrame(raf);advance()})
 }
 recalc()
-const screenButton=$('#expand'),root=document.documentElement
-const tabView=()=>root.classList.contains('tab-view')
-function screenLabel(){
- screenButton.setAttribute('aria-label',document.fullscreenElement||tabView()?'Выйти из полноэкранного режима':'На весь экран')
-}
-function fitTab(on){
- root.classList.toggle('tab-view',on)
- screenLabel()
-}
-document.addEventListener('fullscreenchange',screenLabel)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tabView())fitTab(false)})
-window.addEventListener('hashchange',()=>{if(tabView())fitTab(false)})
-screenButton.onclick=async()=>{
- if(tabView())return fitTab(false)
- if(document.fullscreenElement){try{await document.exitFullscreen()}catch{screenLabel()}return}
- if(document.fullscreenEnabled&&hero.requestFullscreen){
-  try{await hero.requestFullscreen();return}catch{}
- }
- fitTab(true)
-}
+
 function report(){
  sound.setAttribute('aria-pressed',String(!video.muted))
  const label=video.muted?'Включить звук':'Выключить звук'
@@ -301,23 +290,7 @@ function toggle(){
  report()
  if(video.paused)resume()
 }
-function engage(){
- needsGesture=false
- video.muted=false
- try{sessionStorage.setItem('rf:score:off','0')}catch{}
- report()
- resume()
-}
-function firstGesture(e){
- if(!needsGesture||!e.isTrusted||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('#audioSwitch,a[data-section]'))return
- if(e.type==='pointerdown'&&(e.pointerType!=='mouse'||e.button!==0))return
- if(e.type==='keydown'&&(e.repeat||['m',' ','escape','tab','shift','control','alt','meta'].includes(e.key.toLowerCase())))return
- if(!visible&&video.currentTime<2.5&&video.seekable.length&&video.seekable.start(0)===0)video.currentTime=0
- engage()
-}
-for(const type of ['pointerdown','touchend','click','keydown'])document.addEventListener(type,firstGesture,{capture:true,passive:true})
-video.addEventListener('click',()=>{if(video.paused||video.muted)engage()})
-retry.addEventListener('click',engage)
+retry.addEventListener('click',()=>{video.muted=true;report();resume()})
 sound.addEventListener('click',toggle)
 video.addEventListener('volumechange',report)
 video.addEventListener('playing',()=>{retry.hidden=true})
@@ -325,7 +298,7 @@ video.addEventListener('error',failure)
 video.addEventListener('timeupdate',()=>{if(!video.requestVideoFrameCallback)onFrame(video.currentTime)})
 document.addEventListener('keydown',e=>{
  if(e.target!==document.body||e.repeat)return
- if(e.key.toLowerCase()==='m'||e.key===' '){e.preventDefault();toggle()}
+
  if(e.key==='Escape'&&!visible){video.currentTime=DROP;reveal(false)}
 })
 if(returning){
@@ -349,7 +322,7 @@ video.querySelector('source:last-of-type')?.addEventListener('error',failure)
 video.defaultMuted=false
 video.muted=false
 try{video.volume=1}catch{}
-if(returning)try{video.muted=sessionStorage.getItem('rf:score:off')==='1'}catch{}
+try{video.muted=sessionStorage.getItem('rf:score:off')==='1'}catch{}
 report()
 if(video.error)failure()
 else resume()

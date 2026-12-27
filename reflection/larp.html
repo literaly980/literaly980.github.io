@@ -373,7 +373,7 @@ function ramp(){
  const t0=performance.now()
  const up=now=>{
   const k=Math.min(1,(now-t0)/950)
-  try{song.volume=.84*k}catch{}
+  try{song.volume=.42+.53*k}catch{}
   if(k<1&&!song.paused)raf=requestAnimationFrame(up)
  }
  raf=requestAnimationFrame(up)
@@ -390,7 +390,7 @@ async function play(){
  const token=++stamp
  pending=true
  rising=true
- try{song.volume=.02}catch{}
+ try{song.volume=.42}catch{}
  try{await song.play()}catch(e){
   if(e.name==='NotSupportedError')btn.hidden=true
  }finally{if(token===stamp){pending=false;draw()}}
@@ -408,13 +408,6 @@ else song.addEventListener('loadedmetadata',restore,{once:true})
 song.addEventListener('playing',()=>{if(rising){rising=false;ramp()}draw()})
 song.addEventListener('pause',draw)
 song.addEventListener('error',()=>{btn.hidden=true})
-function interaction(e){
- if(!enabled||e.target.closest?.('#music, a:not([href^="#"])')||e.ctrlKey||e.altKey||e.metaKey)return
- play()
-}
-document.addEventListener('touchend',interaction,{passive:true})
-document.addEventListener('click',interaction)
-document.addEventListener('keydown',interaction)
 document.addEventListener('visibilitychange',()=>document.hidden?stop():play())
 window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{
