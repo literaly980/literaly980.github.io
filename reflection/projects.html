@@ -371,7 +371,25 @@ a.visit:hover{background:#ff6247}
 }
 @media(max-width:350px){#projects .linkSet{gap:13px;font-size:13px}#projects .visit{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){#projects h1{animation:rise .38s both}.comparison{animation:appear .43s both}}.night{display:grid;grid-template-columns:1.55fr 1fr;gap:5vw;padding:5vw 0;border-block:1px solid var(--line);align-items:center}.pitch{grid-column:2}.coverNight{grid-column:1;grid-row:1;position:relative;overflow:hidden;background:#cbff31;color:#101111;display:flex;flex-direction:column;justify-content:space-between;padding:6%;aspect-ratio:1.48;isolation:isolate}.coverNight:hover{color:#111}.coverNight strong{font:400 8vw/.99 Anton;letter-spacing:-.03em}.coverNight:before{content:'';position:absolute;inset:-10% -15% -10% 47%;background:repeating-linear-gradient(115deg,#101213 0 7px,transparent 7px 12px);z-index:-1;mask-image:linear-gradient(100deg,transparent 10%,#000 85%);transition:transform .4s}.coverNight:hover:before{transform:translateX(-5%)}#projects .coverNight small{color:#111;width:fit-content;background:#cbff31;padding-right:6px}#projects .pitch h3{font:400 clamp(44px,6.6vw,136px)/1 Anton;letter-spacing:-.02em;margin-top:24px}.pitch span{color:#ceff32}#projects .pitch .note{font-size:13px;color:#a6a8ae;margin-bottom:0}.end{display:flex;gap:30px;padding:26px 0}.pitch .visit{padding:14px 22px}
-@media(max-width:940px){.night{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-block:35px}.pitch{display:contents}.pitch small{order:-2}.coverNight{order:-1}.coverNight strong{font-size:16vw}#projects .pitch h3{display:none}#projects .night p{margin:0}.night .visit{align-self:start}.end{padding-right:46px}}body[data-page="projects"] .mast{position:absolute;inset:0 0 auto}
+@media(max-width:940px){.night{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-block:35px}.pitch{display:contents}.pitch small{order:-2}.coverNight{order:-1}.coverNight strong{font-size:16vw}#projects .pitch h3{display:none}#projects .night p{margin:0}.night .visit{align-self:start}.end{padding-right:46px}}.nextFilm{display:grid;grid-template-columns:1fr 1.24fr;gap:5vw;align-items:center;padding:clamp(38px,5vw,110px) 0;border-bottom:1px solid #ffffff30}
+.filmLabel{display:flex;align-items:center;gap:12px;font:700 clamp(11px,1vw,17px)/1.3 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.filmLabel:before{content:"";width:.7em;height:.7em;background:var(--red);border-radius:50%;box-shadow:0 0 14px #ff392499}
+#projects .nextFilm h3{margin:.33em 0 0;font:700 min(6.7vw,144px)/1.04 Oswald,sans-serif;letter-spacing:-.043em;text-transform:uppercase}
+.nextFilm h3 span{color:var(--red)}
+.leader{aspect-ratio:1.98;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 42% 45%,#ff593e,#f9351c 70%,#bc2013);color:#110f0f}
+.leader:before,.leader:after{content:"";position:absolute;inset:0;pointer-events:none}
+.leader:before{background:linear-gradient(90deg,transparent 49.88%,#110f0fb0 50%,transparent 50.12%),linear-gradient(transparent 49.8%,#110f0fb0 50%,transparent 50.2%),repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 3px);z-index:1}
+.leader:after{inset:4% 0;background:repeating-linear-gradient(90deg,#0b0d0f 0 1.65%,transparent 1.65% 3.45%) top/100% 4.5% no-repeat,repeating-linear-gradient(90deg,#0b0d0f 0 1.65%,transparent 1.65% 3.45%) bottom/100% 4.5% no-repeat}
+.leaderDial{height:74%;aspect-ratio:1;border:2px solid;border-radius:50%;display:grid;place-items:center;position:relative}
+.leaderDial:before,.leaderDial:after{content:"";position:absolute;border-radius:50%}
+.leaderDial:before{inset:5%;border:1px solid}
+.leaderDial:after{inset:-110%;background:conic-gradient(transparent 65%,#26060045 99.87%,#1d0b09 99.88%);z-index:-1}
+.leaderDial span{font:400 min(11vw,235px)/1 Anton,sans-serif;letter-spacing:-.035em}
+.leaderCode,.leaderMark{position:absolute;font:700 clamp(9px,.83vw,18px)/1 var(--mono)}
+.leaderCode{left:4%;bottom:14%}.leaderMark{right:4%;top:14%}
+@media(prefers-reduced-motion:no-preference){.leaderDial:after{animation:leaderTurn 7s linear infinite}}
+@keyframes leaderTurn{to{transform:rotate(360deg)}}
+@media(max-width:760px){.nextFilm{grid-template-columns:1fr;gap:25px}#projects .nextFilm h3{font-size:13vw}.leaderDial span{font-size:20vw}}body[data-page="projects"] .mast{position:absolute;inset:0 0 auto}
 #projects .workReel{position:relative;display:flex;align-items:flex-end;isolation:isolate;overflow:hidden;height:68vh;height:clamp(330px,68svh,950px);margin-inline:calc(-1 * max(var(--gutter),env(safe-area-inset-left)));padding-inline:max(var(--gutter),env(safe-area-inset-left));background:#0b0d0f;box-shadow:inset 0 -2px #ffffff21}
 .workReel video,.workReel:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-fit:cover;object-position:50% 40%;pointer-events:none}
 .workReel:after{content:'';z-index:-1;background:linear-gradient(180deg,#040708b8 0%,transparent 29%,transparent 54%,#05070a9c 88%,#0b0d0f),linear-gradient(28deg,#04060b99,transparent 41%)}
@@ -472,7 +490,7 @@ body.mixing #hero .retry{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
  .mixing #frame,.mixing #create{will-change:scale;scale:var(--camera,1)}
 }</style></head><body data-page="projects"><main id="hero" aria-label="Reflection">
-<div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
+<div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source media="(max-aspect-ratio: 13/20) and (max-width: 1024px)" src="./duhless-phone.mp4" type="video/mp4"><source media="(max-aspect-ratio: 4/5) and (max-width: 1024px)" src="./duhless-portrait.mp4" type="video/mp4"><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
 <nav aria-label="Разделы Reflection">
@@ -515,6 +533,14 @@ body.mixing #hero .retry{visibility:hidden}
 </div></div>
 <section class="night" id="nightshift"><div class="pitch"><small><i>02</i>　Сервис / Компьютерный клуб</small><h3>NIGHT<span>SHIFT</span></h3><p>Выбери компьютер на схеме, забронируй время и получи код. За стойкой администратор видит бронь, запускает сеанс и отмечает оплату.</p><a class="visit" href="./nightshift.html">Открыть клуб ↗</a><p class="note">Демо работает в этом браузере. Для клуба есть версия с общей базой SQLite.</p></div>
 <a class="coverNight" href="./nightshift.html" aria-label="Открыть NIGHTSHIFT"><small>///　NIGHTSHIFT　　/　PC CLUB</small><strong>PLAY<br>ALL NIGHT<span>.</span></strong><div class="gridNight"></div><small>18 PC　 /　 STANDARD + VIP　　↗</small></a></section>
+<section class="nextFilm" aria-labelledby="comingTitle">
+ <div class="nextCopy"><div class="filmLabel">Следующий проект</div>
+ <h3 id="comingTitle">В процессе<br>ларпинга<span>.</span></h3></div>
+ <div class="leader" aria-hidden="true">
+  <div class="leaderDial"><span>03</span></div>
+  <div class="leaderCode">R/F　•　35 MM</div><div class="leaderMark">+ &nbsp; +</div>
+ </div>
+</section>
 <footer class="end"><a href="https://github.com/literaly980">GitHub ↗</a><a href="./#menu">На главную ↑</a></footer></main></div><script>
 (()=>{
  const face=document.querySelector('.monogram')
@@ -599,6 +625,7 @@ let sourceAspect=1,visibleW=1,visibleH=1,lastFocus='',lastTime=0
 function reframe(t){
  lastTime=t
  onFrame(t)
+ if(video.videoHeight>video.videoWidth)return
  const f=Math.floor(t*20+.001)
  let lo=0,hi=framing.length
  while(lo+1<hi){const mid=(lo+hi)>>1;if(framing[mid][0]<=f)lo=mid;else hi=mid}
@@ -695,7 +722,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)resume()})
 const link=navigator.connection
-if(link?.saveData||['slow-2g','2g','3g'].includes(link?.effectiveType))video.src='./duhless.mp4'
+if(video.querySelector('source').media && !matchMedia('(max-aspect-ratio: 4/5) and (max-width: 1024px)').matches)if(link?.saveData||['slow-2g','2g','3g'].includes(link?.effectiveType))video.src='./duhless.mp4'
 video.querySelector('source:last-of-type')?.addEventListener('error',failure)
 video.defaultMuted=false
 video.muted=false
@@ -884,7 +911,7 @@ function route(next,a){
   go(next)
  })
 }
-route(true,projects);route(false,q('.monogram'))
+route(true,projects);route(false,q('.monogram'));route(false,q('.end a:last-child'))
 window.addEventListener('popstate',()=>go(location.pathname.endsWith('/projects.html')))
 if(active){
  body.prepend(mast)
