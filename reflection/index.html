@@ -397,7 +397,13 @@ a.visit:hover{background:#ff6247}
 #projects .workReel .folio{white-space:nowrap;min-height:44px;display:grid;align-content:end}
 @media(min-width:2100px){#projects .workReel{margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%);max-width:100vw}body[data-page="projects"]{overflow-x:clip}}
 @media(max-width:680px) and (orientation:portrait){#projects .workReel{height:60vh;height:clamp(340px,60svh,630px)}.workReel video{object-position:center}#projects .workReel .sectionName{padding-bottom:22px}}
-@media(max-height:500px) and (orientation:landscape){#projects .workReel{height:85svh;min-height:240px}}#music{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;z-index:25;width:46px;height:46px;background:#080b10e8;box-shadow:0 2px 12px #0005;border:1px solid #ffffff47;border-radius:50%;color:var(--red)}
+@media(max-height:500px) and (orientation:landscape){#projects .workReel{height:85svh;min-height:240px}}
+@media(max-width:680px) and (orientation:portrait){
+ #projects .workReel{height:auto;min-height:0;display:block;padding-top:max(80px,calc(env(safe-area-inset-top) + 63px));background:#0b0d0f}
+ #projects .workReel #create{position:relative;inset:auto;display:block;width:100vw;height:auto;aspect-ratio:836/540;object-fit:contain;margin-inline:calc(-1 * max(var(--gutter),env(safe-area-inset-left)));z-index:0}
+ #projects .workReel:after{display:none}
+ #projects .workReel .sectionName{padding:18px 0 24px}
+}#music{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;z-index:25;width:46px;height:46px;background:#080b10e8;box-shadow:0 2px 12px #0005;border:1px solid #ffffff47;border-radius:50%;color:var(--red)}
 #music span{display:flex;align-items:center;gap:2px;height:19px;position:relative}
 #music i{width:2px;background:currentColor;height:7px;transform-origin:50% 50%}
 #music i:nth-child(2){height:13px;animation-delay:-.29s!important}
@@ -515,7 +521,7 @@ body.mixing #hero .retry{visibility:hidden}
 </main><div id="portfolio"><audio id="score" preload="none" loop src="./honest-slowed.m4a"></audio>
 <button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><main id="projects">
 <div class="workReel">
-<video id="create" poster="./create.jpg" src="./create.mp4" muted playsinline loop preload="metadata" disablepictureinpicture aria-hidden="true"></video>
+<video id="create" poster="./create.jpg" muted playsinline loop preload="metadata" disablepictureinpicture aria-hidden="true"><source media="(max-width:680px) and (orientation:portrait)" src="./create-phone.mp4" type="video/mp4"><source src="./create.mp4" type="video/mp4"></video>
 <div class="row sectionName"><h1>Проекты<span>.</span></h1><a class="folio" href="#nightshift">Nightshift ↓</a></div>
 </div>
 <div id="college" class="featureWork">
