@@ -17,7 +17,15 @@
 <meta name="twitter:title" content="?">
 <meta name="twitter:description" content="«Как бы вы ни подбирались к нам, мы всегда будем на один шаг, на три шага, на семь шагов впереди. И когда вы решите, что догнали нас, мы уже у вас за спиной»">
 <meta name="twitter:image" content="https://literaly980.github.io/reflection/reflection-network.jpg">
-<style>*{box-sizing:border-box}
+<script>(()=>{
+ const move=()=>{
+  const id=location.hash.slice(1).toLowerCase()
+  if(id==='projects'||id==='works'){location.replace('./projects.html');return}
+  const keys={about:'about',intro:'about',interests:'interests',library:'interests',all:'interests',chapters:'interests',games:'interests',movies:'interests',cinema:'interests',history:'history'}
+  if(Object.hasOwn(keys,id))location.replace('./larp.html?section='+keys[id])
+ }
+ move();window.addEventListener('hashchange',move)
+})()</script><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--red:#ff492e;--accent:#ff644b;--paper:#f8f6ef;--muted:#a19f9d;--line:#ffffff2e;--pad:clamp(20px,5vw,110px);--mono:ui-monospace,Consolas,'Courier New',monospace}
 html{scroll-behavior:smooth;background:#0d0d0e}
 body{margin:0;color:var(--paper);font:16px/1.45 Onest,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -382,8 +390,88 @@ a.visit:hover{background:#ff6247}
 #music[aria-pressed=false] span{color:white;opacity:.85}
 #music[aria-pressed=false] span:after{content:'';position:absolute;left:-4px;top:8px;width:26px;height:2px;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 1px #0e0e0e}
 #music:hover{border-color:var(--accent)}
-@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}</style></head><body data-page="projects"><audio id="score" preload="auto" loop src="./honest-slowed.m4a"></audio>
-<button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><header class="mast">
+@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}#audioSwitch{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;z-index:25;width:46px;height:46px;background:#080b10e8;box-shadow:0 2px 12px #0005;border:1px solid #ffffff47;border-radius:50%;color:var(--red)}
+#audioSwitch span{display:flex;align-items:center;gap:2px;height:19px;position:relative}
+#audioSwitch i{width:2px;background:currentColor;height:7px;transform-origin:50% 50%}
+#audioSwitch i:nth-child(2){height:13px;animation-delay:-.29s!important}
+#audioSwitch i:nth-child(3){height:18px;animation-delay:-.16s!important}
+#audioSwitch i:nth-child(4){height:12px;animation-delay:-.43s!important}
+#audioSwitch i:nth-child(5){height:6px;animation-delay:-.54s!important}
+#audioSwitch[aria-pressed=true] i{animation:equalize .68s ease-in-out infinite alternate}
+#audioSwitch[aria-pressed=false] span{color:white;opacity:.85}
+#audioSwitch[aria-pressed=false] span:after{content:'';position:absolute;left:-4px;top:8px;width:26px;height:2px;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 1px #0e0e0e}
+#audioSwitch:hover{border-color:var(--accent)}
+@keyframes equalize{0%{transform:scaleY(.44)}45%{transform:scaleY(1)}78%{transform:scaleY(.3)}100%{transform:scaleY(.86)}}body[data-page="home"]{overflow:hidden;height:100dvh;background:#050505}
+#hero,#frame,#teaser,.overlay{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#hero{isolation:isolate;color:#fff}
+#teaser{display:block;cursor:default;object-fit:cover;touch-action:manipulation}
+#teaser.intertitle{top:50%;height:145vw;transform:translateY(-50%);object-position:center!important;mask-image:linear-gradient(transparent,#000 17%,#000 83%,transparent)}
+.overlay{pointer-events:none;z-index:1;background:linear-gradient(180deg,#010914a8,transparent 24%,transparent 59%,#06090e94 92%,#030607c7),linear-gradient(28deg,#03081355,transparent 40%)}
+.overlay a,.overlay button{pointer-events:auto}
+.lower{position:absolute;left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right));bottom:max(5.5vh,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between}
+.scene{display:flex;align-items:center;gap:1.04em;font:700 clamp(12px,1vw,20px)/1 var(--mono);letter-spacing:.13em;margin-bottom:clamp(12px,2vh,29px);text-shadow:0 1px 5px #000b}
+.scene i{font-style:normal}
+.title h1{font:400 min(12.15vw,19.7vh)/1 Anton,Impact,sans-serif;letter-spacing:-.02em;margin:0 0 -.03em -.022em;white-space:nowrap;display:flex}
+.title h1 span,.title h1 i{display:block}
+.title h1 i{font-style:normal;color:var(--red)}
+.transport{display:flex;align-items:center;gap:13px;padding-bottom:.45vh}
+.transport button,.retry{position:relative;display:grid;place-items:center;width:clamp(46px,4vw,70px);aspect-ratio:1;border:1px solid #ffffff63;border-radius:50%;color:white;background:#080b1099;transition:background .22s,color .22s}
+.transport button:hover,.retry:hover{background:#fff;color:#080b10}
+.transport svg{width:44%;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#audioSwitch[aria-pressed=true] .cross,#audioSwitch[aria-pressed=false] .waves{display:none}
+.track{position:absolute;bottom:0;left:0;right:0;height:3px;background:#fff2}
+#line{width:100%;background:var(--red);height:100%;transform:scaleX(0);transform-origin:left center}
+.retry{position:absolute;top:50%;left:50%;z-index:4;transform:translate(-50%,-50%);font-size:21px}
+@media(min-width:761px) and (max-aspect-ratio:1/1){.lower{bottom:6vh}.title h1{font-size:15vw}}
+@media(max-width:760px) and (orientation:portrait){
+ .lower{display:block;bottom:max(4vh,calc(env(safe-area-inset-bottom) + 18px))}
+ .scene{font-size:11px;gap:12px;letter-spacing:.1em;margin-bottom:19px}
+ .title h1{font-size:21.4vw}
+ .transport{position:absolute;right:0;bottom:calc(21.4vw + 6px);gap:8px;padding:0}
+ .transport button{width:42px}
+ .overlay{background:linear-gradient(180deg,#020812b0,transparent 20%,transparent 60%,#0307119c 95%,#000b)}
+}
+@media(max-height:500px) and (orientation:landscape){.title h1{font-size:19vh}.scene{font-size:10px;margin-bottom:9px}.lower{bottom:6vh}.transport button{width:42px}}
+@media(prefers-reduced-motion:no-preference){
+ .open .mast a,.open .scene,.open .transport,.open .track{animation:roll .48s cubic-bezier(.15,.83,.16,1) both}
+ .open .mast a{animation-delay:.06s}
+ .open .mast a:nth-child(2n){animation-delay:.12s}
+ .open .mast .monogram{animation-delay:-.045s}
+ .open .scene{animation-delay:.2s}
+ .open .transport{animation-delay:.26s}
+ .open h1 span,.open h1 i{animation:splice .49s -.045s cubic-bezier(.12,.79,.19,1) both}
+ .open h1 span:nth-child(2){animation-delay:.045s}
+ .open h1 span:nth-child(3){animation-delay:.095s}
+ .open h1 i{animation-delay:.155s}
+ @keyframes roll{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+ @keyframes splice{from{transform:translateY(25%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+}
+.transport #audioSwitch{position:relative;right:auto;bottom:auto;width:52px;height:52px}
+@media(max-width:760px) and (orientation:portrait){.transport{bottom:calc(21.4vw + 19px)}.transport #audioSwitch{width:46px;height:46px}}
+
+#audioSwitch.early{position:absolute;bottom:max(6vh,calc(22px + env(safe-area-inset-bottom)));right:var(--gutter);width:48px;height:48px;z-index:3}
+
+#hero .retry{inset:auto auto max(10vh,calc(34px + env(safe-area-inset-bottom))) 50%;transform:translateX(-50%);width:max-content;max-width:92vw;min-height:56px;display:flex;gap:14px;justify-content:center;aspect-ratio:auto;padding:16px 23px;border-radius:32px;background:#090a0deb;color:white;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 22px #0005}
+#hero .retry:before{content:'';border-block:7px solid transparent;border-left:11px solid var(--red)}
+#hero .retry:hover{background:#fff;color:#111}
+#hero:has(.overlay:not([hidden])) .retry{bottom:45%}
+#hero .retry,#hero:has(.overlay:not([hidden])) .retry{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:clamp(72px,6.6vw,104px);aspect-ratio:1;padding:0;border:1px solid #ffffff85;background:#08090b80;backdrop-filter:blur(14px);border-radius:50%;box-shadow:0 6px 40px #0005;cursor:pointer;transition:background .3s,box-shadow .3s}
+#hero .retry[hidden]{display:none}
+#hero .retry:before{position:absolute;inset:-7px;border:2px solid transparent;border-top-color:var(--red);border-right-color:var(--red);border-radius:50%;animation:orbit 4s linear infinite}
+#hero .retry:hover,#hero .retry:focus-visible{background:var(--red);color:white;box-shadow:0 0 44px #ff321b55}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#hero .retry:before{animation:none}}#hero{position:fixed;z-index:0}
+#portfolio{position:relative;z-index:2;min-height:100dvh;background:#0b0d0f;isolation:isolate}
+body>.mast{position:absolute;inset:0 0 auto;z-index:8}
+body[data-page=home]:not(.mixing) #portfolio,body[data-page=projects]:not(.mixing) #hero{display:none}
+body.mixing{overflow:hidden}
+body.mixing #portfolio{will-change:opacity}
+body.mixing #hero .retry{visibility:hidden}
+.mixing #hero .overlay{opacity:var(--home-ui,1)}
+.mixing #portfolio :is(#music,.sectionName,#projects>.featureWork){opacity:var(--work-ui,1)}</style></head><body data-page="projects"><main id="hero" aria-label="Reflection">
+<div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
+<div class="overlay" hidden>
+<header class="mast">
 <nav aria-label="Разделы Reflection">
 <a data-section="about" href="./larp.html?section=about">Обо мне</a>
 <a data-section="interests" href="./larp.html?section=interests">Интересы</a>
@@ -391,9 +479,22 @@ a.visit:hover{background:#ff6247}
 <a data-section="projects" href="./projects.html">Проекты</a>
 <a data-section="history" href="./larp.html?section=history">История</a>
 </nav>
-</header><main id="projects">
+</header>
+<div class="lower">
+<div class="title">
+
+<h1 aria-label="Reflection"><span>REF</span><span>LEC</span><span>TION</span><i>.</i></h1>
+</div>
+<div class="transport">
+<button type="button" id="audioSwitch" aria-label="Включить звук" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button></div>
+</div>
+<div class="track"><div id="line"></div></div>
+</div>
+<button class="retry" hidden aria-label="Смотреть со звуком"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M9 6Q9 3 12 5L28 15Q30 16 28 17L12 27Q9 29 9 26Z"/></svg></button>
+</main><div id="portfolio"><audio id="score" preload="auto" loop src="./honest-slowed.m4a"></audio>
+<button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><main id="projects">
 <div class="workReel">
-<video id="create" poster="./create.jpg" src="./create.mp4" autoplay muted playsinline loop preload="auto" disablepictureinpicture aria-hidden="true"></video>
+<video id="create" poster="./create.jpg" src="./create.mp4" muted playsinline loop preload="auto" disablepictureinpicture aria-hidden="true"></video>
 <div class="row sectionName"><h1>Проекты<span>.</span></h1><a class="folio" href="#nightshift">Nightshift ↓</a></div>
 </div>
 <div id="college" class="featureWork">
@@ -411,75 +512,7 @@ a.visit:hover{background:#ff6247}
 </div></div>
 <section class="night" id="nightshift"><div class="pitch"><small><i>02</i>　Сервис / Компьютерный клуб</small><h3>NIGHT<span>SHIFT</span></h3><p>Выбери компьютер на схеме, забронируй время и получи код. За стойкой администратор видит бронь, запускает сеанс и отмечает оплату.</p><a class="visit" href="./nightshift.html">Открыть клуб ↗</a><p class="note">Демо работает в этом браузере. Для клуба есть версия с общей базой SQLite.</p></div>
 <a class="coverNight" href="./nightshift.html" aria-label="Открыть NIGHTSHIFT"><small>///　NIGHTSHIFT　　/　PC CLUB</small><strong>PLAY<br>ALL NIGHT<span>.</span></strong><div class="gridNight"></div><small>18 PC　 /　 STANDARD + VIP　　↗</small></a></section>
-<footer class="end"><a href="https://github.com/literaly980">GitHub ↗</a><a href="./#menu">На главную ↑</a></footer></main><script>
-(()=>{
- const home=document.body.dataset.page==='home'
- const media=document.querySelector(home?'#teaser':'#score')
- const link=document.querySelector(home?'a[data-section="projects"]':'.monogram')
- let frame,leaving=false,ctx,gain
- function level(v){
-  if(gain)gain.gain.value=v
-  else try{media.volume=v}catch{}
- }
- function mobileGain(){
-  if(gain||!window.AudioContext)return
-  try{
-   const before=media.volume
-   media.volume=.999
-   const locked=media.volume===1
-   media.volume=before
-   if(!locked)return
-   ctx=new AudioContext()
-   ctx.resume().catch(()=>{})
-   gain=ctx.createGain()
-   gain.connect(ctx.destination)
-   ctx.createMediaElementSource(media).connect(gain)
-  }catch{gain=null}
- }
- function fade(up){
-  cancelAnimationFrame(frame)
-  const start=performance.now(),from=gain?gain.gain.value:media.volume
-  function tick(now){
-   const t=Math.min(1,Math.max(0,(now-start)/(up?850:540)))
-   level(up?Math.sin(t*Math.PI/2):from*Math.cos(t*Math.PI/2))
-   if(t<1)frame=requestAnimationFrame(tick)
-  }
-  frame=requestAnimationFrame(tick)
- }
- function enter(){
-  leaving=false
-  cancelAnimationFrame(frame)
-  level(0)
-  if(media.paused)media.addEventListener('playing',rise,{once:true})
-  else rise()
- }
- function rise(){if(!leaving)fade(true)}
- let incoming=false
- try{
-  const k='rf:fade:'+document.body.dataset.page
-  incoming=Date.now()-Number(sessionStorage.getItem(k))<15000
-  sessionStorage.removeItem(k)
- }catch{}
- if(incoming||!home)enter()
- window.addEventListener('pageshow',e=>{if(e.persisted)enter()})
- link.addEventListener('click',e=>{
-  if(e.button||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||location.protocol==='file:')return
-  e.preventDefault()
-  if(leaving)return
-  leaving=true
-  const audible=!media.paused&&!media.muted
-  if(audible){
-   mobileGain()
-   fade(false)
-   const hint=document.createElement('link')
-   hint.rel='prefetch';hint.href=link.href.split('#')[0];document.head.append(hint)
-  }
-  setTimeout(()=>{
-   try{sessionStorage.setItem('rf:fade:'+(home?'projects':'home'),String(Date.now()))}catch{}
-   location.assign(link.href)
-  },audible?560:0)
- })
-})();
+<footer class="end"><a href="https://github.com/literaly980">GitHub ↗</a><a href="./#menu">На главную ↑</a></footer></main></div><script>
 (()=>{
  const face=document.querySelector('.monogram')
  const fav=document.querySelector('link[rel=icon]')
@@ -501,7 +534,7 @@ a.visit:hover{background:#ff6247}
   e.preventDefault();smile()
   if(document.getElementById('hero'))return
   try{sessionStorage.setItem('rf:wink',String(Date.now()))}catch{}
-  if(location.protocol==='file:')setTimeout(()=>{location.href=face.href},175)
+  setTimeout(()=>{location.href=face.href},175)
  })
  const welcome=()=>{
   try{
@@ -512,8 +545,170 @@ a.visit:hover{background:#ff6247}
  welcome();window.addEventListener('pageshow',welcome)
  const active=document.querySelector('.mast a[data-section="'+document.body.dataset.page+'"]')
  if(active)active.setAttribute('aria-current','page')
-})()
-;
+})();
+(()=>{
+const $=s=>document.querySelector(s)
+const video=$('#teaser'), hero=$('#hero'),overlay=$('.overlay'),sound=$('#audioSwitch'),retry=$('.retry')
+// Frame 259 is the one black frame between the caption and the next shot.
+let running=document.body.dataset.page==='home'
+const DROP=12.95,returning=!running||location.hash==='#menu'||(history.state?.rfReady&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')
+let visible=false,requested=0
+let previous=0,passed=false
+function reveal(animate=true){
+ if(visible)return
+ visible=true
+ $('.transport').append(sound)
+ sound.classList.remove('early')
+ try{history.replaceState({rfReady:true},'')}catch{}
+
+ overlay.classList.toggle('open',animate)
+ overlay.hidden=false
+}
+const line=$('#line')
+function onFrame(t){
+ if(!passed&&previous>video.duration-1.5&&t<1.5){passed=true;video.muted=true;report()}
+ previous=t
+ if(t>=DROP-.0001)reveal()
+ if(visible&&video.duration)line.style.transform='scaleX('+Math.min(1,t/video.duration)+')'
+}
+// Shot positions in the supplied 20 fps, square Духless edit.
+// [first frame, focus X%, focus Y%, optional pan end frame, end X%, end Y%].
+// Only movement inside a shot interpolates. A hard cut immediately resets the anchor.
+const framing=[
+ [0,49,52,59,50,53],[60,50,53,92,51,51],[93,51,51,129,55,47],
+ [130,55,47,154,58,48],[155,58,48,173,56,52],[174,56,52,208,55,49],
+ [209,50,50],[260,50,50],[281,49,49],[288,47,56],[293,63,41],
+ [297,50,48],[303,48,42,313,45,43],[314,50,44],[327,44,36],
+ [334,50,45],[338,47,41,350,48,42],[351,37,29,360,46,29],[361,52,47],
+ [365,53,34,374,60,37],[375,48,56],[382,39,50,388,52,50],
+ [389,61,32,392,46,32],[393,64,35,397,59,37],[398,48,57],
+ [407,47,49],[414,25,48,420,54,49],[421,54,49],[425,47,43],
+ [434,44,48],[438,50,47],[442,48,50],[449,50,52],[454,63,53],
+ [461,68,34,469,61,32],[470,50,32,479,44,36],[480,51,43],[484,53,42],
+ [497,51,53],[505,50,54],[513,49,38],[521,41,51],[525,49,45,533,57,44],
+ [534,43,59],[541,48,48],[547,42,41],[553,50,60],[572,51,38],
+ [580,53,49],[584,51,43],[593,50,56],[598,34,49],[607,19,32],
+ [614,49,42],[627,54,42],[630,61,47],[643,59,49],[653,49,43],
+ [658,50,31],[671,47,36],[679,34,50],[683,50,51],[685,48,62],
+ [691,43,40],[698,51,46],[701,50,50]
+]
+let sourceAspect=1,visibleW=1,visibleH=1,lastFocus='',lastTime=0
+function reframe(t){
+ lastTime=t
+ onFrame(t)
+ const f=Math.floor(t*20+.001)
+ let lo=0,hi=framing.length
+ while(lo+1<hi){const mid=(lo+hi)>>1;if(framing[mid][0]<=f)lo=mid;else hi=mid}
+ const [at,x,y,end,toX,toY]=framing[lo]
+ const mix=end?Math.min(1,(f-at)/(end-at)):0
+ const fx=end?x+(toX-x)*mix:x,fy=end?y+(toY-y)*mix:y
+ function offset(center,size){
+  if(size>=.9999)return 50
+  return Math.min(100,Math.max(0,(center-50*size)/(1-size)))
+ }
+ const position=offset(fx,visibleW).toFixed(2)+'% '+offset(fy,visibleH).toFixed(2)+'%'
+ if(lastFocus!==position){video.style.objectPosition=position;lastFocus=position}
+ // The words on the original black intertitle span more than a narrow phone can show.
+ video.classList.toggle('intertitle',f>=210&&f<258&&visibleW<.68)
+}
+function recalc(){
+ const r=hero.getBoundingClientRect()
+ if(!r.width||!r.height)return
+ sourceAspect=video.videoWidth?video.videoWidth/video.videoHeight:1
+ visibleW=Math.min(1,r.width/r.height/sourceAspect)
+ visibleH=Math.min(1,r.height/r.width*sourceAspect)
+ reframe(video.currentTime||0)
+}
+if('ResizeObserver'in window)new ResizeObserver(recalc).observe(hero)
+else window.addEventListener('resize',recalc)
+video.addEventListener('loadedmetadata',recalc)
+video.addEventListener('seeked',()=>reframe(video.currentTime))
+video.addEventListener('seeking',()=>reframe(video.currentTime))
+if(video.requestVideoFrameCallback){
+ const presented=(_,meta)=>{reframe(meta.mediaTime);video.requestVideoFrameCallback(presented)}
+ video.requestVideoFrameCallback(presented)
+}else{
+ let raf=0
+ const advance=()=>{reframe(video.currentTime);if(!video.paused)raf=requestAnimationFrame(advance)}
+ video.addEventListener('playing',()=>{cancelAnimationFrame(raf);advance()})
+}
+recalc()
+
+function report(){
+ sound.setAttribute('aria-pressed',String(!video.muted))
+ const label=video.muted?'Включить звук':'Выключить звук'
+ sound.title=label;sound.setAttribute('aria-label',label)
+ video.setAttribute('aria-label','Духless. '+label)
+}
+function failure(){
+ retry.hidden=true
+ reveal(false)
+}
+async function resume(){
+ if(!running||document.hidden)return
+ const token=++requested
+ retry.hidden=true
+ try{await video.play()}catch(err){
+  if(token!==requested||document.hidden||err.name==='AbortError')return
+  if(err.name!=='NotAllowedError'){failure();return}
+  retry.setAttribute('aria-label',video.muted?'Продолжить без звука':'Смотреть со звуком')
+  retry.hidden=false
+ }
+}
+function toggle(){
+ video.muted=!video.muted
+ try{sessionStorage.setItem('rf:score:off',video.muted?'1':'0')}catch{}
+ report()
+
+ if(video.paused)resume()
+}
+retry.addEventListener('click',resume)
+sound.addEventListener('click',toggle)
+video.addEventListener('volumechange',report)
+video.addEventListener('playing',()=>{
+ retry.hidden=true
+ if(!visible){hero.append(sound);sound.classList.add('early')}
+})
+video.addEventListener('error',failure)
+video.addEventListener('timeupdate',()=>{if(!video.requestVideoFrameCallback)onFrame(video.currentTime)})
+document.addEventListener('keydown',e=>{
+ if(e.target!==document.body||e.repeat)return
+
+ if(e.key==='Escape'&&!visible){if(!video.paused)video.currentTime=DROP;reveal(false)}
+})
+if(returning){
+ reveal(false)
+ let offset=DROP+.2
+ try{let t=Number(sessionStorage.getItem('rf:time'));if(t>=DROP&&t<37.4)offset=t}catch{}
+ if(video.readyState)video.currentTime=offset
+ else video.addEventListener('loadedmetadata',()=>video.currentTime=offset,{once:true})
+}
+window.addEventListener('pagehide',()=>{
+ if(visible)try{sessionStorage.setItem('rf:time',String(video.currentTime))}catch{}
+ ++requested;video.pause()
+})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){++requested;video.pause()}else resume()
+})
+window.addEventListener('pageshow',e=>{if(e.persisted)resume()})
+const link=navigator.connection
+if(link?.saveData||['slow-2g','2g','3g'].includes(link?.effectiveType))video.src='./duhless.mp4'
+video.querySelector('source:last-of-type')?.addEventListener('error',failure)
+video.defaultMuted=false
+video.muted=false
+try{video.volume=1}catch{}
+try{
+ if(returning)video.muted=sessionStorage.getItem('rf:score:off')==='1'
+ else sessionStorage.removeItem('rf:score:off')
+}catch{}
+report()
+window.rfHome={
+ start(){running=true;reveal(false);report();resume()},
+ stop(){running=false;++requested;video.pause()}
+}
+if(video.error)failure()
+else resume()
+})();
 const $=q=>document.querySelector(q)
 function element(parent,type,text){
  const node=document.createElement(type)
@@ -548,91 +743,157 @@ for(const target of document.querySelectorAll('.screens button')){
 
 
 ;/* NIGHTSHIFT */;
+;
 (()=>{
- const clip=document.getElementById('create')
- let inView=true
- function sync(){
-  if(!inView||document.hidden)clip.pause()
-  else if(clip.paused)clip.play().catch(()=>{})
- }
- if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
-  inView=entry.isIntersecting;sync()
- }).observe(clip)
- document.addEventListener('visibilitychange',sync)
- document.addEventListener('click',sync)
- window.addEventListener('pageshow',sync)
- sync()
-})()
-;(()=>{
-const btn=document.querySelector('#music')
-const song=document.querySelector('#score')
-const key='rf:score:'
-const get=k=>{try{return sessionStorage.getItem(key+k)}catch{return null}}
-const set=(k,v)=>{try{sessionStorage.setItem(key+k,v)}catch{}}
-let enabled=get('off')!=='1', raf=0, pending=false, stamp=0
-let rising=false
-let position=Number(get('slowedTime'))||0
-const draw=()=>{
- const on=enabled&&!song.paused&&!song.ended
- btn.setAttribute('aria-pressed',String(on))
- btn.setAttribute('aria-label',on?'Выключить фоновую музыку':'Включить фоновую музыку')
- btn.title=btn.getAttribute('aria-label')
+const q=s=>document.querySelector(s)
+const body=document.body, panel=q('#portfolio'),hero=q('#hero'),mast=q('.mast')
+const home=q('#teaser'),clip=q('#create'),song=q('#score'),button=q('#music'),projects=q('[data-section=projects]')
+let active=body.dataset.page==='projects',target=active,busy=false,seen=true
+const get=k=>{try{return sessionStorage.getItem('rf:score:'+k)}catch{}}
+const set=(k,v)=>{try{sessionStorage.setItem('rf:score:'+k,v)}catch{}}
+let enabled=get('off')!=='1'
+function draw(){
+ const on=!song.paused&&enabled
+ button.setAttribute('aria-pressed',String(on))
+ button.title=on?'Выключить фоновую музыку':'Включить фоновую музыку'
+ button.setAttribute('aria-label',button.title)
 }
-function remember(){
- if(song.readyState>0&&song.currentTime>0)set('slowedTime',String(song.currentTime))
+function remember(){if(song.currentTime)set('slowedTime',song.currentTime)}
+song.addEventListener('loadedmetadata',()=>{const t=+get('slowedTime');if(t>0&&t<song.duration)song.currentTime=t},{once:true})
+song.onplaying=draw;song.onpause=draw
+const play=m=>m.play().catch(()=>{})
+const gains=new Map()
+let context
+function unlock(){
+ try{
+  if(!context&&window.AudioContext){
+   const initial=song.volume;song.volume=.998
+   const locked=song.volume===1;song.volume=initial
+   if(!locked)return
+   context=new AudioContext()
+   for(const m of [home,song]){
+    const gain=context.createGain()
+    gain.connect(context.destination)
+    context.createMediaElementSource(m).connect(gain)
+    gains.set(m,gain.gain)
+   }
+  }
+  context?.resume().catch(()=>{})
+ }catch{}
 }
-function ramp(){
- cancelAnimationFrame(raf)
- const t0=performance.now()
- const up=now=>{
-  const k=Math.min(1,(now-t0)/950)
-  try{song.volume=.42+.53*k}catch{}
-  if(k<1&&!song.paused)raf=requestAnimationFrame(up)
- }
- raf=requestAnimationFrame(up)
-}
-function stop(){
- ++stamp;pending=false
- remember()
- cancelAnimationFrame(raf)
- song.pause()
+function volume(m,v){const g=gains.get(m);if(g)g.value=v;else try{m.volume=v}catch{}}
+button.onclick=()=>{
+ enabled=song.paused
+ set('off',enabled?'0':'1')
+ if(enabled){volume(song,1);play(song)}else{remember();song.pause()}
  draw()
 }
-async function play(){
- if(!enabled||document.hidden||pending||!song.paused)return
- const token=++stamp
- pending=true
- rising=true
- 
- try{await song.play()}catch(e){
-  if(e.name==='NotSupportedError')btn.hidden=true
- }finally{if(token===stamp){pending=false;draw()}}
+function sync(){
+ if(document.hidden){remember();song.pause();clip.pause();return}
+ if(busy){if(clip.paused)play(clip);if(enabled&&song.paused)play(song);return}
+ if(active){
+  if(seen)play(clip);else clip.pause()
+  if(enabled&&song.paused)play(song)
+ }
 }
-btn.addEventListener('click',()=>{
- enabled=song.paused&&!pending
- set('off',enabled?'0':'1')
- if(enabled)play();else stop()
-})
-function restore(){
- if(position>0&&position<song.duration)song.currentTime=position
+if(window.IntersectionObserver)new IntersectionObserver(([e])=>{seen=e.isIntersecting;sync()}).observe(clip)
+document.addEventListener('visibilitychange',sync)
+window.addEventListener('pagehide',remember)
+window.addEventListener('pageshow',sync)
+function mark(){
+ if(active)projects.setAttribute('aria-current','page')
+ else projects.removeAttribute('aria-current')
+ document.title=active?'Проекты — Reflection':'Reflection'
 }
-if(song.readyState>0)restore()
-else song.addEventListener('loadedmetadata',restore,{once:true})
-song.addEventListener('playing',()=>{if(rising){rising=false}draw()})
-song.addEventListener('pause',draw)
-song.addEventListener('error',()=>{btn.hidden=true})
-document.addEventListener('visibilitychange',()=>document.hidden?stop():play())
-window.addEventListener('pagehide',stop)
-window.addEventListener('pageshow',e=>{
- if(!e.persisted)return
+function ready(m){
+ return new Promise(resolve=>{
+  let done=false
+  const finish=()=>{if(done)return;done=true;clearTimeout(timer);m.removeEventListener('error',finish);resolve()}
+  const timer=setTimeout(finish,4200)
+  if(m.error)return finish()
+  m.addEventListener('error',finish,{once:true})
+  if(m.requestVideoFrameCallback)m.requestVideoFrameCallback(finish)
+  else if(m.readyState>=2&&!m.seeking)requestAnimationFrame(finish)
+  else m.addEventListener('loadeddata',finish,{once:true})
+ })
+}
+async function go(next){
+ target=next
+ if(busy||active===next)return
+ busy=true
  enabled=get('off')!=='1'
- const at=Number(get('slowedTime'))
- if(at>0&&at<song.duration)song.currentTime=at
- draw();play()
-})
-draw();play()
-})();
-
+ window.scrollTo({top:0,behavior:'instant'})
+ body.prepend(mast)
+ panel.style.opacity=active?'1':'0'
+ body.style.setProperty("--home-ui",active?0:1)
+ body.style.setProperty("--work-ui",active?1:0)
+ body.classList.add('mixing')
+ panel.inert=hero.inert=true
+ unlock()
+ const incoming=next?clip:home
+ const first=ready(incoming)
+ if(next){
+  volume(song,0);play(clip)
+  if(enabled)play(song)
+ }else{
+  volume(home,0);home.muted=!enabled
+  window.rfHome.start()
+ }
+ await first
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?170:780
+ await new Promise(resolve=>{
+  const start=performance.now()
+  function tick(now){
+   const k=Math.min(1,Math.max(0,(now-start)/duration))
+   const t=next?k:1-k
+   body.style.setProperty("--home-ui",Math.max(0,1-t*2.5))
+   body.style.setProperty("--work-ui",Math.max(0,(t-.4)/.6))
+   panel.style.opacity=t*t*(3-2*t)
+   volume(home,Math.cos(t*Math.PI/2))
+   volume(song,Math.sin(t*Math.PI/2))
+   if(k<1)requestAnimationFrame(tick);else resolve()
+  }
+  requestAnimationFrame(tick)
+ })
+ active=next
+ body.dataset.page=active?'projects':'home'
+ if(active){window.rfHome.stop();seen=true}
+ else{remember();song.pause();clip.pause();q('.overlay').prepend(mast)}
+ body.classList.remove('mixing')
+ panel.style.opacity=''
+ panel.inert=hero.inert=false
+ busy=false
+ mark();sync()
+ if(target!==active)go(target)
+}
+function route(next,a){
+ a.addEventListener('click',e=>{
+  if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+  e.preventDefault()
+  if(next===target){if(next)window.scrollTo({top:0,behavior:'smooth'});return}
+  history.pushState({rfReady:true},'',a.href)
+  go(next)
+ })
+}
+route(true,projects);route(false,q('.monogram'))
+window.addEventListener('popstate',()=>go(location.pathname.endsWith('/projects.html')))
+if(active){
+ body.prepend(mast)
+ volume(song,0)
+ song.addEventListener('playing',()=>{
+  const start=performance.now()
+  function rise(now){
+   if(busy||!active)return
+   const k=Math.min(1,Math.max(0,(now-start)/850))
+   volume(song,k)
+   if(k<1)requestAnimationFrame(rise)
+  }
+  requestAnimationFrame(rise)
+ },{once:true})
+ sync()
+}
+mark();draw()
+})()
 </script><!-- Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
