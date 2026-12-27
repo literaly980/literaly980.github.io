@@ -114,7 +114,9 @@ button{border:none;background:none;cursor:pointer;padding:0}
  @keyframes splice{from{transform:translateY(25%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
 }
 .transport #audioSwitch{position:relative;right:auto;bottom:auto;width:52px;height:52px}
-@media(max-width:760px) and (orientation:portrait){.transport{bottom:calc(21.4vw + 19px)}.transport #audioSwitch{width:46px;height:46px}}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
+@media(max-width:760px) and (orientation:portrait){.transport{bottom:calc(21.4vw + 19px)}.transport #audioSwitch{width:46px;height:46px}}
+
+#audioSwitch.early{position:absolute;bottom:max(6vh,calc(22px + env(safe-area-inset-bottom)));right:var(--gutter);width:48px;height:48px;z-index:3}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
@@ -182,6 +184,8 @@ let previous=0,passed=false
 function reveal(animate=true){
  if(visible)return
  visible=true
+ $('.transport').append(sound)
+ sound.classList.remove('early')
  try{history.replaceState({rfReady:true},'')}catch{}
 
  overlay.classList.toggle('open',animate)
@@ -275,6 +279,7 @@ async function resume(){
   if(token!==requested||document.hidden||err.name==='AbortError')return
   if(err.name==='NotAllowedError'&&!video.muted){
    needsGesture=true;video.muted=true;report()
+   if(!visible){hero.append(sound);sound.classList.add('early')}
    try{await video.play();return}catch(e){
     if(token!==requested||document.hidden||e.name==='AbortError')return
     if(e.name!=='NotAllowedError'){failure();return}
@@ -284,10 +289,12 @@ async function resume(){
  }
 }
 function toggle(){
+ if(needsGesture&&!visible&&video.currentTime<2.5&&video.seekable.length)video.currentTime=0
  needsGesture=false
  video.muted=!video.muted
  try{sessionStorage.setItem('rf:score:off',video.muted?'1':'0')}catch{}
  report()
+ if(!visible&&!video.muted){sound.classList.remove("early");$(".transport").append(sound)}
  if(video.paused)resume()
 }
 retry.addEventListener('click',()=>{video.muted=true;report();resume()})
@@ -322,7 +329,10 @@ video.querySelector('source:last-of-type')?.addEventListener('error',failure)
 video.defaultMuted=false
 video.muted=false
 try{video.volume=1}catch{}
-try{video.muted=sessionStorage.getItem('rf:score:off')==='1'}catch{}
+try{
+ if(returning)video.muted=sessionStorage.getItem('rf:score:off')==='1'
+ else sessionStorage.removeItem('rf:score:off')
+}catch{}
 report()
 if(video.error)failure()
 else resume()
