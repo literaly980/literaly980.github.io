@@ -7,14 +7,14 @@
 <meta property="og:title" content="Богдан Медведев · QA и Python"><meta property="og:description" content="Шесть проектов, которые можно проверить прямо в браузере.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%23ff612c'/%3E%3Cpath d='M9 10L20 21L9 32M22 30H34' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preload" href="cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="views.js"></script></head>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="views.js"></script><link rel="stylesheet" href="services.css"><script defer src="services.js"></script></head>
 <body><main>
 <header><a class="brand" href="#top" id="top"><b>&gt;_</b> Медведев</a><nav><a href="#projects">Проекты</a><a href="#about">Обо мне</a><a class="git" href="https://github.com/literaly980">GitHub ↗</a></nav></header>
 <section class="hero"><div class="intro">
 <div class="available"><i></i> Открыт к работе <span> / </span> Хабаровск, UTC+10</div>
 <h1>Богдан<br>Медведев<span>.</span></h1>
 <p>Тестирую веб-приложения и API, пишу на Python и разрабатываю приложения для Android.</p>
-<div class="actions"><a href="#projects" class="button">Попробовать демо ↓</a><a class="outline" href="resume.pdf" target="_blank" rel="noopener">Резюме ↗</a></div>
+<div class="actions"><a href="#services" class="button">Заказать услугу ↓</a><a href="#projects" class="outline">Демо ↓</a><a class="outline" href="resume.pdf" target="_blank" rel="noopener">Резюме ↗</a></div>
 </div>
 <div class="scene" aria-hidden="true">
 <svg viewBox="0 0 530 410" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -51,6 +51,29 @@
 <path d="M363 355L388 323Q395 314 408 317L432 322Q442 325 439 332L423 358Q418 365 404 364Z" fill="#f2eddb"/><path d="M416 319L406 334M385 328L434 338"/>
 <path d="M65 70V110M45 90H85M53 78L77 102M77 78L53 102M468 179V209M453 194H483"/>
 </g></svg></div></section>
+<section id="services" aria-labelledby="offer-title">
+<div class="title"><h2 id="offer-title">Услуги<span>.</span></h2><span class="code">ПРЯМОЙ ЗАКАЗ</span></div>
+<div class="offer-grid">
+<article><b>01 / Telegram</b><h3>Бот для заявок</h3><p>Собирает ответы, проверяет поля и передаёт заказ менеджеру или в Google Таблицы.</p><strong>По задаче</strong><button type="button" data-service="bot">Обсудить бота ↗</button></article>
+<article><b>02 / Python</b><h3>Обработка таблиц</h3><p>Объединю до трёх однотипных CSV или XLSX, уберу дубли и соберу сводный отчёт.</p><strong>от 3 000 ₽</strong><button type="button" data-service="data">Заказать обработку ↗</button></article>
+<article><b>03 / QA</b><h3>Проверка сайта</h3><p>Проверю одну форму в Chrome по 10 сценариям. Передам результаты и шаги для повторения ошибок.</p><strong>от 3 000 ₽</strong><button type="button" data-service="qa">Заказать проверку ↗</button></article>
+</div>
+<dialog id="request-box" aria-labelledby="request-title">
+<button type="button" id="dismiss" aria-label="Закрыть">×</button>
+<form id="request-form" method="dialog" autocomplete="off">
+<small>ЗАЯВКА БОГДАНУ МЕДВЕДЕВУ</small>
+<h3 id="request-title">Обсудить проект</h3>
+<label>Услуга<select name="kind"><option value="bot">Telegram-бот</option><option value="data">Обработка таблиц</option><option value="qa">Проверка сайта</option></select></label>
+<label>Что нужно сделать?<textarea name="brief" minlength="10" maxlength="1000" required rows="4" placeholder="Например, собирать заявки в таблицу и уведомлять менеджера"></textarea></label>
+<label>Telegram или электронная почта<input type="text" name="contact" required maxlength="158" placeholder="@username или mail@example.ru" autocapitalize="off" spellcheck="false"></label>
+<input name="website" type="text" hidden tabindex="-1">
+<p>Не отправляйте пароли и данные клиентов. Цена и срок согласуются отдельно. Оплата сейчас не нужна.</p>
+<label class="consent"><input type="checkbox" required name="consent">Согласен на обработку контакта и описания Богданом Медведевым для ответа по заявке. На сервере зашифрованная копия хранится до 30 дней.</label>
+<div id="request-error" role="alert"></div>
+<button class="primary" type="submit" disabled>Отправить заявку →</button>
+</form>
+<div id="receipt86" role="status" hidden><small>АВТООТВЕТ · ПОРТФОЛИО</small><h3></h3><p></p><p>Сохраните номер заявки. Богдан сможет связаться с вами по указанному контакту.</p><button type="button">Готово</button></div>
+</dialog></section>
 <section id="projects"><div class="title"><h2>Проекты<span>.</span></h2><span class="code">01 — 06 / ДЕМО</span></div>
 <div class="workspace"><div id="list" aria-label="Выбор проекта"></div><article id="project" tabindex="-1"></article></div></section>
 <section id="about"><h2>Обо мне<span>.</span></h2><div><p>Учусь на четвёртом курсе ХПЭТ по направлению «Информационные системы и программирование». Работаю лаборантом — настраиваю компьютеры, ПО и сеть, помогаю преподавателям с техническими вопросами.</p><p>Ищу удалённую работу в тестировании и автоматизации. Могу показать код на созвоне и объяснить, как проверял результат.</p><div class="actions"><a class="button" href="resume.pdf">Открыть резюме ↗</a><a href="https://github.com/literaly980" class="outline">GitHub ↗</a></div></div></section>
