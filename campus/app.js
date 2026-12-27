@@ -69,7 +69,7 @@ function render(){
  if(!lessons.length)$('lessons').append(node('p',idx===6?'Воскресенье. В расписании выходной.':'На этот день в основной сетке пар не указано.','empty'))
  $('summary').textContent=prefix+summary
  $('pdf').href=db.pdf+'#page='+(lessons[0]?.[4]||1)
- $('changeText').textContent=db.notices.length?'Опубликованы документы с изменениями':db.changes?.[group]?'Изменилось основное расписание':'Ежедневные замены не подтверждены'
+ $('changeText').textContent=db.news?.length?'Есть объявления об изменении занятий':db.notices.length?'Опубликованы документы с изменениями':db.changes?.[group]?'Изменилось основное расписание':'Ежедневные замены не подтверждены'
  $('parity').textContent='Неделя '+(w+1)+(shift?' · поправка вручную.':' · расчёт от '+db.term[0]+'.')+' Сверь номер с группой.'
  $('stamp').textContent='Проверено '+stamp(db.checked)+' по Хабаровску. Сетка до '+db.term[1]+'. Названия в PDF сокращены.';network()
 }
@@ -97,6 +97,15 @@ $('news').onclick=$('status').onclick=()=>{
  let list=$('list')
  list.append(node('p','Ежедневные замены не подтверждены. Проверь сообщения старосты или учебной части.'))
  for(let url of db.notices){let a=node('a','Документ ХПЭТа ↗');a.href=url;list.append(a)}
+ list.append(node('h3','Объявления ХПЭТа'))
+ for(const item of db.news||[]){
+  const a=node('a',item.date+' · '+item.title+' ↗')
+  if(!item.url.startsWith('https://khpet27.ru/news/'))continue
+  a.href=item.url;list.append(a)
+ }
+ list.append(node('p',db.newsChecked?'Последняя проверка новостей · '+stamp(db.newsChecked):'Новости пока не проверены'))
+ const source=node('a','Как сообщали о заменах в 2024 году ↗')
+ source.href='https://t.me/khpet27/5669';list.append(source)
  list.append(node('h3','Основное расписание'))
  const updates=db.changes?.[group]
  list.append(node('p',updates?'Последние изменения от '+stamp(db.changedAt)+' · '+updates.map(i=>days[i%6]+' (нед. '+(1+Math.floor(i/6))+')').join(', '):'Для этой группы пока нет зарегистрированных изменений в основном PDF.'))

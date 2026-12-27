@@ -67,6 +67,16 @@ def extract(pdf):
     tables[name][i].append([n,title,room,' / '.join(teachers),p.number+1])
  assert len(tables)>=60 and sum(len(day) for days in tables.values() for day in days)>1500
  return tables,dates[:2]
+def announcements(feed):
+ found=[]
+ for row in feed['items']:
+  key=row.get('id','')
+  if row.get('status')!='published' or not re.fullmatch('[a-f0-9-]{36}',key):continue
+  title=' '.join(row['title'].split())
+  body=' '.join(re.sub('<[^>]+>',' ',str(row.get(k) or '')) for k in ['title','description','content'])
+  if re.search(r'\b(?:замен[аы]?|отмен\w*|перенос\w*|измен\w*|корректиров\w*)\b.{0,45}\b(?:заняти\w*|расписани\w*|пар[уыа]?|урок\w*|звонк\w*)\b|\bрасписание замен\b|\bзанятия (?:отмен\w*|перенес\w*)', ' '.join(body.split()),re.I):
+   found.append(dict(date=row['date'][:10],title=title[:160],url=root+'/news/'+key))
+ return found
 def main():
  local='--local' in sys.argv
  if local:js=Path('students.js').read_text('utf8')
@@ -89,6 +99,11 @@ def main():
    if changed:changes[g]=changed
  stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes')
  data=dict(groups=groups,term=term,bells=bells,pdf=root+path,checked=stamp,hash=hashlib.sha256(pdf).hexdigest(),notices=[root+p for p in docs if re.search('замен|изменени',p,re.I)])
+ try:
+  payload=Path('news.json').read_bytes() if local else subprocess.check_output(['curl','-fsSL','--max-time','30','--max-filesize','3000000',root+'/api/news?limit=30'])
+  data.update(news=announcements(json.loads(payload)),newsChecked=stamp)
+ except (OSError,ValueError,TypeError,KeyError,subprocess.CalledProcessError):
+  data.update(news=old.get('news',[]),newsChecked=old.get('newsChecked'))
  if changes and old.get('hash')!=data['hash']:data.update(changes=changes,changedAt=stamp)
  elif term==old.get('term'):data.update(changes=old.get('changes',{}),changedAt=old.get('changedAt'))
  dest.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),'utf8')
