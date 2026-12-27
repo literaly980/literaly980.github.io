@@ -323,6 +323,12 @@ a.visit:hover{background:#ff6247}
 .viewer img{display:block;width:auto;height:auto;max-height:calc(97dvh - 65px);max-width:96vw;object-fit:contain}
 .viewer::backdrop{background:#050506e8}
 
+html.tab-view,html.tab-view body{overflow:hidden}
+html.tab-view #hero{position:fixed;inset:0;z-index:100;height:100%;min-height:0}
+html.tab-view #hero header,html.tab-view #hero .signature,html.tab-view #hero .byline{display:none}
+html.tab-view #hero .headline{justify-content:flex-end}
+html.tab-view #hero .caption{padding-bottom:5vh}
+html.tab-view #hero:after{background:linear-gradient(transparent 84%,#0007)}
 </style></head><body><div id="hero">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop autoplay="" playsinline="" id="teaser" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="caption">
@@ -794,9 +800,26 @@ $('#audioSwitch').onclick=sound
 video.onclick=()=>{if(video.muted||blocked)sound();else if(video.paused)resume()}
 video.onpause=video.onplaying=ui
 video.ontimeupdate=()=>{hero.classList.toggle('rolling',video.currentTime>4);$('#stamp').textContent='00:'+String(Math.floor(video.currentTime)).padStart(2,'0');$('#line').style.transform='scaleX('+(video.currentTime/video.duration||0)+')'}
-document.addEventListener('fullscreenchange',()=>$('#expand').ariaLabel=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран')
-$('#expand').hidden=!document.fullscreenEnabled&&!video.webkitEnterFullscreen
-$('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.fullscreenEnabled?hero.requestFullscreen():video.webkitEnterFullscreen()
+const screenButton=$('#expand'),root=document.documentElement
+const tabView=()=>root.classList.contains('tab-view')
+function screenLabel(){
+ screenButton.setAttribute('aria-label',document.fullscreenElement||tabView()?'Выйти из полноэкранного режима':'На весь экран')
+}
+function fitTab(on){
+ root.classList.toggle('tab-view',on)
+ screenLabel()
+}
+document.addEventListener('fullscreenchange',screenLabel)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tabView())fitTab(false)})
+window.addEventListener('hashchange',()=>{if(tabView())fitTab(false)})
+screenButton.onclick=async()=>{
+ if(tabView())return fitTab(false)
+ if(document.fullscreenElement){try{await document.exitFullscreen()}catch{screenLabel()}return}
+ if(document.fullscreenEnabled&&hero.requestFullscreen){
+  try{await hero.requestFullscreen();return}catch{}
+ }
+ fitTab(true)
+}
 function visibility(){if(off||document.hidden)video.pause();else resume()}
 new IntersectionObserver(([entry])=>{off=entry.intersectionRatio<.08;visibility()},{threshold:[0,.08]}).observe(hero)
 document.addEventListener('visibilitychange',visibility)
