@@ -841,7 +841,17 @@ function mark(){
  else projects.removeAttribute('aria-current')
  document.title=active?'Проекты — Reflection':'Reflection'
 }
+// Let the opening film get its first frame before the second clip competes for bandwidth.
+if(!active){
+ function warm(){
+  if(clip.preload==='none')clip.preload='auto'
+ }
+ home.addEventListener('playing',warm,{once:true})
+ if(home.readyState>=2&&!home.paused)warm()
+ for(const event of ['pointerenter','focus','pointerdown'])projects.addEventListener(event,warm,{once:true})
+}
 function ready(m){
+ if(m.readyState>=2&&!m.seeking)return Promise.resolve()
  return new Promise(resolve=>{
   let done=false
   const finish=()=>{if(done)return;done=true;clearTimeout(timer);m.removeEventListener('error',finish);resolve()}
