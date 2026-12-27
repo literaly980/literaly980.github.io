@@ -6,7 +6,22 @@ root='https://khpet27.ru'
 dest=Path(__file__).with_name('data.json')
 def load(path):
  print('Fetching',path,flush=True)
- return subprocess.check_output(['curl','-fsSL','--compressed','--retry','2','--retry-all-errors','--max-time','38','--max-filesize','20000000',root+url.quote(path,safe='/%')])
+ # The origin sometimes closes large downloads. Resume using validated HTTP byte ranges.
+ address=root+url.quote(path,safe='/%')
+ curl=['curl','-fsSL','--max-time','15','--max-filesize','20000000',address]
+ try:return subprocess.check_output(curl)
+ except subprocess.CalledProcessError:
+  import concurrent.futures
+  headers=subprocess.check_output(curl+['-I','--retry','2']).decode('latin1')
+  size=int(re.search(r'(?im)^content-length: *(\d+)',headers)[1])
+  assert 0<size<20000000 and 'accept-ranges: bytes' in headers.lower()
+  def chunk(a):
+   b=min(size,a+11000)-1
+   part=subprocess.check_output(curl+['--range',f'{a}-{b}','--retry','2','--retry-all-errors'])
+   assert len(part)==b-a+1
+   return part
+  with concurrent.futures.ThreadPoolExecutor(3) as pool:
+   return b''.join(pool.map(chunk,range(0,size,11000)))
 def extract(pdf):
  tables={}
  d=fitz.open(stream=pdf,filetype='pdf')
