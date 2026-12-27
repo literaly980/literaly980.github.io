@@ -22,7 +22,7 @@ function select(id,focus=false){
  if(focus){a.focus({preventScroll:true});if(innerWidth<=850)a.scrollIntoView({block:'start'})}
 }
 $('#list').onclick=e=>{let b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.demo);select(b.dataset.demo,true)}};
-function navigate(){let k=location.hash.slice(1);if(list.some(v=>v[0]===k)){select(k);$('#projects').scrollIntoView()}else if(!chosen)select('api')}
+function navigate(){let k=location.hash.slice(1);if(list.some(v=>v[0]===k)){select(k);$(innerWidth<=850?'#project':'#projects').scrollIntoView()}else if(!chosen)select('api')}
 window.addEventListener('hashchange',navigate);
 function api(box){
  box.classList.add('dark');
