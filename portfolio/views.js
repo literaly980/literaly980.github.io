@@ -1,7 +1,7 @@
 // A view needs two continuous seconds in the viewport. No vacancy data leaves the device.
 (() => {
  const source = new URLSearchParams(location.search).get('via');
- const channels = ['qa','py','web','data','android','edu','support','other','resume','pdf'];
+ const channels = ['qa','py','web','data','android','edu','support','other','resume','resume_py','resume_edu','pdf'];
  if(location.hostname !== 'literaly980.github.io' || source==='preview' ||
     navigator.doNotTrack==='1' || navigator.globalPrivacyControl) return;
  const channel = channels.includes(source) ? source : 'direct';
