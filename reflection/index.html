@@ -116,7 +116,12 @@ button{border:none;background:none;cursor:pointer;padding:0}
 .transport #audioSwitch{position:relative;right:auto;bottom:auto;width:52px;height:52px}
 @media(max-width:760px) and (orientation:portrait){.transport{bottom:calc(21.4vw + 19px)}.transport #audioSwitch{width:46px;height:46px}}
 
-#audioSwitch.early{position:absolute;bottom:max(6vh,calc(22px + env(safe-area-inset-bottom)));right:var(--gutter);width:48px;height:48px;z-index:3}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
+#audioSwitch.early{position:absolute;bottom:max(6vh,calc(22px + env(safe-area-inset-bottom)));right:var(--gutter);width:48px;height:48px;z-index:3}
+
+#hero .retry{inset:auto auto max(10vh,calc(34px + env(safe-area-inset-bottom))) 50%;transform:translateX(-50%);width:max-content;max-width:92vw;min-height:56px;display:flex;gap:14px;justify-content:center;aspect-ratio:auto;padding:16px 23px;border-radius:32px;background:#090a0deb;color:white;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 22px #0005}
+#hero .retry:before{content:'';border-block:7px solid transparent;border-left:11px solid var(--red)}
+#hero .retry:hover{background:#fff;color:#111}
+#hero:has(.overlay:not([hidden])) .retry{bottom:45%}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
@@ -138,7 +143,7 @@ button{border:none;background:none;cursor:pointer;padding:0}
 </div>
 <div class="track"><div id="line"></div></div>
 </div>
-<button class="retry" hidden aria-label="Запустить со звуком">▶</button>
+<button class="retry" hidden>Начать со звуком</button>
 </main><script>
 (()=>{
  const face=document.querySelector('.monogram')
@@ -179,7 +184,7 @@ const $=s=>document.querySelector(s)
 const video=$('#teaser'), hero=$('#hero'),overlay=$('.overlay'),sound=$('#audioSwitch'),retry=$('.retry')
 // Frame 259 is the one black frame between the caption and the next shot.
 const DROP=12.95,returning=location.hash==='#menu'||(history.state?.rfReady&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')
-let visible=false,requested=0,needsGesture=false
+let visible=false,requested=0
 let previous=0,passed=false
 function reveal(animate=true){
  if(visible)return
@@ -277,36 +282,31 @@ async function resume(){
  retry.hidden=true
  try{await video.play()}catch(err){
   if(token!==requested||document.hidden||err.name==='AbortError')return
-  if(err.name==='NotAllowedError'&&!video.muted){
-   needsGesture=true;video.muted=true;report()
-   if(!visible){hero.append(sound);sound.classList.add('early')}
-   try{await video.play();return}catch(e){
-    if(token!==requested||document.hidden||e.name==='AbortError')return
-    if(e.name!=='NotAllowedError'){failure();return}
-   }
-  }else if(err.name!=='NotAllowedError'){failure();return}
+  if(err.name!=='NotAllowedError'){failure();return}
+  retry.textContent=video.muted?'Продолжить без звука':'Начать со звуком'
   retry.hidden=false
  }
 }
 function toggle(){
- if(needsGesture&&!visible&&video.currentTime<2.5&&video.seekable.length)video.currentTime=0
- needsGesture=false
  video.muted=!video.muted
  try{sessionStorage.setItem('rf:score:off',video.muted?'1':'0')}catch{}
  report()
- if(!visible&&!video.muted){sound.classList.remove("early");$(".transport").append(sound)}
+
  if(video.paused)resume()
 }
-retry.addEventListener('click',()=>{video.muted=true;report();resume()})
+retry.addEventListener('click',resume)
 sound.addEventListener('click',toggle)
 video.addEventListener('volumechange',report)
-video.addEventListener('playing',()=>{retry.hidden=true})
+video.addEventListener('playing',()=>{
+ retry.hidden=true
+ if(!visible){hero.append(sound);sound.classList.add('early')}
+})
 video.addEventListener('error',failure)
 video.addEventListener('timeupdate',()=>{if(!video.requestVideoFrameCallback)onFrame(video.currentTime)})
 document.addEventListener('keydown',e=>{
  if(e.target!==document.body||e.repeat)return
 
- if(e.key==='Escape'&&!visible){video.currentTime=DROP;reveal(false)}
+ if(e.key==='Escape'&&!visible){if(!video.paused)video.currentTime=DROP;reveal(false)}
 })
 if(returning){
  reveal(false)
