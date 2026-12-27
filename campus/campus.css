@@ -113,3 +113,10 @@ nav{order:3;width:100%;justify-content:space-between;gap:0}nav button{padding:10
 .lesson p,.lesson time span{font-size:12px}aside{margin-top:21px}footer{font-size:11px}
 }
 @media(max-width:370px){.brand span{display:none}.dates button{padding:6px}.dates{gap:3px}.toolbar{font-size:12px}#today,#week{padding:9px 5px}nav button{padding:9px 6px}.deck{zoom:.39}.intro{padding-inline:12px}#share{font-size:0}#share svg{width:20px}}
+#days button.revised{position:relative}
+#days button.revised:after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;background:#ff8952;border-radius:50%}
+.revision{display:grid;gap:6px;overflow-wrap:anywhere}
+.revisionLabel{display:block;letter-spacing:0;line-height:1.35;overflow-wrap:anywhere}
+#list button.bell{width:100%;margin-top:16px}
+#list a{display:block;margin-bottom:12px}
+footer{flex-wrap:wrap;gap:12px}

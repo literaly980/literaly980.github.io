@@ -24,8 +24,37 @@ function apply(data){
  $('content').hidden=false;$('pick').disabled=false;$('error').hidden=true
  save('copy',JSON.stringify(data));render()
 }
+const sheet=d=>db.daily?.[new Date(d*D).toISOString().slice(0,10)]?.[group]
+function updateRows(base,plan){
+ const live=new Map(base.map(r=>[r[0],r])),changes=new Map(),notes=[]
+ for(const item of plan?.items||[]){
+  const {n,to,kind,details}=item
+  const old=live.get(n)
+  if(n!==to&&live.has(to)){
+   notes.push('Перенос '+n+' → '+to+' пересекается с другой парой. Проверь лист замен.')
+   continue
+  }
+  if(kind==='Отмена'||n!==to){
+   live.delete(n)
+   notes.push(n+' пара'+(old?' · '+old[1]:'')+(n===to?' отменена':' перенесена на '+to+' пару'))
+  }
+  if(kind!=='Отмена'){
+   live.set(to,[to,...details,old?.[4]])
+   changes.set(to,n!==to?'Перенос с '+n+' пары':'Замена'+(old?' · вместо «'+old[1]+'»':''))
+  }
+ }
+ return {lessons:[...live.values()].sort((a,b)=>a[0]-b[0]),changes,notes}
+}
+function sourceLink(plan){
+ const a=node('a','Лист замен на сайте ХПЭТа ↗')
+ a.href=plan.url;a.target='_blank';a.rel='noopener'
+ return a
+}
+
 function render(){
- let idx=dow(selected),w=week(selected),lessons=rows(selected),valid=selected>=start&&selected<=end
+ let idx=dow(selected),w=week(selected),baseRows=rows(selected),valid=selected>=start&&selected<=end
+ const plan=valid&&sheet(selected)
+ const {lessons,changes,notes}=updateRows(baseRows,plan)
  let base=selected-idx
  $('range').textContent=date(base)+' – '+date(base+6)
  $('day').textContent=days[idx]
@@ -38,13 +67,21 @@ function render(){
  for(let i=0;i<7;i++){
   const d=base+i,b=node('button',fmt(d,{weekday:'short'}).toUpperCase(),d===today()?'current':'')
   b.append(node('b',fmt(d,{day:'numeric'})));b.setAttribute('aria-pressed',String(i===idx))
-  b.setAttribute('aria-label',days[i]+', '+date(d));b.onclick=()=>{selected=d;render()};$('days').append(b)
+  if(sheet(d))b.classList.add('revised')
+  b.setAttribute('aria-label',days[i]+', '+date(d)+(sheet(d)?', есть замены':''));b.onclick=()=>{selected=d;render()};$('days').append(b)
  }
  const warning=[]
  if(!valid)warning.push('Вне семестра '+db.term.join(' – ')+'. Ниже только образец недели.')
  if(example)warning.push('Для примера показана группа '+group+'. Выбери свою вверху.')
  if(Date.now()-Date.parse(db.checked)>86400000)warning.push('Данные старше суток. Сверься с сайтом ХПЭТа.')
  $('alert').textContent=warning.join(' ')
+ if(plan){
+  const box=node('div',null,'revision')
+  box.append(node('b','Изменения на '+date(selected)))
+  for(const note of notes)box.append(node('div',note))
+  box.append(sourceLink(plan))
+  $('alert').append(box)
+ }
  let now=kh().toISOString().slice(11,16)
  let prefix=(valid?(selected===today()?'Сегодня':selected===today()+1?'Завтра':date(selected)):'Образец')+'  ·  '
  let summary=lessons.length?lessons.length+' '+(['пар','пара','пары','пары','пары'][lessons.length]||'пар')+'  ·  '+db.bells[lessons[0][0]-1][0]+' – '+db.bells[lessons.at(-1)[0]-1][1]:'Нет пар в сетке'
@@ -57,19 +94,20 @@ function render(){
   item.style.setProperty('--delay',j*38+'ms')
   let time=node('time',a);time.append(node('span',b))
   const text=node('div',null,'subject')
+  if(changes.has(num))text.append(node('span',changes.get(num),'film revisionLabel'))
   if(on||next){
    flagged=true;text.append(node('span',on?'СЕЙЧАС':'ДАЛЬШЕ','film'))
    summary=(on?'До '+b:'С '+a)+(room?' · ауд. '+room:'')
   }
-  let title=name.replace(/^Физическая культ.*$/,'Физическая культура').replace(/^Элементы высшей$/,'Элементы высшей математики').replace(/^Операционные сис$/,'Операционные системы')
+  let title=changes.has(num)?name:name.replace(/^Физическая культ.*$/,'Физическая культура').replace(/^Элементы высшей$/,'Элементы высшей математики').replace(/^Операционные сис$/,'Операционные системы')
   text.append(node('h2',title),node('p',num+' пара'+(teacher?' · '+teacher:'')))
   const place=node('strong',room||'—');place.prepend(node('span','ауд.'))
   item.append(time,text,place);$('lessons').append(item)
  }
  if(!lessons.length)$('lessons').append(node('p',idx===6?'Воскресенье. В расписании выходной.':'На этот день в основной сетке пар не указано.','empty'))
  $('summary').textContent=prefix+summary
- $('pdf').href=db.pdf+'#page='+(lessons[0]?.[4]||1)
- $('changeText').textContent=db.news?.length?'Есть объявления об изменении занятий':db.notices.length?'Опубликованы документы с изменениями':db.changes?.[group]?'Изменилось основное расписание':'Ежедневные замены не подтверждены'
+ $('pdf').href=db.pdf+'#page='+(baseRows[0]?.[4]||1)
+ $('changeText').textContent=plan?'Есть лист на '+date(selected):db.news?.length?'Есть объявления об изменении занятий':db.notices.length?'Опубликованы документы с изменениями':db.changes?.[group]?'Изменилось основное расписание':'Ежедневные замены не подтверждены'
  $('parity').textContent='Неделя '+(w+1)+(shift?' · поправка вручную.':' · расчёт от '+db.term[0]+'.')+' Сверь номер с группой.'
  $('stamp').textContent='Проверено '+stamp(db.checked)+' по Хабаровску. Сетка до '+db.term[1]+'. Названия в PDF сокращены.';network()
 }
@@ -95,7 +133,14 @@ $('news').onclick=$('status').onclick=()=>{
  if(!db)return
  openBox('Изменения · '+group)
  let list=$('list')
- list.append(node('p','Ежедневные замены не подтверждены. Проверь сообщения старосты или учебной части.'))
+ const available=Object.keys(db.daily||{}).filter(key=>db.daily[key][group]).sort()
+ if(!sheet(selected))list.append(node('p','На '+date(selected)+' нет подтверждённого листа для '+group+'. Сверься со старостой или учебной частью.'))
+ for(const key of available){
+  const d=Date.parse(key)/D
+  const btn=node('button','Показать '+date(d)+' · '+sheet(d).items.length+' изм.','bell')
+  btn.onclick=()=>{selected=d;render();$('modal').close();$('day').scrollIntoView()}
+  list.append(btn,sourceLink(sheet(d)))
+ }
  for(let url of db.notices){let a=node('a','Документ ХПЭТа ↗');a.href=url;list.append(a)}
  list.append(node('h3','Объявления ХПЭТа'))
  for(const item of db.news||[]){

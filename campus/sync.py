@@ -77,6 +77,41 @@ def announcements(feed):
   if re.search(r'\b(?:замен[аы]?|отмен\w*|перенос\w*|измен\w*|корректиров\w*)\b.{0,45}\b(?:заняти\w*|расписани\w*|пар[уыа]?|урок\w*|звонк\w*)\b|\bрасписание замен\b|\bзанятия (?:отмен\w*|перенес\w*)', ' '.join(body.split()),re.I):
    found.append(dict(date=row['date'][:10],title=title[:160],url=root+'/news/'+key))
  return found
+def daily(feed,groups,term,bells):
+ import html
+ first,last=[dt.datetime.strptime(d,'%d.%m.%Y').date() for d in term]
+ output={}
+ for entry in feed['items']:
+  key=entry.get('id','')
+  title=re.fullmatch(r'Замены занятий на (\d{2}\.\d{2}\.\d{4})',entry.get('title','').strip())
+  if not title or entry.get('status')!='published' or not re.fullmatch('[a-f0-9-]{36}',key):continue
+  try:date=dt.datetime.strptime(title[1],'%d.%m.%Y').date()
+  except ValueError:continue
+  if not first<=date<=last:continue
+  text=re.sub(r'(?i)</p>|<br\s*/?>|</div>','\n',entry.get('content') or '')
+  lines=html.unescape(re.sub('<[^>]+>','',text)).splitlines()
+  staged={}
+  for line in lines:
+   if not line.strip():continue
+   fields=[' '.join(x.split()) for x in line.split('|')]
+   if len(fields) not in (3,6) or any(not x or len(x)>100 for x in fields):break
+   group,slot,kind=fields[:3]
+   if group not in groups or not re.fullmatch(r'[1-9] пара',slot):break
+   n=int(slot[0])
+   moved=re.fullmatch(r'Перенос на ([1-9]) пару',kind)
+   if (kind=='Отмена' and len(fields)!=3) or (kind!='Отмена' and (len(fields)!=6 or (not moved and kind!='Замена'))):break
+   to=int(moved[1]) if moved else n
+   if max(n,to)>len(bells) or (moved and n==to):break
+   items=staged.setdefault(group,[])
+   if any({n,to}.intersection([x['n'],x['to']]) for x in items):break
+   items.append(dict(n=n,to=to,kind=kind,details=fields[3:]))
+  else:
+   if staged:
+    # The official feed is newest first. Only one complete sheet per group/day.
+    for group,items in staged.items():
+     output.setdefault(date.isoformat(),{}).setdefault(group,dict(url=root+'/news/'+key,items=items))
+ return output
+
 def main():
  local='--local' in sys.argv
  if local:js=Path('students.js').read_text('utf8')
@@ -101,9 +136,10 @@ def main():
  data=dict(groups=groups,term=term,bells=bells,pdf=root+path,checked=stamp,hash=hashlib.sha256(pdf).hexdigest(),notices=[root+p for p in docs if re.search('замен|изменени',p,re.I)])
  try:
   payload=Path('news.json').read_bytes() if local else subprocess.check_output(['curl','-fsSL','--max-time','30','--max-filesize','3000000',root+'/api/news?limit=30'])
-  data.update(news=announcements(json.loads(payload)),newsChecked=stamp)
+  feed=json.loads(payload)
+  data.update(news=announcements(feed),daily=daily(feed,groups,term,bells),newsChecked=stamp)
  except (OSError,ValueError,TypeError,KeyError,subprocess.CalledProcessError):
-  data.update(news=old.get('news',[]),newsChecked=old.get('newsChecked'))
+  data.update(daily=old.get('daily',{}) if term==old.get('term') else {},news=old.get('news',[]),newsChecked=old.get('newsChecked'))
  if changes and old.get('hash')!=data['hash']:data.update(changes=changes,changedAt=stamp)
  elif term==old.get('term'):data.update(changes=old.get('changes',{}),changedAt=old.get('changedAt'))
  dest.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),'utf8')

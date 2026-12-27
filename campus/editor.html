@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лист замен · CAMPUS</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="campus.css">
+<style>
+main,header{max-width:780px}h1{margin-bottom:10px}form,section{margin:20px 0}label{display:block;color:#ccdbf9;font-size:14px}
+input,select,textarea{width:100%;margin:7px 0 0;background:#080e1b;border:1px solid #394e75;padding:12px;border-radius:10px;font:600 16px M,Arial;color:white;min-width:0}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+button{background:#234078;padding:11px 15px;border-radius:10px}form button{background:#265afa}
+.wide,form button{grid-column:1/-1}
+#items div{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:9px 0;overflow-wrap:anywhere}
+#items button{background:#372431;color:#ffad82}
+textarea{resize:vertical;min-height:74px}#body{min-height:130px}#output label{margin:15px 0 5px}
+#msg{color:#ffae82}header a{font-size:13px}footer{margin-top:32px}
+@media(max-width:500px){form.info{padding:14px;gap:12px}form label{grid-column:1/-1}.brand span{display:none}}
+</style><script src="editor.js" defer></script></head>
+<body><header><div class="brand"><img src="mark.svg" width="36" alt="">CAMPUS <span>ХПЭТ</span></div><a href="./">К расписанию ↗</a></header>
+<main><h1>Лист замен</h1><p>Для учебной части. Здесь создаётся черновик. Опубликовать его может редактор на сайте ХПЭТа. Не указывайте данные студентов.</p>
+<form id="edit" class="info">
+<label>Дата занятий<input id="date" type="date" required></label>
+<label>Группа<select id="group" required></select></label>
+<label>Что меняется<select id="kind"><option>Замена</option><option>Отмена</option><option>Перенос</option></select></label>
+<label>Номер пары<select id="slot"></select></label>
+<label id="move" class="wide" hidden>На какую пару в тот же день<select id="to"></select></label>
+<label id="subjectLabel" class="wide">Предмет после изменения<input id="subject" maxlength="100" required></label>
+<label id="roomLabel">Аудитория<input id="room" maxlength="35" required></label>
+<label id="teacherLabel">Преподаватель<input id="teacher" maxlength="70" required></label>
+<p id="msg" role="status" class="wide">Загрузка групп…</p>
+<button id="add" disabled>Добавить в лист</button></form>
+<div id="items"></div>
+<section id="output" hidden class="info"><h2>Поля новости</h2><p>Скопируйте поля без изменений. Проверьте дату и группы перед публикацией. Для исправления обновите ту же новость, сохранив остальные строки. В CAMPUS данные появятся после синхронизации.</p>
+<label>Заголовок<textarea id="title" readonly></textarea></label><button data-field="title">Скопировать заголовок</button>
+<label>Краткое описание<textarea id="brief" readonly></textarea></label><button data-field="brief">Скопировать описание</button>
+<label>Полный текст с разметкой HTML<textarea id="body" readonly></textarea></label><button data-field="body">Скопировать текст</button>
+</section><footer>Reflection · Инструменты CAMPUS</footer></main></body></html>
