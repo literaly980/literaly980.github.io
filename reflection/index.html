@@ -121,7 +121,13 @@ button{border:none;background:none;cursor:pointer;padding:0}
 #hero .retry{inset:auto auto max(10vh,calc(34px + env(safe-area-inset-bottom))) 50%;transform:translateX(-50%);width:max-content;max-width:92vw;min-height:56px;display:flex;gap:14px;justify-content:center;aspect-ratio:auto;padding:16px 23px;border-radius:32px;background:#090a0deb;color:white;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 22px #0005}
 #hero .retry:before{content:'';border-block:7px solid transparent;border-left:11px solid var(--red)}
 #hero .retry:hover{background:#fff;color:#111}
-#hero:has(.overlay:not([hidden])) .retry{bottom:45%}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
+#hero:has(.overlay:not([hidden])) .retry{bottom:45%}
+#hero .retry,#hero:has(.overlay:not([hidden])) .retry{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:clamp(72px,6.6vw,104px);aspect-ratio:1;padding:0;border:1px solid #ffffff85;background:#08090b80;backdrop-filter:blur(14px);border-radius:50%;box-shadow:0 6px 40px #0005;cursor:pointer;transition:background .3s,box-shadow .3s}
+#hero .retry[hidden]{display:none}
+#hero .retry:before{position:absolute;inset:-7px;border:2px solid transparent;border-top-color:var(--red);border-right-color:var(--red);border-radius:50%;animation:orbit 4s linear infinite}
+#hero .retry:hover,#hero .retry:focus-visible{background:var(--red);color:white;box-shadow:0 0 44px #ff321b55}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#hero .retry:before{animation:none}}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
@@ -143,8 +149,76 @@ button{border:none;background:none;cursor:pointer;padding:0}
 </div>
 <div class="track"><div id="line"></div></div>
 </div>
-<button class="retry" hidden>Начать со звуком</button>
+<button class="retry" hidden aria-label="Смотреть со звуком"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M9 6Q9 3 12 5L28 15Q30 16 28 17L12 27Q9 29 9 26Z"/></svg></button>
 </main><script>
+(()=>{
+ const home=document.body.dataset.page==='home'
+ const media=document.querySelector(home?'#teaser':'#score')
+ const link=document.querySelector(home?'a[data-section="projects"]':'.monogram')
+ let frame,leaving=false,ctx,gain
+ function level(v){
+  if(gain)gain.gain.value=v
+  else try{media.volume=v}catch{}
+ }
+ function mobileGain(){
+  if(gain||!window.AudioContext)return
+  try{
+   const before=media.volume
+   media.volume=.999
+   const locked=media.volume===1
+   media.volume=before
+   if(!locked)return
+   ctx=new AudioContext()
+   ctx.resume().catch(()=>{})
+   gain=ctx.createGain()
+   gain.connect(ctx.destination)
+   ctx.createMediaElementSource(media).connect(gain)
+  }catch{gain=null}
+ }
+ function fade(up){
+  cancelAnimationFrame(frame)
+  const start=performance.now(),from=gain?gain.gain.value:media.volume
+  function tick(now){
+   const t=Math.min(1,Math.max(0,(now-start)/(up?850:540)))
+   level(up?Math.sin(t*Math.PI/2):from*Math.cos(t*Math.PI/2))
+   if(t<1)frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ function enter(){
+  leaving=false
+  cancelAnimationFrame(frame)
+  level(0)
+  if(media.paused)media.addEventListener('playing',rise,{once:true})
+  else rise()
+ }
+ function rise(){if(!leaving)fade(true)}
+ let incoming=false
+ try{
+  const k='rf:fade:'+document.body.dataset.page
+  incoming=Date.now()-Number(sessionStorage.getItem(k))<15000
+  sessionStorage.removeItem(k)
+ }catch{}
+ if(incoming||!home)enter()
+ window.addEventListener('pageshow',e=>{if(e.persisted)enter()})
+ link.addEventListener('click',e=>{
+  if(e.button||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||location.protocol==='file:')return
+  e.preventDefault()
+  if(leaving)return
+  leaving=true
+  const audible=!media.paused&&!media.muted
+  if(audible){
+   mobileGain()
+   fade(false)
+   const hint=document.createElement('link')
+   hint.rel='prefetch';hint.href=link.href.split('#')[0];document.head.append(hint)
+  }
+  setTimeout(()=>{
+   try{sessionStorage.setItem('rf:fade:'+(home?'projects':'home'),String(Date.now()))}catch{}
+   location.assign(link.href)
+  },audible?560:0)
+ })
+})();
 (()=>{
  const face=document.querySelector('.monogram')
  const fav=document.querySelector('link[rel=icon]')
@@ -166,7 +240,7 @@ button{border:none;background:none;cursor:pointer;padding:0}
   e.preventDefault();smile()
   if(document.getElementById('hero'))return
   try{sessionStorage.setItem('rf:wink',String(Date.now()))}catch{}
-  setTimeout(()=>{location.href=face.href},175)
+  if(location.protocol==='file:')setTimeout(()=>{location.href=face.href},175)
  })
  const welcome=()=>{
   try{
@@ -283,7 +357,7 @@ async function resume(){
  try{await video.play()}catch(err){
   if(token!==requested||document.hidden||err.name==='AbortError')return
   if(err.name!=='NotAllowedError'){failure();return}
-  retry.textContent=video.muted?'Продолжить без звука':'Начать со звуком'
+  retry.setAttribute('aria-label',video.muted?'Продолжить без звука':'Смотреть со звуком')
   retry.hidden=false
  }
 }
@@ -328,7 +402,7 @@ if(link?.saveData||['slow-2g','2g','3g'].includes(link?.effectiveType))video.src
 video.querySelector('source:last-of-type')?.addEventListener('error',failure)
 video.defaultMuted=false
 video.muted=false
-try{video.volume=1}catch{}
+
 try{
  if(returning)video.muted=sessionStorage.getItem('rf:score:off')==='1'
  else sessionStorage.removeItem('rf:score:off')
