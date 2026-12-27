@@ -468,7 +468,10 @@ body.mixing{overflow:hidden}
 body.mixing #portfolio{will-change:opacity}
 body.mixing #hero .retry{visibility:hidden}
 .mixing #hero .overlay{opacity:var(--home-ui,1)}
-.mixing #portfolio :is(#music,.sectionName,#projects>.featureWork){opacity:var(--work-ui,1)}</style></head><body data-page="projects"><main id="hero" aria-label="Reflection">
+.mixing #portfolio :is(#music,.sectionName,#projects>.featureWork){opacity:var(--work-ui,1)}
+@media(prefers-reduced-motion:no-preference){
+ .mixing #frame,.mixing #create{will-change:scale;scale:var(--camera,1)}
+}</style></head><body data-page="projects"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
@@ -840,6 +843,8 @@ async function go(next){
   window.rfHome.start()
  }
  await first
+ const outgoingLayer=next?q('#frame'):clip
+ const incomingLayer=next?clip:q('#frame')
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?170:780
  await new Promise(resolve=>{
   const start=performance.now()
@@ -848,6 +853,9 @@ async function go(next){
    const t=next?k:1-k
    body.style.setProperty("--home-ui",Math.max(0,1-t*2.5))
    body.style.setProperty("--work-ui",Math.max(0,(t-.4)/.6))
+   const ease=k*k*(3-2*k)
+   outgoingLayer.style.setProperty('--camera',1+.024*ease)
+   incomingLayer.style.setProperty('--camera',1+.012*(1-ease))
    panel.style.opacity=t*t*(3-2*t)
    volume(home,Math.cos(t*Math.PI/2))
    volume(song,Math.sin(t*Math.PI/2))
@@ -860,6 +868,7 @@ async function go(next){
  if(active){window.rfHome.stop();seen=true}
  else{remember();song.pause();clip.pause();q('.overlay').prepend(mast)}
  body.classList.remove('mixing')
+ for(const layer of [incomingLayer,outgoingLayer])layer.style.removeProperty('--camera')
  panel.style.opacity=''
  panel.inert=hero.inert=false
  busy=false
