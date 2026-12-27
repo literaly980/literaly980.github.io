@@ -9,10 +9,10 @@ concurrency: campus-sync
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install pymupdf==1.27.2.3
@@ -23,3 +23,4 @@ jobs:
           git add campus/data.json
           git diff --cached --quiet || git commit -m "Refresh KhPET timetable"
           git push
+

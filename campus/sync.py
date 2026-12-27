@@ -1,12 +1,12 @@
 """Read the public KhPET two-week schedule. Abort on unexpected tables."""
 import json,re,datetime as dt,urllib.request as http, urllib.parse as url,sys,hashlib
 from pathlib import Path
-import fitz
+import fitz,subprocess
 root='https://khpet27.ru'
 dest=Path(__file__).with_name('data.json')
 def load(path):
- with http.urlopen(root+url.quote(path,safe='/%'),timeout=50) as r:
-  return r.read(20000000)
+ print('Fetching',path,flush=True)
+ return subprocess.check_output(['curl','-fsSL','--compressed','--retry','2','--retry-all-errors','--max-time','38','--max-filesize','20000000',root+url.quote(path,safe='/%')])
 def extract(pdf):
  tables={}
  d=fitz.open(stream=pdf,filetype='pdf')
@@ -31,7 +31,7 @@ def extract(pdf):
     title=' '.join(t for x,t in cells if x-left<54)
     room=' / '.join(t for x,t in cells if x-left>=54)
     if not title:continue
-    if not room and re.match(r'^Иностр\d',title):
+    if not room and re.match(r'^Иностр?\d',title):
      room=' / '.join(re.findall(r'\d+',title));title='Иностранный язык'
     teachers=[t.split()[0] for x,v,t in band if left<=x<left+75.6 and v>=y+5.9]
     tables[name][i].append([n,title,room,' / '.join(teachers),p.number+1])
@@ -59,7 +59,7 @@ def main():
    if changed:changes[g]=changed
  stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes')
  data=dict(groups=groups,term=term,bells=bells,pdf=root+path,checked=stamp,hash=hashlib.sha256(pdf).hexdigest(),notices=[root+p for p in docs if re.search('замен|изменени',p,re.I)])
- if changes:data.update(changes=changes,changedAt=stamp)
+ if changes and old.get('hash')!=data['hash']:data.update(changes=changes,changedAt=stamp)
  elif term==old.get('term'):data.update(changes=old.get('changes',{}),changedAt=old.get('changedAt'))
  dest.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),'utf8')
  print(len(groups),term,sum(len(day) for days in groups.values() for day in days))
