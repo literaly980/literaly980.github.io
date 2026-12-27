@@ -1,0 +1,25 @@
+name: Campus timetable
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,4,8,12,20 * * *'
+permissions:
+  contents: write
+concurrency: campus-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf==1.27.2.3
+      - run: python campus/sync.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add campus/data.json
+          git diff --cached --quiet || git commit -m "Refresh KhPET timetable"
+          git push

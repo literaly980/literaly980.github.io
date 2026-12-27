@@ -1,0 +1,66 @@
+"""Read the public KhPET two-week schedule. Abort on unexpected tables."""
+import json,re,datetime as dt,urllib.request as http, urllib.parse as url,sys,hashlib
+from pathlib import Path
+import fitz
+root='https://khpet27.ru'
+dest=Path(__file__).with_name('data.json')
+def load(path):
+ with http.urlopen(root+url.quote(path,safe='/%'),timeout=50) as r:
+  return r.read(20000000)
+def extract(pdf):
+ tables={}
+ d=fitz.open(stream=pdf,filetype='pdf')
+ dates=re.findall(r'\d\d\.\d\d\.20\d\d',d[0].get_text())
+ assert len(dates)>=2 and len(d)>=5
+ for p in d:
+  assert abs(p.rect.width-1190)<2
+  words=p.get_text('words',sort=True)
+  rows=sorted((y,int(t)) for x,y,a,b,t,*_ in words if 79<x<91 and t.isdigit())
+  spans=[(s['bbox'][0],s['bbox'][1],s['text'].strip()) for block in p.get_text('dict')['blocks'] for l in block.get('lines',[]) for s in l['spans'] if s['text'].strip()]
+  for k,(y,n) in enumerate(rows):
+   if n==1:
+    name=''.join(t for x,v,a,b,t,*_ in words if x<78 and y-2<v<y+12)
+    assert re.fullmatch(r'[А-ЯЁA-Z]+-\d\d[а-яa-z]?',name) and name not in tables,name
+    tables[name]=[[] for _ in range(12)]
+   last=rows[k+1][0] if k+1<len(rows) else y+19
+   band=[(x,v,t) for x,v,t in spans if y-1.6<v<last-1.6]
+   for i in range(12):
+    left=(143.3 if i<6 else 671.6)+75.6*(i%6)
+    cells=sorted((x,t) for x,v,t in band if left<=x<left+75.6 and v<y+5.9)
+    if not cells:continue
+    title=' '.join(t for x,t in cells if x-left<54)
+    room=' / '.join(t for x,t in cells if x-left>=54)
+    if not title:continue
+    if not room and re.match(r'^Иностр\d',title):
+     room=' / '.join(re.findall(r'\d+',title));title='Иностранный язык'
+    teachers=[t.split()[0] for x,v,t in band if left<=x<left+75.6 and v>=y+5.9]
+    tables[name][i].append([n,title,room,' / '.join(teachers),p.number+1])
+ assert len(tables)>=60 and sum(len(day) for days in tables.values() for day in days)>1500
+ return tables,dates[:2]
+def main():
+ local='--local' in sys.argv
+ if local:js=Path('students.js').read_text('utf8')
+ else:
+  page=load('/students').decode()
+  mainjs=re.search(r'src="(/assets/index-[\w-]+\.js)"',page)[1]
+  assets=load(mainjs).decode()
+  js=load('/assets/'+re.search(r'\bStudents-[\w-]+\.js',assets)[0]).decode()
+ docs=re.findall(r'href:"(/documents/[^"]+\.pdf)"',js)
+ path=next(p for p in docs if 'основное расписание' in p.lower())
+ pdf=Path('0.pdf').read_bytes() if local else load(path)
+ groups,term=extract(pdf)
+ bells=re.findall(r'label:"\d пара",start:"([\d:]+)",end:"([\d:]+)"',js)
+ assert len(bells)>=6
+ old=json.loads(dest.read_text('utf8')) if dest.exists() else {}
+ changes={}
+ for g,days in groups.items():
+  if g in old.get('groups',{}) and term==old.get('term'):
+   changed=[i for i,day in enumerate(days) if [a[:4] for a in day]!=[a[:4] for a in old['groups'][g][i]]]
+   if changed:changes[g]=changed
+ stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes')
+ data=dict(groups=groups,term=term,bells=bells,pdf=root+path,checked=stamp,hash=hashlib.sha256(pdf).hexdigest(),notices=[root+p for p in docs if re.search('замен|изменени',p,re.I)])
+ if changes:data.update(changes=changes,changedAt=stamp)
+ elif term==old.get('term'):data.update(changes=old.get('changes',{}),changedAt=old.get('changedAt'))
+ dest.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),'utf8')
+ print(len(groups),term,sum(len(day) for days in groups.values() for day in days))
+if __name__=='__main__':main()
