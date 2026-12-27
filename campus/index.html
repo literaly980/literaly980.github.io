@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d19"><title>CAMPUS · Расписание ХПЭТа</title>
+<meta name="description" content="Расписание ХПЭТа по группам. Пары, аудитории, звонки и изменения в расписании.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="campus.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="brand"><img src="mark.svg" width="36" height="36" alt="">CAMPUS <span>ХПЭТ</span></div>
+<nav><button class="chosen" id="mainTab">Расписание</button><button id="news">Изменения</button><button id="bells">Звонки</button></nav>
+<div class="city"><i></i> Хабаровск <strong id="clock"></strong></div></header>
+<main>
+<section id="banner">
+<div class="blueprint"></div>
+<div class="art" aria-hidden="true"><div class="ring"></div><div class="ring two"></div><div class="star">✳</div>
+<div class="deck"><div class="back"></div><div class="mid"></div><div class="sheet"><b id="month"></b><strong id="num"></strong></div></div></div>
+<div class="intro"><small id="label">МОЯ ГРУППА</small>
+<button id="pick" disabled><span id="group">ХПЭТ</span><svg width="24" height="24" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+<div id="summary" aria-live="polite">Загрузка расписания…</div></div>
+</section>
+<div id="error" hidden>Не удалось открыть расписание. <button onclick="location.reload()">Повторить</button> · <a href="https://khpet27.ru/students#schedule">Сайт ХПЭТа ↗</a></div>
+<section id="content" hidden>
+<div class="toolbar"><div class="dates"><button id="prev" aria-label="Предыдущая неделя">‹</button><b id="range"></b><button id="next" aria-label="Следующая неделя">›</button></div><button id="today">Сегодня</button>
+<button id="week" title="Поменять учебную неделю"></button></div>
+<div id="days"></div>
+<div class="layout"><div>
+<div class="line"><h1 id="day"></h1><button id="share" aria-label="Поделиться расписанием группы"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V2m-6 6 6-6 6 6M4 13v8h16v-8"/></svg>Поделиться</button></div>
+<div id="alert"></div><div id="lessons"></div></div>
+<aside>
+<button id="status"><span>Изменения <b>↗</b></span><em id="changeText"></em></button>
+<div class="info"><h2>Учебная неделя</h2><p id="parity"></p><button id="switch">Сменить неделю ⇄</button></div>
+<div class="info"><h2>Источник</h2><a id="pdf" target="_blank" rel="noopener">Расписание ХПЭТа ↗</a><p id="stamp"></p><button id="refresh">Проверить обновления</button></div>
+</aside></div>
+</section>
+<footer><a href="../reflection/projects.html">← Reflection</a><span>Независимый проект · ХПЭТ</span></footer>
+</main>
+<dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button id="close" aria-label="Закрыть">×</button></div>
+<input type="search" id="query" placeholder="Например, ИСП-21с" aria-label="Номер группы" hidden><div id="list"></div></dialog>
+<div id="toast" role="status" hidden></div></body></html>

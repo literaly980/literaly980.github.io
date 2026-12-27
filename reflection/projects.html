@@ -371,7 +371,15 @@ a.visit:hover{background:#ff6247}
 }
 @media(max-width:350px){#projects .linkSet{gap:13px;font-size:13px}#projects .visit{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){#projects h1{animation:rise .38s both}.comparison{animation:appear .43s both}}.night{display:grid;grid-template-columns:1.55fr 1fr;gap:5vw;padding:5vw 0;border-block:1px solid var(--line);align-items:center}.pitch{grid-column:2}.coverNight{grid-column:1;grid-row:1;position:relative;overflow:hidden;background:#cbff31;color:#101111;display:flex;flex-direction:column;justify-content:space-between;padding:6%;aspect-ratio:1.48;isolation:isolate}.coverNight:hover{color:#111}.coverNight strong{font:400 8vw/.99 Anton;letter-spacing:-.03em}.coverNight:before{content:'';position:absolute;inset:-10% -15% -10% 47%;background:repeating-linear-gradient(115deg,#101213 0 7px,transparent 7px 12px);z-index:-1;mask-image:linear-gradient(100deg,transparent 10%,#000 85%);transition:transform .4s}.coverNight:hover:before{transform:translateX(-5%)}#projects .coverNight small{color:#111;width:fit-content;background:#cbff31;padding-right:6px}#projects .pitch h3{font:400 clamp(44px,6.6vw,136px)/1 Anton;letter-spacing:-.02em;margin-top:24px}.pitch span{color:#ceff32}#projects .pitch .note{font-size:13px;color:#a6a8ae;margin-bottom:0}.end{display:flex;gap:30px;padding:26px 0}.pitch .visit{padding:14px 22px}
-@media(max-width:940px){.night{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-block:35px}.pitch{display:contents}.pitch small{order:-2}.coverNight{order:-1}.coverNight strong{font-size:16vw}#projects .pitch h3{display:none}#projects .night p{margin:0}.night .visit{align-self:start}.end{padding-right:46px}}.nextFilm{display:grid;grid-template-columns:1fr 1.24fr;gap:5vw;align-items:center;padding:clamp(38px,5vw,110px) 0;border-bottom:1px solid #ffffff30}
+@media(max-width:940px){.night{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-block:35px}.pitch{display:contents}.pitch small{order:-2}.coverNight{order:-1}.coverNight strong{font-size:16vw}#projects .pitch h3{display:none}#projects .night p{margin:0}.night .visit{align-self:start}.end{padding-right:46px}}
+.campusCase{display:grid;grid-template-columns:1fr 1.55fr;align-items:center;gap:5vw;padding:5vw 0;border-bottom:1px solid var(--line)}
+.campusCase .pitch{grid-column:1}
+.campusCover{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.55;display:flex;flex-direction:column;justify-content:space-between;padding:6%;background:linear-gradient(115deg,#0d21a6,#195bff 60%,#279fff);color:white;font:700 clamp(11px,1vw,17px) var(--mono)}
+.campusCover:before{content:'';position:absolute;inset:-30%;background:linear-gradient(#fff2 1px,transparent 1px),linear-gradient(90deg,#fff2 1px,transparent 1px);background-size:45px 45px;transform:rotate(14deg);z-index:-1}
+.campusCover strong{font:400 min(10vw,225px)/1 Anton;letter-spacing:-.03em}
+.campusCover b{position:absolute;right:5%;top:5%;font-size:min(9vw,190px);color:#ff864d;transition:transform .65s}
+.campusCover:hover b{transform:rotate(90deg)}
+@media(max-width:940px){.campusCase{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-block:35px}.campusCover{order:-1}.campusCover strong{font-size:18vw}.campusCover b{font-size:15vw}}.nextFilm{display:grid;grid-template-columns:1fr 1.24fr;gap:5vw;align-items:center;padding:clamp(38px,5vw,110px) 0;border-bottom:1px solid #ffffff30}
 .filmLabel{display:flex;align-items:center;gap:12px;font:700 clamp(11px,1vw,17px)/1.3 var(--mono);letter-spacing:.11em;text-transform:uppercase}
 .filmLabel:before{content:"";width:.7em;height:.7em;background:var(--red);border-radius:50%;box-shadow:0 0 14px #ff392499}
 #projects .nextFilm h3{margin:.33em 0 0;font:700 min(6.7vw,144px)/1.04 Oswald,sans-serif;letter-spacing:-.043em;text-transform:uppercase}
@@ -539,11 +547,13 @@ body.mixing #hero .retry{visibility:hidden}
 </div></div>
 <section class="night" id="nightshift"><div class="pitch"><small><i>02</i>　Сервис / Компьютерный клуб</small><h3>NIGHT<span>SHIFT</span></h3><p>Выбери компьютер на схеме, забронируй время и получи код. За стойкой администратор видит бронь, запускает сеанс и отмечает оплату.</p><a class="visit" href="./nightshift.html">Открыть клуб ↗</a><p class="note">Демо работает в этом браузере. Для клуба есть версия с общей базой SQLite.</p></div>
 <a class="coverNight" href="./nightshift.html" aria-label="Открыть NIGHTSHIFT"><small>///　NIGHTSHIFT　　/　PC CLUB</small><strong>PLAY<br>ALL NIGHT<span>.</span></strong><div class="gridNight"></div><small>18 PC　 /　 STANDARD + VIP　　↗</small></a></section>
+<section id="campus" class="campusCase"><div class="pitch"><small><i>03</i>　Веб-сервис / Образование</small><h3>CAMPUS</h3><p>Какая пара дальше и в какой аудитории? Выбери группу ХПЭТа один раз. В следующий раз расписание откроется сразу на твоей группе.</p><a class="visit" href="../campus/">Открыть CAMPUS ↗</a><p class="note">Независимый проект. Две учебные недели и звонки из расписания техникума.</p></div>
+<a class="campusCover" href="../campus/" aria-label="Перейти к расписанию"><small>ХПЭТ　 /　 РАСПИСАНИЕ</small><strong>CAMPUS</strong><span>08:10　—　19:00　　 ↗</span><b aria-hidden="true">✳</b></a></section>
 <section class="nextFilm" aria-labelledby="comingTitle">
  <div class="nextCopy"><div class="filmLabel">Следующий проект</div>
  <h3 id="comingTitle">В процессе<br>ларпинга<span>.</span></h3></div>
  <div class="leader" aria-hidden="true">
-  <div class="leaderDial"><span>03</span></div>
+  <div class="leaderDial"><span>04</span></div>
   <div class="leaderCode">R/F　•　35 MM</div><div class="leaderMark">+ &nbsp; +</div>
  </div>
 </section>
@@ -588,7 +598,6 @@ const video=$('#teaser'), hero=$('#hero'),overlay=$('.overlay'),sound=$('#audioS
 let running=document.body.dataset.page==='home'
 const DROP=12.95,returning=!running||location.hash==='#menu'||(history.state?.rfReady&&performance.getEntriesByType('navigation')[0]?.type==='back_forward')
 let visible=false,requested=0
-let previous=0,passed=false
 function reveal(animate=true){
  if(visible)return
  visible=true
@@ -601,8 +610,6 @@ function reveal(animate=true){
 }
 const line=$('#line')
 function onFrame(t){
- if(!passed&&previous>video.duration-1.5&&t<1.5){passed=true;video.muted=true;report()}
- previous=t
  if(t>=DROP-.0001)reveal()
  if(visible&&video.duration)line.style.transform='scaleX('+Math.min(1,t/video.duration)+')'
 }
@@ -693,7 +700,7 @@ async function resume(){
 }
 function toggle(){
  video.muted=!video.muted
- try{sessionStorage.setItem('rf:score:off',video.muted?'1':'0')}catch{}
+ try{sessionStorage.setItem('rf:home:off',video.muted?'1':'0')}catch{}
  report()
 
  if(video.paused)resume()
@@ -734,8 +741,8 @@ video.defaultMuted=false
 video.muted=false
 try{video.volume=1}catch{}
 try{
- if(returning)video.muted=sessionStorage.getItem('rf:score:off')==='1'
- else sessionStorage.removeItem('rf:score:off')
+ if(returning)video.muted=sessionStorage.getItem('rf:home:off')==='1'
+ else sessionStorage.removeItem('rf:home:off')
 }catch{}
 report()
 window.rfHome={
@@ -787,7 +794,7 @@ const home=q('#teaser'),clip=q('#create'),song=q('#score'),button=q('#music'),pr
 let active=body.dataset.page==='projects',target=active,busy=false,seen=true
 const get=k=>{try{return sessionStorage.getItem('rf:score:'+k)}catch{}}
 const set=(k,v)=>{try{sessionStorage.setItem('rf:score:'+k,v)}catch{}}
-let enabled=get('off')!=='1'
+let enabled=get('projectsOff')!=='1'
 function draw(){
  const on=!song.paused&&enabled
  button.setAttribute('aria-pressed',String(on))
@@ -820,7 +827,7 @@ function unlock(){
 function volume(m,v){const g=gains.get(m);if(g)g.value=v;else try{m.volume=v}catch{}}
 button.onclick=()=>{
  enabled=song.paused
- set('off',enabled?'0':'1')
+ set('projectsOff',enabled?'0':'1')
  if(enabled){volume(song,1);play(song)}else{remember();song.pause()}
  draw()
 }
@@ -867,7 +874,7 @@ async function go(next){
  target=next
  if(busy||active===next)return
  busy=true
- enabled=get('off')!=='1'
+ enabled=get('projectsOff')!=='1'
  window.scrollTo({top:0,behavior:'instant'})
  body.prepend(mast)
  panel.style.opacity=active?'1':'0'
@@ -882,7 +889,7 @@ async function go(next){
   volume(song,0);play(clip)
   if(enabled)play(song)
  }else{
-  volume(home,0);home.muted=!enabled
+  volume(home,0)
   window.rfHome.start()
  }
  await first

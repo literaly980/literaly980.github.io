@@ -8,8 +8,8 @@ def load(path):
  print('Fetching',path,flush=True)
  # The origin sometimes closes large downloads. Resume using validated HTTP byte ranges.
  address=root+url.quote(path,safe='/%')
- curl=['curl','-fsSL','--max-time','15','--max-filesize','20000000',address]
- try:return subprocess.check_output(curl)
+ curl=['curl','-4','-fsSL','--connect-timeout','8','--max-time','20','--max-filesize','20000000',address]
+ try:return subprocess.check_output(curl+['--retry','1','--retry-all-errors'])
  except subprocess.CalledProcessError:
   import concurrent.futures
   headers=subprocess.check_output(curl+['-I','--retry','2']).decode('latin1')
@@ -31,7 +31,20 @@ def extract(pdf):
   assert abs(p.rect.width-1190)<2
   words=p.get_text('words',sort=True)
   rows=sorted((y,int(t)) for x,y,a,b,t,*_ in words if 79<x<91 and t.isdigit())
-  spans=[(s['bbox'][0],s['bbox'][1],s['text'].strip()) for block in p.get_text('dict')['blocks'] for l in block.get('lines',[]) for s in l['spans'] if s['text'].strip()]
+  # Some neighbouring PDF cells share a text span. Split by glyph origin.
+  spans=[]
+  edges=[base+75.6*i for base in (144.7,673) for i in range(6)]
+  for block in p.get_text('rawdict')['blocks']:
+   for line in block.get('lines',[]):
+    for part in line['spans']:
+     current=[]
+     for char in part['chars']:
+      x,y=char['bbox'][:2]
+      if current and any(current[0]['bbox'][0]<a-1 and a-.8<=x<a+.8 for a in edges):
+       spans.append((*current[0]['bbox'][:2],''.join(c['c'] for c in current).strip()))
+       current=[]
+      if current or char['c'].strip():current.append(char)
+     if current:spans.append((*current[0]['bbox'][:2],''.join(c['c'] for c in current).strip()))
   for k,(y,n) in enumerate(rows):
    if n==1:
     name=''.join(t for x,v,a,b,t,*_ in words if x<78 and y-2<v<y+12)
@@ -49,6 +62,8 @@ def extract(pdf):
     if not room and re.match(r'^Иностр?\d',title):
      room=' / '.join(re.findall(r'\d+',title));title='Иностранный язык'
     teachers=[t.split()[0] for x,v,t in band if left<=x<left+75.6 and v>=y+5.9]
+    if ' / ' in room:
+     teachers=[t for x,v,a,b,t,*_ in words if y+5.9<=v<last-1.6 and (0<=x-left<3 or 37<x-left<41)]
     tables[name][i].append([n,title,room,' / '.join(teachers),p.number+1])
  assert len(tables)>=60 and sum(len(day) for days in tables.values() for day in days)>1500
  return tables,dates[:2]
