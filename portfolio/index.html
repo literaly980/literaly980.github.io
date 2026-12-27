@@ -4,17 +4,17 @@
 <title>Богдан Медведев — QA, Python и Android</title>
 <meta name="description" content="Портфолио Богдана Медведева. Проверки REST API, анализ вакансий, тестирование интерфейса и приложения на Kotlin. Интерактивные примеры и исходный код.">
 <meta name="theme-color" content="#f8f7f2">
-<meta property="og:title" content="Богдан Медведев · QA и Python"><meta property="og:description" content="Шесть проектов, которые можно проверить прямо в браузере.">
+<meta property="og:title" content="Богдан Медведев · QA и Python"><meta property="og:description" content="Примеры проектов, которые можно проверить прямо в браузере.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%23ff612c'/%3E%3Cpath d='M9 10L20 21L9 32M22 30H34' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preload" href="cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="views.js"></script><link rel="stylesheet" href="services.css"><script defer src="services.js"></script></head>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="views.js"></script><link rel="stylesheet" href="services.css"><script defer src="services.js"></script><link rel="stylesheet" href="practice.css"><script defer src="practice.js"></script></head>
 <body><main>
 <header><a class="brand" href="#top" id="top"><b>&gt;_</b> Медведев</a><nav><a href="#projects">Проекты</a><a href="#about">Обо мне</a><a class="git" href="https://github.com/literaly980">GitHub ↗</a></nav></header>
 <section class="hero"><div class="intro">
 <div class="available"><i></i> Открыт к работе <span> / </span> Хабаровск, UTC+10</div>
 <h1>Богдан<br>Медведев<span>.</span></h1>
-<p>Тестирую веб-приложения и API, пишу на Python и разрабатываю приложения для Android.</p>
-<div class="actions"><a href="#services" class="button">Заказать услугу ↓</a><a href="#projects" class="outline">Демо ↓</a><a class="outline" href="resume.pdf" target="_blank" rel="noopener">Резюме ↗</a></div>
+<p>Лаборант ХПЭТ, начинающий QA и Python-разработчик. Написал 13 тестов REST API, автоматизировал проверки в Playwright и участвовал в поддержке сайта техникума.</p>
+<div class="actions"><a href="#services" class="button">Заказать услугу ↓</a><a href="#projects" class="outline">Демо ↓</a><a href="#lesson" class="outline">Мини-урок ↓</a><a class="outline" href="resume.pdf" target="_blank" rel="noopener">Резюме ↗</a></div>
 </div>
 <div class="scene" aria-hidden="true">
 <svg viewBox="0 0 530 410" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -51,6 +51,28 @@
 <path d="M363 355L388 323Q395 314 408 317L432 322Q442 325 439 332L423 358Q418 365 404 364Z" fill="#f2eddb"/><path d="M416 319L406 334M385 328L434 338"/>
 <path d="M65 70V110M45 90H85M53 78L77 102M77 78L53 102M468 179V209M453 194H483"/>
 </g></svg></div></section>
+<section id="practice28" aria-label="Примеры работы">
+<div class="title"><h2>Проверить в деле<span>.</span></h2></div>
+<div class="casegrid28">
+<article id="sheets"><small>01　/　GOOGLE APPS SCRIPT</small><h3>Сколько принесли заказы?</h3>
+<p>Один заказ внесли дважды, в другом пропустили расход. Измени данные и посмотри, как это повлияет на прибыль. Первая корректная строка с каждым ID попадёт в отчёт.</p>
+<label for="rows28">ID · Клиент · Выручка · Расход</label>
+<textarea spellcheck="false" rows="5" id="rows28">01;Анна;5000;800
+02;Борис;3500;250
+01;Анна;5000;800
+03;Иван;2000;</textarea>
+<output id="report28" aria-live="polite"></output>
+<p>В браузере работает та же функция расчёта, что и в скрипте. Для Google Таблиц создай лист «Заказы» с указанными заголовками и запусти prepareSummary. Результат появится на новом листе.</p>
+<a href="orders.gs" download>Скачать скрипт ↓</a>　<a href="example.csv" download>Пример CSV ↓</a></article>
+<article id="lesson"><small>02　/　МИНИ-УРОК PYTHON</small><h3>Угадай число</h3><p>Загадано 7. Что произойдёт при вводе 7, если заменить знак «меньше» на «меньше или равно»? Меняй условие и проверяй граничные значения 6, 7 и 8.</p>
+<label>Условие <select id="op28"><option value="lt">guess &lt; 7</option><option value="le">guess &lt;= 7</option></select></label>
+<pre id="code28"></pre>
+<label for="guess28">Твой ответ　<b id="num28">7</b></label><input id="guess28" type="range" min="1" max="10" value="7">
+<output id="result28" aria-live="polite"></output><p>Модель показывает ветвление в JavaScript. Запусти пример на Python, чтобы проверить тот же сценарий локально.</p>
+<a href="guess.py" download>Скачать пример Python ↓</a></article>
+</div>
+<article class="goods28" id="kit"><div><small>НАБОР ДЛЯ ФРИЛАНСЕРА</small><h3>Учёт заказов и прибыли</h3><p>Бесплатные материалы для самостоятельной работы. Настройку таблицы под свой процесс можно обсудить отдельно.</p></div><div><a href="orders.gs" download>Скрипт ↓</a>　<a href="qa-checklist.csv" download>Чек-лист QA ↓</a><button type="button" class="button" data-service="data">Обсудить настройку ↗</button></div></article>
+</section>
 <section id="services" aria-labelledby="offer-title">
 <div class="title"><h2 id="offer-title">Услуги<span>.</span></h2><span class="code">ПРЯМОЙ ЗАКАЗ</span></div>
 <div class="offer-grid">

@@ -1,0 +1,7 @@
+#practice28{padding:42px 0;border-top:1px solid var(--line)}.casegrid28{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0 16px}
+#practice28 article{min-width:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,36px);scroll-margin-top:15px}
+#practice28 small{font:700 12px monospace;letter-spacing:1px;color:#8a3419}#practice28 h3{margin:12px 0 6px;font-size:clamp(22px,2.2vw,32px);line-height:1.15}
+#practice28 p{font-size:15px;color:var(--muted);max-width:62ch;margin:12px 0 16px}
+#practice28 label{font-weight:700;font-size:14px}#practice28 textarea,#practice28 pre{background:#152a25;color:#eff8ed;font:15px/1.65 monospace;border-radius:12px;width:100%;margin:12px 0;padding:16px;box-sizing:border-box;overflow:auto;white-space:pre-wrap}
+#practice28 input{width:100%;accent-color:#c04620}#practice28 select{font:inherit;padding:7px;background:white;border-radius:6px;color:var(--ink)}#practice28 output{display:block;white-space:pre-line;background:#eff4e9;color:#154934;font-weight:700;padding:12px;border-radius:10px;margin:12px 0}#practice28 a{display:inline-block;font-size:14px;text-decoration:underline;padding:10px 0}#practice28 .goods28{display:flex;align-items:center;justify-content:space-between;gap:22px}.goods28 button{display:block;cursor:pointer;margin-top:8px}#practice28 #lesson{background:#fcf4e9}
+@media(max-width:760px){.casegrid28{grid-template-columns:minmax(0,1fr)}#practice28 .goods28{display:block}#practice28 textarea,#practice28 pre{font-size:14px;padding:12px}}
