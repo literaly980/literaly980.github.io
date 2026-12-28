@@ -552,7 +552,7 @@ body.mixing #hero .retry{visibility:hidden}
 #projects .depth:hover:after{opacity:1}
 #projects .visit{transition:transform .24s}#projects .visit:hover{transform:translateY(-4px)}
 }
-</style><link rel="stylesheet" href="./owner.css?v=1"><link rel="stylesheet" href="./showcase.css?v=1"></head><body data-page="home"><main id="hero" aria-label="Reflection">
+</style><link rel="stylesheet" href="./owner.css?v=1"><link rel="stylesheet" href="./showcase.css?v=1"><link rel="stylesheet" href="./brief.css?v=1"><script defer src="./brief.js?v=1"></script></head><body data-page="home"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source media="(max-aspect-ratio: 13/20) and (max-width: 1024px)" src="./duhless-phone.mp4" type="video/mp4"><source media="(max-aspect-ratio: 4/5) and (max-width: 1024px)" src="./duhless-portrait.mp4" type="video/mp4"><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
@@ -570,7 +570,7 @@ body.mixing #hero .retry{visibility:hidden}
 
 <h1 aria-label="Reflection"><span>REF</span><span>LEC</span><span>TION</span><i>.</i></h1>
 </div>
-<div class="transport">
+<div class="transport"><button type="button" class="rfTrigger" data-brief>Обсудить проект</button>
 <button type="button" id="audioSwitch" aria-label="Включить звук" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button></div>
 </div>
 <div class="track"><div id="line"></div></div>
@@ -580,7 +580,7 @@ body.mixing #hero .retry{visibility:hidden}
 <button type="button" id="music" aria-label="Включить фоновую музыку" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><main id="projects">
 <div class="workReel">
 <video id="create" poster="./create.jpg" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"><source media="(max-width:680px) and (orientation:portrait)" src="./create-mobile.mp4" type="video/mp4"><source src="./create.mp4" type="video/mp4"></video>
-<div class="row sectionName"><h1>Проекты<span>.</span></h1><button type="button" class="shareRF" aria-label="Поделиться портфолио">Поделиться</button></div>
+<div class="row sectionName"><h1>Проекты<span>.</span></h1><button type="button" class="rfTrigger" data-brief>Обсудить проект</button><button type="button" class="shareRF" aria-label="Поделиться портфолио">Поделиться</button></div>
 </div>
 <div id="college" class="featureWork">
 <div class="caseText"><small><i>01</i>　Веб / Интерфейс</small>
@@ -616,7 +616,7 @@ body.mixing #hero .retry{visibility:hidden}
   <span>POSTER LAB　 +　 9:16</span><b>↗</b>
  </a>
 </section>
-<footer class="end"><a href="#college" class="toFirst">К проектам ↑</a><a href="https://github.com/literaly980">GitHub ↗</a><a href="./#menu">На главную ↑</a></footer></main></div><script>
+<div class="rfOutro"><strong>Есть идея<span>?</span></strong><button type="button" class="rfTrigger" data-brief>Обсудить проект</button></div><footer class="end"><a href="#college" class="toFirst">К проектам ↑</a><a href="https://github.com/literaly980">GitHub ↗</a><a href="./#menu">На главную ↑</a></footer></main></div><script>
 (()=>{
  const face=document.querySelector('.monogram')
  const fav=document.querySelector('link[rel=icon]')

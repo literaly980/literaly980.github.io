@@ -1,0 +1,107 @@
+@font-face{font-family:BriefTitle;src:url(brief-cyr.woff2) format('woff2');font-weight:200 700;font-display:swap}
+body:has(#rfBrief[open]){overflow:hidden}
+body .rfTrigger{font:700 14px/1 Arial;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;gap:14px;cursor:pointer;background:#ff4b2c;color:#100e0e;padding:0 20px;min-height:46px;width:auto;aspect-ratio:auto;border-radius:32px;border:0;white-space:nowrap;transition:background .22s,transform .25s}
+body .rfTrigger:after{content:'↗';font:600 19px/1 Arial}
+body .rfTrigger:is(:hover,:focus-visible){background:white;color:#101014;transform:translateY(-2px)}
+#hero .transport .rfTrigger{height:48px;width:auto;aspect-ratio:auto;color:white;background:#0b0c0dc9;border:1px solid #fff6;display:inline-flex;padding:0 18px;font:700 14px Arial;backdrop-filter:blur(10px)}
+#hero .transport .rfTrigger:after{color:#ff5637}
+#hero .transport .rfTrigger:hover{background:#121216;border-color:#ff5637}
+#projects .sectionName .rfTrigger{margin:0 0 6px auto}
+#projects .sectionName .shareRF{margin-left:0}
+.rfOutro{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #ffffff36;padding:clamp(34px,5vw,86px) 0}
+.rfOutro>strong{font:700 clamp(38px,5vw,89px)/1.07 BriefTitle,Impact,Arial;letter-spacing:-.045em;text-transform:uppercase}
+.rfOutro>strong span{color:#ff4b2c}
+.rfOutro .rfTrigger{font-size:17px;padding:0 26px;min-height:58px}
+body #rfBrief{padding:0;margin:auto;background:#111217;border:1px solid #ffffff40;color:#fff7ed;border-radius:12px;width:min(976px,94vw);height:auto;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 25px 100px #000b;font:16px/1.35 Arial,sans-serif;letter-spacing:normal;color-scheme:dark;scrollbar-width:thin}
+#rfBrief:not([open]),#rfBrief [hidden]{display:none!important}
+#rfBrief::backdrop{background:#030408c7;backdrop-filter:blur(9px)}
+#rfBrief *{box-sizing:border-box}
+#rfBrief .rfSheet{display:grid;grid-template-columns:37% minmax(0,1fr);position:relative}
+#rfBrief button{font-family:Arial,sans-serif;cursor:pointer;color:inherit;width:auto;border:0;margin:0}
+#rfBrief .rfClose{position:absolute;z-index:3;top:15px;right:15px;height:42px;width:42px;border-radius:50%;font:300 28px/1 Arial;background:#1a1b1f;border:1px solid #fff3;display:grid;place-items:center;padding:0}
+#rfBrief .rfClose:hover{background:#fff;color:black}
+#rfBrief .rfArt{position:relative;overflow:hidden;isolation:isolate;color:#121113;background:#ff4b2c;padding:30px 8%;display:flex;flex-direction:column;justify-content:space-between}
+#rfBrief .rfArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#12101538 .75px,transparent .9px) 0 0/4px 4px;mix-blend-mode:multiply}
+#rfBrief .rfEdition,#rfBrief .rfStamp,#rfBrief .rfDone small{font:700 13px/1.3 'Courier New',monospace;letter-spacing:.06em}
+#rfBrief .rfStamp{background:#111217;color:#ff582e;align-self:start;padding:7px 10px}
+#rfBrief .rfArt h2,#rfBrief .rfDone h3{margin:44px 0 auto;font:700 clamp(44px,6.85vw,74px)/1 BriefTitle,'Arial Narrow',Arial;letter-spacing:-.06em;text-transform:uppercase;color:#101014}
+#rfBrief .rfArt h2 span{color:white}
+.rfPulse{position:absolute;z-index:-1;width:123%;aspect-ratio:1;bottom:-6%;left:-8%;transform:rotate(-25deg);pointer-events:none}
+.rfPulse i{position:absolute;inset:calc(var(--j)*1.95%);border-radius:49% 51% 45% 55%;border:5px solid #141216;transform:rotate(calc(var(--j)*9deg)) scaleX(.66)}
+.rfPulse:after{content:'✳';position:absolute;inset:0;display:grid;place-items:center;font:700 82px Arial;color:#fff6e2}
+#rfBrief form,#rfBrief .rfDone{display:flex;flex-direction:column;gap:21px;padding:36px 38px 32px;margin:0;min-width:0}
+#rfBrief fieldset{margin:0;border:0;padding:0;min-width:0}
+#rfBrief legend,#rfBrief .rfBlock>span{display:block;color:white;padding:0;margin:0 0 10px;font:700 17px/1.2 Arial;letter-spacing:-.025em}
+#rfBrief b{color:#ff6042;font:700 13px monospace;margin-right:8px}
+.rfPicks{display:flex;flex-wrap:wrap;gap:6px}
+#rfBrief .rfPick{position:relative;cursor:pointer;display:block;margin:0}
+.rfPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.rfPick span{display:inline-flex;align-items:center;min-height:39px;background:#1b1c21;border:1px solid #ffffff2b;border-radius:5px;color:#ddd;padding:7px 11px;font:600 14px/1.1 Arial}
+.rfPick:hover span{border-color:#ffffff8a}
+.rfPick input:checked+span{background:#fff5e7;color:#121214;border-color:#fff5e7}
+#rfBrief .rfPick input:focus-visible+span,#rfBrief button:focus-visible,#rfBrief .rfBlock :focus-visible{outline:2px solid #ff6446;outline-offset:3px}
+.rfBlock output{float:right;color:#9da1ad;font:12px monospace}
+#rfBrief .rfBlock :is(textarea,input){display:block;width:100%;background:#1b1c21;border:1px solid #ffffff30;color:white;padding:13px;border-radius:5px;font:16px/1.32 Arial;margin:0;resize:vertical;min-height:46px}
+#rfBrief .rfBlock [aria-invalid=true]{border-color:#ff684d}
+#rfBrief .rfAgree{display:flex;align-items:flex-start;gap:11px;color:#b9bbc4;font:13px/1.38 Arial;cursor:pointer;margin:0}
+#rfBrief .rfAgree input{accent-color:#ff502e;margin:1px 0 0;width:19px;height:19px;flex-shrink:0;cursor:pointer}
+#rfBrief .rfError{font:14px/1.35 Arial;color:#ff987e}
+.rfError:empty{display:none}
+#rfBrief .rfSend{display:flex;align-items:center;justify-content:space-between;min-height:55px;width:100%;padding:0 18px;background:#ff4b2c;color:#0c0c11;font-weight:700;font-size:17px;border-radius:5px}
+#rfBrief .rfSend:hover{background:#ff7052}
+#rfBrief .rfSend:disabled{opacity:.6;cursor:progress}
+.rfSend span:last-child{font-size:26px}
+#rfBrief .rfDone{min-height:610px;justify-content:center;align-items:flex-start}
+#rfBrief .rfDone h3{margin:0;color:white}
+#rfBrief .rfDone h3 span,#rfBrief .rfDone small{color:#ff5532}
+#rfBrief .rfDone p{margin:0;color:#ddd;font:17px/1.5 Arial}
+.rfReceipt{font:700 24px monospace}
+@media(min-width:761px) and (max-width:950px){#rfBrief form{padding:30px 24px}.rfPulse{bottom:4%}}
+@media(max-width:760px){
+ body #rfBrief{width:min(520px,96vw);max-height:96dvh}
+ #rfBrief .rfSheet{display:block}
+ #rfBrief .rfArt{padding:15px 18px 17px;min-height:100px}
+ #rfBrief .rfArt h2{margin:9px 0 0;font-size:clamp(34px,10.6vw,47px);letter-spacing:-.052em}
+ #rfBrief .rfArt h2 br{display:none}
+ #rfBrief .rfArt h2 br+span{margin:0}
+ #rfBrief .rfStamp{display:none}
+ #rfBrief .rfEdition{font-size:11px}
+ #rfBrief .rfClose{top:7px;right:8px;width:36px;height:36px}
+ .rfPulse{width:44%;left:77%;bottom:-65%}
+ .rfPulse i{border-width:2px}
+ .rfPulse:after{font-size:40px}
+ #rfBrief form,#rfBrief .rfDone{padding:20px 17px;gap:17px}
+ #rfBrief .rfDone{min-height:380px}
+ #rfBrief .rfPick span{padding:6px 9px;font-size:13px;min-height:37px}
+ #rfBrief legend,#rfBrief .rfBlock>span{font-size:16px;margin-bottom:8px}
+ #rfBrief .rfAgree{font-size:12px}
+ #rfBrief .rfBlock textarea{height:86px}
+ .rfOutro{align-items:flex-start;flex-direction:column}
+ .rfOutro .rfTrigger{font-size:15px;padding:0 18px;min-height:48px}
+ #hero .transport .rfTrigger{font-size:13px;height:44px;min-height:44px;gap:6px}
+ #projects .sectionName .rfTrigger{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #rfBrief[open]{animation:briefEnter .36s cubic-bezier(.16,.88,.3,1)}
+ #rfBrief[open] .rfPulse{animation:briefSpin 32s linear infinite}
+ @keyframes briefEnter{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+ @keyframes briefSpin{to{transform:rotate(335deg)}}
+}
+body #rfBrief{height:fit-content;max-width:96vw}
+#rfBrief .rfBlock :is(textarea,input)::placeholder{color:#a6a7af}
+#rfBrief .rfArt h2{margin-top:30px}
+#rfBrief .rfPulse{width:105%;left:-2%;bottom:-1%}
+#rfBrief .rfAgree a{color:inherit}
+@media(max-width:760px){
+ #rfBrief .rfArt{padding:13px 15px 15px}
+ #rfBrief .rfArt h2{font-size:clamp(34px,10.2vw,45px);margin-top:7px}
+ #rfBrief .rfArt h2 br{display:block}
+ #rfBrief .rfPulse{width:49%;bottom:-36%;left:55%}
+ #rfBrief .rfPulse:after{font-size:48px}
+ #projects .workReel .sectionName{flex-wrap:wrap;align-items:center;gap:14px}
+ #projects .workReel .sectionName h1{width:100%;margin-bottom:0}
+ #projects .sectionName .rfTrigger{display:inline-flex;margin:0 auto 0 0;min-height:44px;font-size:14px}
+ #projects .workReel .sectionName .shareRF{margin:0;font-size:0;gap:0;padding:0}
+}
+@media(min-width:681px) and (max-width:760px){#projects .workReel .sectionName h1{font-size:75px}}
+@media(max-width:374px){#rfBrief .rfPulse{left:58%;bottom:-20%}}
