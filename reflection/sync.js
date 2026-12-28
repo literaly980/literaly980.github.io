@@ -54,7 +54,6 @@ async function sync(){
   localStorage.setItem(revKey,r.rev)
   if(plain===localStorage.getItem(key))localStorage.removeItem(dirtyKey)
  }
- if(!/Android|iPhone|iPad/i.test(navigator.userAgent))$('office').hidden=false
  notice.textContent=localStorage.getItem(dirtyKey)?'Ожидает отправки':'Синхронизировано · '+new Date().toLocaleTimeString('ru')
  }catch{notice.textContent='Локальная копия · повтор через 15 секунд'}finally{syncBusy=false}
 }
