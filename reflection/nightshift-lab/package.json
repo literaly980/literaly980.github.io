@@ -1,0 +1,23 @@
+{
+  "name": "reflection-nightshift",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run check && npm test && esbuild src/main.tsx --bundle --minify --legal-comments=linked --target=es2022 --outfile=app.js",
+    "start": "esbuild src/main.tsx --bundle --servedir=../.. --serve=127.0.0.1:5186 --outfile=app.js"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
