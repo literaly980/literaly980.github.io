@@ -1,0 +1,60 @@
+const $=id=>document.getElementById(id),key='reflectionDiary.v1',dialog=document.querySelector('dialog'),tabs=['Все','Фильмы','Сериалы','Игры']
+let list=['Духless','Социальная сеть','Иллюзия обмана'].map((name,i)=>({name,kind:0,stage:2,date:'',score:i?0:7,review:i?'':'Ларповый фильм.'})),filter=-1,editing=-1
+function valid(a){return Array.isArray(a)&&a.every(r=>r&&['name','review','date'].every(k=>typeof r[k]==='string')&&r.name.trim()&&r.name.length<=120&&r.review.length<=8000&&(!r.date||/^\d{4}-\d\d-\d\d$/.test(r.date))&&[0,1,2].includes(r.kind)&&[0,1,2].includes(r.stage)&&Number.isInteger(r.score)&&r.score>=0&&r.score<=10)}
+let locked=false
+try{let raw=localStorage.getItem(key);if(raw!==null){list=JSON.parse(raw);if(!valid(list))throw Error()}}catch{list=[];locked=true;$('msg').textContent='Не удалось прочитать архив. Проверь доступ к хранилищу или восстанови копию.'}
+const status=k=>k===2?['Хочу сыграть','Играю','Прошёл']:['Хочу посмотреть','Смотрю','Посмотрел']
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+tabs.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{filter=i-1;draw()};$('tabs').append(b)})
+for(let i=0;i<=10;i++)$('score').add(new Option(i?i+' / 10':'Без оценки',i))
+function draw(){
+ Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===filter+1))
+ const q=$('find').value.trim().toLowerCase(),rows=list.filter(r=>(filter<0||filter===r.kind)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex?b.score-a.score:b.date.localeCompare(a.date))
+ const rated=rows.filter(r=>r.score)
+ $('total').textContent='Записей — '+rows.length+(rated.length?' · Средняя оценка '+(rated.reduce((n,r)=>n+r.score,0)/rated.length).toFixed(1)+'/10':'')
+ $('graph').replaceChildren()
+ for(let n=1;n<=10;n++){let b=document.createElement('b'),num=rated.filter(r=>r.score===n).length;b.title=n+'/10 — '+num;b.style.height=100*num/Math.max(1,rated.length)+'%';$('graph').append(b)}
+ const shelf=$('shelf');shelf.replaceChildren()
+ if(!rows.length)shelf.textContent=q?'Ничего не найдено':'Здесь пока пусто. Добавь первую запись.'
+ for(const r of rows){
+ const a=document.createElement('article')
+ a.innerHTML='<div class="art"><div class="line"><small></small><b></b></div><h2></h2></div><p></p><div class="line"><small></small><button>Изменить</button></div>'
+ a.style.setProperty('--tone',['#ff7959','#b4a1ff','#bbf76f'][r.kind])
+ if(r.name==='Духless')a.firstChild.classList.add('car')
+ a.querySelector('small').textContent=$('kind').options[r.kind].text
+ a.querySelector('b').textContent=r.score?r.score+'/10':'—'
+ a.querySelector('h2').textContent=r.name
+ a.querySelector('p').textContent=r.review||'Без рецензии'
+ a.querySelectorAll('small')[1].textContent=status(r.kind)[r.stage]+' '+r.date.split('-').reverse().join('.')
+ a.querySelector('button').onclick=()=>openEntry(list.indexOf(r))
+ shelf.append(a)
+ }
+ shelf.scrollLeft=0
+}
+function stages(i){$('stage').replaceChildren(...status($('kind').selectedIndex).map(x=>new Option(x)));$('stage').selectedIndex=i}
+$('kind').onchange=()=>stages($('stage').selectedIndex)
+function openEntry(i){
+ editing=i;let r=list[i]||{name:'',kind:Math.max(filter,0),stage:2,review:'',score:0}
+ $('err').textContent='';$('caption').textContent=i<0?'Новая запись':'Правка записи';$('remove').hidden=i<0
+ for(const k of ['name','score','review'])$(k).value=r[k]
+ $('date').value=r.date||today();$('kind').selectedIndex=r.kind;stages(r.stage);dialog.showModal()
+}
+function save(rows,restore=false){
+ if(locked&&!restore||!valid(rows))throw Error()
+ localStorage.setItem(key,JSON.stringify(rows));locked=false;list=rows;dialog.close();$('find').value='';$('msg').textContent='';draw()
+}
+$('add').onclick=()=>openEntry(-1)
+$('cancel').onclick=()=>dialog.close()
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();const r={name:$('name').value.trim(),kind:$('kind').selectedIndex,stage:$('stage').selectedIndex,score:+$('score').value,date:$('date').value,review:$('review').value.trim()}
+ if(!r.name){$('err').textContent='Введи название';return}
+ if(filter!==-1)filter=r.kind
+ try{save([r,...list.filter((x,i)=>i!==editing)])}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
+}
+$('remove').onclick=()=>{if(confirm('Удалить запись?'))try{save(list.filter((x,i)=>i!==editing))}catch{$('err').textContent='Не удалось удалить'}}
+$('sort').onchange=$('find').oninput=draw
+for(let [id,n] of [['next',1],['prev',-1]])$(id).onclick=()=>$('shelf').scrollBy({left:n*($('shelf').firstElementChild?.offsetWidth+18||300),behavior:'smooth'})
+$('backup').onclick=()=>{const a=document.createElement('a');a.download='Reflection-'+today()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!valid(data))throw Error();if(confirm('Заменить текущий дневник копией? Записей в копии — '+data.length)){filter=-1;save(data,true)}}catch{$('msg').textContent='Не удалось восстановить копию. Дневник сохранён без изменений.'}e.target.value=''}
+draw()
