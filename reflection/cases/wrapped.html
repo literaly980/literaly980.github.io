@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reflection Wrapped — интерактивный постер</title>
+<meta name="description" content="Выбери игру и настроение кино, чтобы собрать постер. Показываю, как работает финал Reflection Wrapped.">
+<link rel="icon" href="../mark-0.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="../showcase.css?v=1">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Reflection">
+<meta property="og:title" content="Reflection Wrapped — интерактивный постер"><meta property="og:description" content="Выбери игру и настроение кино, чтобы собрать постер. Показываю, как работает финал Reflection Wrapped.">
+<meta property="og:url" content="https://literaly980.github.io/reflection/cases/wrapped.html"><meta property="og:image" content="https://literaly980.github.io/reflection/cases/wrapped-social.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head>
+<body class="wrapped" style="--a:#caff40">
+<nav><a href="../projects.html#wrapped">← Проекты</a><a class="logo" href="../#menu" aria-label="На главную">R<i>/</i><img alt="" src="../mark-0.png" width="38" height="38"><i>/</i>F</a><div class="navRight"><span>06 / 06</span><button type="button" class="shareRF" aria-label="Поделиться кейсом">Поделиться</button></div></nav>
+<main>
+<div class="studio">
+ <div class="intro">
+  <small><i>06</i>　/　Интерактивная графика</small>
+  <h1>WRAPPED<i>.</i></h1>
+  <p>Каким был бы твой постер? Выбери игру и жанр кино. Остальное соберёт браузер.</p>
+ </div>
+ <div class="print">
+  <canvas width="1080" height="1920" role="img" aria-label="Пример постера"></canvas>
+  <div class="slug" aria-hidden="true">R/F　+　POSTER LAB　　✳　　9 : 16</div>
+ </div>
+ <div class="controls">
+  <fieldset id="games"><legend>01　Игра</legend>
+   <button>Minecraft</button><button>Life is Strange</button><button>Dota 2</button>
+  </fieldset>
+  <fieldset id="themes"><legend>02　Кино</legend>
+   <button>Фантастика</button><button>Комедии</button><button>Триллеры</button>
+  </fieldset>
+  <div class="hours"><label for="hours">03　Время в игре</label><output for="hours"></output></div>
+  <input id="hours" type="range" min="1" max="500" value="86">
+  <div class="result" aria-live="polite"></div>
+  <button id="savePrint">Скачать PNG ↓</button><a class="action" href="../larp.html#wrapped">Свои итоги ↗</a>
+  <p class="fine">Это демо. Выбор останется на этой странице и не изменит дневник.</p>
+ </div>
+</div>
+<section><h2>Как я это сделал<i>.</i></h2>
+<div class="steps">
+ <article><small>01 / 03</small><h3>Собрал статистику</h3><p>Для личных итогов беру оценки, статусы и время в Steam. В годовой обзор попадают только записи с датой. Общие часы оставляю в итогах за всё время.</p></article>
+ <article><small>02 / 03</small><h3>Придумал характер</h3><p>Игру выбираю по времени, оценке и прохождению. Для кино ищу общую тему среди знакомых названий. Если явного лидера нет, использую более общее название.</p></article>
+ <article><small>03 / 03</small><h3>Нарисовал финал</h3><p>Браузер рисует маску и меняет лучи, цвет и фактуру по данным дневника. В PNG размером 1080 × 1920 остаётся только постер.</p></article>
+</div></section>
+<section class="next"><a href="college.html"><small>Следующий проект　 /　 01</small><strong>ХПЭТ <i>↗</i></strong></a></section></main>
+<footer><a href="../projects.html">← Все проекты</a><a href="https://github.com/literaly980">GitHub ↗</a></footer>
+<script src="../poster-engine.js?v=1"></script><script src="studio.js"></script>
+<script src="../visits.js?v=cases2"></script><script defer src="../share.js"></script></body></html>

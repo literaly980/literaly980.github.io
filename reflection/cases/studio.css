@@ -1,0 +1,33 @@
+@font-face{font-family:Archive;src:url(../archive.woff2)}
+.studio{display:grid;grid-template-columns:45% 50%;grid-template-rows:auto 1fr;gap:32px 5%;padding:clamp(36px,4vw,82px) 0}
+.intro h1{font:400 min(9.4vw,155px)/1 Archive,Impact;letter-spacing:-.03em;margin:28px 0 16px}
+.intro p{font-size:clamp(16px,1.3vw,22px);max-width:38ch}
+.print{position:relative;grid-area:1/2/3/3;min-width:0;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:#4b20e1;--tint:#86a1ff}
+.print:before{content:'';position:absolute;inset:-55%;background:repeating-radial-gradient(ellipse at center,var(--tint) 0 2%,transparent 2.2% 5%);transform:rotate(-35deg) scaleX(.55);z-index:-1}
+.print canvas{display:block;width:min(64%,410px);height:auto;transform:rotate(5deg);box-shadow:0 12px 38px #12003d85;outline:1px solid #fff3}
+.slug{position:absolute;top:18px;left:14px;writing-mode:vertical-rl;font:700 11px monospace;letter-spacing:.08em;background:black;padding:9px}
+.controls{width:100%;max-width:540px}
+.controls button{min-height:44px;padding:8px 14px;border:1px solid #ffffff3b;border-radius:4px;font-size:15px}
+.controls button[aria-pressed=true],.controls button:hover{background:#fff;color:#101014}
+.controls fieldset{margin:0 0 22px;display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;min-width:0}
+.controls legend,.hours{font:700 13px monospace;text-transform:uppercase;letter-spacing:.04em}
+.controls legend{padding:0 0 11px}
+.hours{display:flex;justify-content:space-between}
+.hours output{color:var(--a)}
+#hours{accent-color:var(--a);width:100%;margin:0;height:40px;cursor:pointer}
+.result{font:400 clamp(23px,2.4vw,38px)/1.15 Archive,Impact;margin:12px 0 20px}
+.controls .action,#savePrint{box-sizing:border-box;margin:0 8px 0 0;padding:14px 18px;font:700 15px Arial;text-transform:none;letter-spacing:0;border-radius:3px;white-space:nowrap;display:inline-block;width:auto}
+.controls .action:after{content:none}
+.controls .fine{font-size:14px;margin-top:16px;max-width:48ch}
+@media(max-width:850px){
+.studio{display:flex;flex-direction:column;gap:20px;padding:26px 0}
+.intro h1{font-size:16vw;margin:15px 0 9px}
+.print{height:clamp(282px,40svh,445px)}
+.print canvas{width:auto;height:clamp(248px,35svh,390px);transform:rotate(3deg)}
+.controls{max-width:none}
+.controls button{font-size:clamp(12px,3.55vw,15px);padding:8px 10px}
+.controls fieldset{margin-bottom:14px}
+.controls .action,#savePrint{padding:13px 10px;font-size:14px;margin-right:3px}
+}
+@media(max-width:370px){.controls button{padding-inline:7px}.controls .action,#savePrint{font-size:12px}}
+@media(min-width:851px){.print{padding-block:30px}}

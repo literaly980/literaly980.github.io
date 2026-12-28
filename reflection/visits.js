@@ -21,7 +21,7 @@
 })()
 ;(()=>{
  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return
- const slug=location.pathname.match(/^\/reflection\/cases\/(college|nightshift|campus|hunter|drop)\.html$/)?.[1]
+ const slug=location.pathname.match(/^\/reflection\/cases\/(college|nightshift|campus|hunter|drop|wrapped)\.html$/)?.[1]
  function record(kind,id){
   try{
    const day=Math.floor((Date.now()+36000000)/86400000)
@@ -44,7 +44,7 @@
   if(slug&&link.matches('.action')){record('open',slug);record('out',slug)}
   else if(link.matches('.caseDirect')){
    const id=link.closest('[id]')?.id
-   if(['college','nightshift','campus','jobs','drop'].includes(id))record('direct',id==='jobs'?'hunter':id)
+   if(['college','nightshift','campus','jobs','drop','wrapped'].includes(id))record('direct',id==='jobs'?'hunter':id)
   }
  }
  document.addEventListener('click',follow)
