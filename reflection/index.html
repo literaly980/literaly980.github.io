@@ -940,7 +940,7 @@ function route(next,a){
   if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
   e.preventDefault()
   if(next===target){if(next)window.scrollTo({top:0,behavior:'smooth'});return}
-  history.pushState({rfReady:true},'',a.href)
+  history.pushState({rfReady:true},'',a.href);window.dispatchEvent(new Event('rfpage'))
   go(next)
  })
 }
@@ -1055,4 +1055,4 @@ COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE. --></body></html>
+OTHER DEALINGS IN THE FONT SOFTWARE. --></body><script defer src="/reflection/visits.js"></script></html>
