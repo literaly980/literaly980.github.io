@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пример решения · Богдан Медведев</title>
+<style>*{box-sizing:border-box}body{max-width:920px;margin:6vh auto;padding:0 5%;font:16px/1.5 system-ui;color:#162946;background:#f3f6fa}h1{line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.03em}small,a{color:#145c63}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:16px}article{min-width:0;background:white;border-radius:20px;padding:22px;border:1px solid #dfe7ef}textarea,pre{font:15px/1.65 monospace;white-space:pre-wrap;overflow-wrap:anywhere;width:100%;padding:14px;border:1px solid #c5d1e2;border-radius:10px}pre{background:#e2f7ed;color:#124c3b;border:0}button{border:none;background:#1545bc;color:white;border-radius:9px;padding:12px 16px;font-weight:bold}p{color:#40526b}</style>
+<small>БОГДАН МЕДВЕДЕВ　 /　 ПРИМЕР РЕШЕНИЯ</small><h1></h1><p id="task"></p><main><article><b>Исходные данные</b><p id="tips"></p><textarea aria-label="Пример" rows="7"></textarea><button>Вернуть пример</button></article><article><b>Результат проверки</b><pre aria-live="polite"></pre><p id="why"></p></article></main><p>Демонстрация на вымышленных данных. Изменения остаются в браузере. <a href="./">Другие работы ↗</a></p>
+<script>
+const $=q=>document.querySelector(q),[mode,raw]=location.hash.slice(1).split('/'),input=$('textarea')
+const data={
+ sizes:['Сверка размеров','Артикул и система, затем размеры из двух таблиц через ;','A12 EU;42;42\nB07 RU;48;46\nC25 EU;38;\nD13 RU;50;50','Сравнение внутри одной системы. Несовпадения требуют сверки с источником.'],
+ prices:['Сверка прайсов','Код товара, старое и новое значение','AB;490;490\nBC;90;95\nCD;60;\nAB;490;515','Повторный код требует проверки, исходный прайс не изменяется.'],
+ cost:['Расчёт материалов','Слой, площадь в м² и цена за м² через ;','Обшивка;10;340\nИзоляция;10;120','Для примера наценка 15%. Без учёта проёмов и отходов.'],
+ login:['QA · регистрация','Введите адреса, по одному в строке','anna@example.org\nwrong@\n@invalid.net','Шаги: ввести адрес и нажать «Далее». Ожидание при ошибке — подсветить поле, не отправлять запрос. Упрощённая проверка.'],
+ cart:['QA · корзина','Цена, количество и фактический итог через ;','230;2;460\n300;3;600','Изменить количество, затем сравнить итог с ценой × количество.'],
+ qa:['QA · форма','Длина имени от 2 до 10 символов. Измените строки.','А\nАн\n0123456789\n01234567890','Ввести имя и отправить форму. Вне диапазона ожидается подсказка, внутри — переход дальше.'],
+ products:['Товары → CSV','Артикул, название и цена в JSON','[{"id":"S1","name":"Стол","price":1500},{"id":"S2","name":"Стул"},{"id":"S1","name":"Стол","price":1550}]','Повторные коды и строки без цены не попадают в CSV.'],
+ api:['JSON → CSV','Входные записи с полями id и name','[{"id":1,"name":"Заказ"},{"id":1,"name":"Дубль"},{"id":2}]','Проверяем обязательные поля и уникальность id.']}
+function start(){
+ const m=Object.hasOwn(data,mode)?mode:'sizes', [title,tips,example,why]=data[m]
+ $('h1').textContent=title
+ try{$('#task').textContent=decodeURIComponent(raw||'').slice(0,90)}catch{}
+ $('#tips').textContent=tips;$('#why').textContent=why
+ input.oninput=()=>{
+ let total=0,seen=new Set(),lines=[],errs=[]
+ try{
+ if(['api','products'].includes(m)){
+ const keys=m==='api'?['id','name']:['id','name','price']
+ lines.push(keys.join(';'))
+ JSON.parse(input.value).forEach((r,i)=>{
+ if(!r||!keys.every(k=>['string','number'].includes(typeof r[k])&&String(r[k]).trim())||(m==='products'&&!(Number(r.price)>=0)))errs.push('Строка '+(i+1)+' · ошибка данных')
+ else if(seen.has(String(r.id)))errs.push(r.id+' · дубль')
+ else{seen.add(String(r.id));lines.push(keys.map(k=>'"'+String(r[k]).replaceAll('"','""')+'"').join(';'))}})
+ }else input.value.split('\n').forEach((s,i)=>{
+ s=s.trim()
+ const [a,b,c]=s.split(';').map(x=>x.trim())
+ let value
+ if(m==='qa'||m==='login')value=(m==='qa'?s.length>=2&&s.length<=10:/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s))?'Принять':'Показать ошибку'
+ else if(s.split(';').length!==3||!a||!b||!c)value='Нет данных'
+ else if(m==='cart'||m==='cost'){
+ if(![b,c,...(m==='cart'?[a]:[])].every(x=>Number.isFinite(+x)&&+x>=0))value='Ошибка числа'
+ else if(m==='cart')value=Math.round(a*b*100)===Math.round(c*100)?'Верно':'Ожидалось '+(a*b).toFixed(2)+' ₽'
+ else{total+=b*c;value=a+' · '+(b*c).toFixed(2)+' ₽'}
+ }else value=a+' · '+(seen.has(a)?'Дубль':b===c?'Совпадает':b+' ≠ '+c+' · сверить')
+ seen.add(a);lines.push((i+1)+'. '+(value==='Нет данных'&&a?a+' · ':'')+value)})
+ if(m==='cost')lines.push('С наценкой: '+(total*1.15).toFixed(2)+' ₽')
+ $('pre').textContent=[...lines,...errs].join('\n')
+ }catch{$('pre').textContent='Проверьте формат массива JSON.'}}
+ $('button').onclick=()=>{input.value=example;input.oninput()};$('button').click()
+}start();window.onhashchange=()=>location.reload()
+</script></html>
