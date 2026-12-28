@@ -1,6 +1,6 @@
 (()=>{
  const root=document.querySelector('#tracker'), form=root.querySelector('form'), result=root.querySelector('output'),buy=root.querySelector('#buy490')
- const checkout=''
+ let checkout=''
  const sent=new Set(),track=event=>{
   if(location.hostname!=='literaly980.github.io'||new URLSearchParams(location.search).get('via')==='preview'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl||sent.has(event))return
   sent.add(event)
@@ -19,7 +19,13 @@
  form.oninput=()=>{track('view');track('try');calc()}
  form.onreset=()=>setTimeout(calc,0)
  calc()
- if(checkout){buy.href=checkout;buy.textContent='Купить за 490 ₽ ↗';root.querySelector('small.delivery').textContent='Разовая покупка в Tribute. В TXT придёт ссылка на архив.'}
+ fetch('https://khpet27.ru/job86/checkout',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(({url})=>{
+ if(!url)return
+ const dest=new URL(url)
+ if(dest.protocol!=='https:'||!['tribute.tg','www.tribute.tg','t.me'].includes(dest.host)||dest.username||dest.password)return
+ if(dest.host==='t.me'&&!/^\/tribute(\/app)?$/i.test(dest.pathname))return
+ checkout=dest.href
+ if(checkout){buy.href=checkout;buy.textContent='Купить за 490 ₽ ↗';root.querySelector('small.delivery').textContent='Разовая покупка в Tribute. В TXT придёт ссылка на архив.'}}).catch(()=>{})
  buy.onclick=e=>{
   track('view');track(checkout?'buy':'ask')
   if(!checkout){e.preventDefault();document.querySelector('#kit [data-service]').click()
