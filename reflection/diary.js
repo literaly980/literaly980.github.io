@@ -27,7 +27,8 @@ function draw(){
  a.querySelector('small').textContent=$('kind').options[r.kind].text
  a.querySelector('b').textContent=r.score?'★ '+r.score+'/10':'☆'
  a.querySelector('h2').textContent=r.name
- a.querySelector('p').textContent=[r.minutes?'Steam · '+Math.floor(r.minutes/60)+' ч '+r.minutes%60+' мин':'',r.review].filter(Boolean).join(' · ')
+ a.querySelector('p').textContent=[r.minutes?'Steam · '+Math.floor(r.minutes/60)+' ч '+r.minutes%60+' мин':'',r.review.trim()||(r.kind===0?'Рецензия в разработке':'')].filter(Boolean).join(' · ')
+ if(!r.review.trim()&&r.kind===0)a.querySelector('p').classList.add('draftReview')
  a.querySelectorAll('small')[1].textContent=(r.played?'Играл':status(r.kind)[r.stage])+' '+r.date.split('-').reverse().join('.')
  a.querySelector('button').onclick=()=>openEntry(list.indexOf(r))
  const btn=a.querySelector('button')

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://khpet27.ru; img-src 'self' https://images.metahub.space; media-src https: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Моя панель · Reflection</title>
+<link rel="icon" href="mark-0.png">
+<link rel="apple-touch-icon" href="mark-0.png">
+<link rel="stylesheet" href="watch.css?v=1">
+<script src="watch-api.js?v=1" defer></script>
+<script src="watch.js?v=1" defer></script>
+</head>
+<body class="rfScreen">
+<nav><a class="brand" href="./#menu">R<i>/</i>F</a><a href="./larp.html">Дневник</a><button type="button" class="exit" id="logout" hidden>Выйти</button></nav>
+<main>
+<section id="gate">
+ <div class="over">REFLECTION / ПАНЕЛЬ</div><h1 id="gateTitle">Загрузка<i>.</i></h1>
+ <p id="gateText" role="status">Проверяю доступ к дневнику…</p>
+ <button id="again" hidden>Повторить</button>
+</section>
+<section id="desk" hidden>
+ <div class="over">REFLECTION / ЛИЧНОЕ</div>
+ <h1>Сейчас смотрю<i>.</i></h1>
+ <div id="shows" aria-label="Выбор сериала"></div>
+ <div class="console">
+  <div class="hero">
+   <div class="still" aria-hidden="true"><img id="cover" alt=""></div>
+   <div class="heroText">
+    <span id="code"></span>
+    <h2 id="title"></h2>
+    <div id="time">00:00</div>
+    <progress id="played" hidden></progress>
+    <a class="action" id="stream" target="_blank" rel="noopener noreferrer">▶ Смотреть на Antenna ↗</a>
+    <p id="choose"></p>
+   </div>
+  </div>
+  <div class="pad">
+   <div class="apart"><strong>Моя отметка</strong><span id="saved" role="status"></span></div>
+   <div id="conflict" hidden><p id="conflictText"></p><button id="loadFresh">Обновить</button></div>
+   <div class="controls">
+    <label>Сезон<select id="season"></select></label>
+    <label>Серия<select id="episode"></select></label>
+    <label>Мин : сек<input id="stamp" inputmode="numeric" placeholder="00:00" maxlength="8" autocomplete="off"></label>
+   </div>
+   <div class="steps"><button id="back30">−30 с</button><button id="plus30">+30 с</button><button class="action" id="save">Сохранить</button></div>
+   <button id="nextEp">Следующая серия →</button>
+   <label class="toggle"><input id="public" type="checkbox" role="switch"><span>Показывать в дневнике<small>Только название, сезон и серия</small></span></label>
+   <div id="msg" role="alert"></div>
+  </div>
+ </div>
+ <div class="guidance">На Antenna войди в <a href="https://antenna-tv.com/ru/login" target="_blank" rel="noopener noreferrer">один аккаунт</a> на телефоне и ПК, чтобы продолжать с паузы. В Reflection отметь серию и минуту вручную. <a href="https://antenna-tv.com/ru/faq" target="_blank" rel="noopener noreferrer">Как это работает ↗</a></div>
+ <details id="playerBox">
+  <summary>Свой плеер <span>Автосохранение</span></summary>
+  <div id="playerArea" hidden><video id="film" playsinline controls preload="metadata"></video>
+   <div class="apart"><span id="playerInfo" role="status"></span><button id="captions">+ Субтитры</button></div>
+   <input type="file" id="subs" hidden accept=".srt,.vtt">
+  </div>
+  <p>Пауза и перемотка сохраняются на VPS. Для файла с устройства на втором экране выбери этот же файл. Само видео остаётся у тебя.</p>
+  <button id="pick">Выбрать видео</button> <input type="file" id="file" hidden accept="video/*,.mkv">
+  <button id="resume" class="action" hidden>Продолжить</button>
+  <div class="linkbox"><input type="url" aria-label="Источник видео" id="url" placeholder="Публичная ссылка Диска или MP4" maxlength="2500" autocomplete="off"><button id="link">Открыть</button></div>
+  <small>Ссылка сохранится в личной панели. Не вставляй ссылки с паролями и ключами.</small>
+  <div id="files"></div><div id="playerMsg" role="alert"></div>
+ </details>
+ <footer><a href="larp.html">Перейти к рецензиям ↗</a><a id="office" hidden target="_blank" rel="noopener noreferrer">Работа ↗</a></footer>
+</section>
+</main>
+</body></html>
