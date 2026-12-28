@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Код на взлёт! — мини-урок Python · Reflection</title>
+<meta name="description" content="Заправь ракету, исправь ошибку и собери звёзды. Три коротких задания на Python с запуском прямо в браузере.">
+<meta name="theme-color" content="#101016">
+<meta property="og:title" content="Код на взлёт! · Python с нуля">
+<meta property="og:description" content="Интерактивный урок Богдана Медведева. Три задания, настоящая программа и одна ракета.">
+<meta property="og:image" content="https://literaly980.github.io/reflection/reflection-network.jpg">
+<link rel="icon" href="../mark-0.png"><link rel="stylesheet" href="python.css">
+<link rel="preload" as="image" href="orbit.svg"><link rel="preload" as="image" href="rf-rocket.svg">
+<script type="module" src="python.js"></script>
+</head>
+<body>
+<header><a class="back" href="../projects.html#python"><span>←</span> Проекты</a>
+<a class="brand" href="../projects.html" aria-label="Reflection">R<i>/</i><img alt="" width="34" height="34" src="../mark-0.png"><i>/</i>F</a>
+<a class="teach" href="#notes">Об уроке <span>↘</span></a></header>
+<main>
+<div class="hero">
+<div><div class="overline"><b>Python</b><span>с нуля</span><i></i><span>9+ лет</span><i></i><span>5 минут</span></div>
+<h1>Код на взлёт<span>!</span></h1></div>
+<div class="journey"><div class="line"><strong id="journey">Шаг 1 из 3</strong><button id="restart" class="reset">↺ Заново</button></div><div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div></div>
+</div>
+<noscript>Для выполнения кода включи JavaScript в браузере.</noscript>
+<section id="lesson" class="lab" aria-label="Урок">
+<div class="mission">
+<div class="task"><h2 id="goal">Заправь ракету</h2><p id="instruction">Для запуска нужно ровно 5 единиц топлива. Измени число рядом с <code>fuel</code> и запусти код.</p></div>
+<div class="editor">
+<div class="bar"><span><i></i>полёт.py</span><button id="hint" aria-expanded="false" aria-controls="help">?　Подсказка</button></div>
+<div id="source"></div>
+<div id="help" hidden></div></div>
+<div class="console" role="status" aria-live="polite" aria-atomic="true"><span id="icon" aria-hidden="true">›</span><div><b id="out">Какое число ты выберешь?</b><p id="explain">Значение fuel можно менять кнопками − и +.</p></div></div>
+<div class="actions"><button id="run" class="primary"><span>▶</span> Запустить код</button>
+<button id="next" class="primary next" hidden>Дальше →</button></div>
+</div>
+<div class="scene" id="scene">
+<div class="art"><div class="galaxy"></div><div class="trail"></div>
+<div class="craft"><div class="burn"></div><img src="rf-rocket.svg" alt="" width="264" height="369"></div>
+<div class="loot"><i>★</i><i>★</i><i>★</i></div></div>
+<div class="hud"><span class="code">RF–07</span><span id="state">На старте</span></div>
+<div class="readout"><label id="metric">Топливо</label><div class="bars" aria-hidden="true"></div><b id="level">3 / 5</b></div>
+</div>
+</section>
+<section class="end" hidden>
+<h2>Орбита достигнута!</h2><p>Ты записал число в переменную, проверил условие и повторил команду три раза. Теперь попробуй объяснить другу, почему <code>5 &gt; 5</code> и <code>5 &gt;= 5</code> дают разный ответ.</p>
+<div class="actions"><button id="again" class="primary">↺ Пройти заново</button><button id="copy">Поделиться уроком</button></div>
+</section>
+<div class="footline"><span id="runtime">Загружаю Python…</span><a id="notesLink" href="#ai">Как проверить ответ ИИ ↘</a></div>
+<section class="notes" id="notes">
+<h2>Как провести этот урок</h2>
+<p>Предложите ребёнку стать инженером полёта. Перед каждым запуском попросите предсказать результат. При ошибке меняйте только одну часть программы и сравнивайте вывод.</p>
+<div class="topics"><div><b>01　Переменная</b><p>Представь коробку с надписью <code>fuel</code>. Какое число хранится в ней после команды <code>fuel = 5</code>?</p></div><div><b>02　Условие</b><p>В баке ровно пять единиц. Разрешить взлёт или подождать? Чем «больше» отличается от «не меньше»?</p></div><div><b>03　Цикл</b><p>Каждый повтор добавляет одну звезду. Что напечатает программа, если поставить ноль? Проверь.</p></div></div>
+</section>
+<section class="notes" id="ai">
+<div class="overline">Практикум для преподавателя</div>
+<h2>Как проверить код от нейросети</h2>
+<p>Допустим, мы попросили ИИ разрешить взлёт, если топлива хотя бы пять единиц. В ответе легко пропустить ошибку на границе. Разберём учебный пример.</p>
+<pre><code>if fuel &gt; 5:
+    print("Взлёт!")
+else:
+    print("Ждём")</code></pre>
+<p>Сначала запишите ожидаемый результат своими словами. Теперь выберите число и сравните две версии условия на настоящем Python.</p>
+<div class="try" role="group" aria-label="Проверить количество топлива"><button data-test="4">4</button><button data-test="5">5</button><button data-test="6">6</button></div>
+<p id="compare" role="status">При 4 единицах ракета ждёт, при 5 и 6 должна взлететь.</p>
+<p><strong>Почему это важно.</strong> На 4 и 6 обе версии дают одинаковый результат. Только проверка на 5 обнаруживает ошибку. Исправление — <code>fuel &gt;= 5</code>. Знак равенства включает саму границу.</p>
+<p>Попросите ИИ предложить три проверки для другого правила, например «проезд бесплатный до 7 лет». Сначала определите, включены ли 7 лет, затем проверьте ответы для 6, 7 и 8 лет.</p>
+<a class="jump" href="#lesson">Вернуться к ракете ↑</a>
+</section>
+<footer>Богдан Медведев · Reflection <a href="python-runtime/LICENSE.txt">MicroPython · MIT</a></footer>
+</main></body></html>
