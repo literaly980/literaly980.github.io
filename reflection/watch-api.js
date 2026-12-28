@@ -24,39 +24,168 @@
     img.onerror=()=>{img.style.visibility='hidden'}
     img.src='https://images.metahub.space/poster/small/'+show.art+'/img'
   }
-  window.RfTV={send,poster,ownerKey}
+  function liveMark(el,on,label='Смотрит прямо сейчас'){
+    const existing=el.querySelector(':scope > .rfAir')
+    el.classList.toggle('hasAir',!!on)
+    if(!on){existing?.remove();return}
+    if(existing)return
+    const badge=document.createElement('span')
+    badge.className='rfAir'
+    badge.innerHTML='<i aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></i>'
+    badge.append(label)
+    el.append(badge)
+  }
+  window.RfTV={send,poster,ownerKey,liveMark}
   const strip=document.getElementById('rfNow')
   if(!strip)return
-  let busy=false,fingerprint=''
+  const panel=document.getElementById('seriesPanel')
+  const row=strip.querySelector('.tvShows')
+  if(localStorage.getItem('reflectionDiary.v1'))document.body.classList.add('editor')
+  let busy=false,fingerprint='',frame,fromClick=false,lastGameSet='',publicGames=[],canShare=false
+  const showParam=()=>new URLSearchParams(location.search).get('show')
+  function openShow(show,push=false){
+    if(!['dead','sop','now'].includes(show)||frame)return
+    fromClick=push
+    if(push)history.pushState({watch:show},'',location.pathname+'?show='+show)
+    frame=document.createElement('iframe')
+    frame.title='Сериал · Reflection'
+    frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
+    frame.allowFullscreen=true
+    frame.src='./watch.html'+(show==='now'?'':'?show='+show)
+    panel.replaceChildren(frame)
+    panel.showModal()
+  }
+  function closePanel(){
+    if(!frame)return
+    frame.remove();frame=null
+    panel.close()
+    showNow()
+  }
+  function exitPanel(){
+    closePanel()
+    if(fromClick)history.back()
+    else history.replaceState(null,'',location.pathname)
+  }
+  panel.oncancel=e=>{
+    e.preventDefault()
+    if(!frame)return
+    const old=frame
+    frame.contentWindow.postMessage('rfPanelClose',location.origin)
+    setTimeout(()=>{if(frame===old)exitPanel()},500)
+  }
+  window.addEventListener('popstate',()=>{if(showParam())openShow(showParam());else closePanel()})
+  window.addEventListener('message',e=>{
+    if(!frame||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='rfPanel')return
+    const {action,id}=e.data
+    if(action==='back')exitPanel()
+    if(action==='logout')location.replace('./larp.html')
+    if(action==='rate'&&['sop','dead'].includes(id)){
+      closePanel()
+      history.replaceState(null,'',location.pathname+'#rate='+id)
+      sync()
+    }
+  })
+  if(showParam())openShow(showParam())
+  if(location.hash==='#wrapped')history.replaceState(null,'',location.pathname)
+  function updateLibrary(games,owner){
+    const stamp=JSON.stringify([games,owner])
+    if(stamp===lastGameSet)return
+    lastGameSet=stamp;publicGames=games;canShare=owner
+    const local=!!localStorage.getItem('reflectionDiary.v1')
+    document.body.classList.toggle('editor',owner||local)
+    document.body.classList.toggle('author',owner)
+    if(!owner&&!local){
+      guestTitles=games.map(({name,steam})=>({name,kind:2,stage:2,score:0,review:'',date:'',poster:steam?[
+        'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+steam+'/library_600x900.jpg',
+        'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+steam+'/header.jpg']:null}))
+    }
+    draw()
+  }
+  function finishKey(x){return (x.name||'').trim().toLowerCase()}
+  function finished(x){return x.kind===2&&x.stage===2&&!x.played}
+  let publishing=false
+  async function publish(games){
+    if(!canShare||publishing||localStorage.getItem('rfPending2')||!$('merge').hidden)return false
+    publishing=true
+    try{
+      await send({watch:'publishGames',games,rev:Number(localStorage.getItem('rfRevision2'))})
+      updateLibrary(games,true)
+      return true
+    }catch{return false}finally{publishing=false}
+  }
+  window.shareControl=(entry,card)=>{
+    if(!canShare||!finished(entry))return
+    const key=finishKey(entry),visible=publicGames.some(g=>finishKey(g)===key)
+    const b=document.createElement('button')
+    b.className='gamePublic'
+    b.textContent=visible?'Скрыть от гостей':'Показать всем'
+    b.title='Только название и обложка игры'
+    b.setAttribute('aria-pressed',String(visible))
+    b.onclick=async()=>{
+      b.disabled=true
+      const next=publicGames.filter(x=>finishKey(x)!==key)
+      if(!visible)next.push({name:entry.name,steam:/^\d{1,10}$/.test(entry.steam)?String(entry.steam):''})
+      const ok=await publish(next)
+      b.disabled=false
+      $('msg').textContent=ok?(visible?'Игра скрыта':'Всем видны название и обложка игры'):'Подожди синхронизации и повтори.'
+    }
+    card.append(b)
+  }
+  function drawShows(items,owner){
+    const hash=JSON.stringify([owner,items.map(x=>[x.id,x.visible,x.season,x.episode,!!x.live])])
+    if(hash===fingerprint)return
+    fingerprint=hash
+    strip.hidden=!items.length
+    const ids=new Set()
+    for(const x of items){
+      if(!['sop','dead'].includes(x.id))continue
+      ids.add(x.id)
+      let el=row.querySelector('[data-series="'+x.id+'"]')
+      if(!el){
+        el=document.createElement('a')
+        el.dataset.series=x.id
+        el.href='./larp.html?show='+x.id
+        el.onclick=e=>{
+          if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+          e.preventDefault();openShow(x.id,true)
+        }
+        el.innerHTML='<img alt=""><div><strong></strong><span></span></div><b aria-hidden="true">▶</b>'
+        const art=el.firstChild
+        art.referrerPolicy='no-referrer'
+        art.onerror=()=>{art.onerror=null;poster(art,x)}
+        art.src='https://static.tvmaze.com/uploads/images/original_untouched/'+(x.id==='sop'?'194/486526':'4/12055')+'.jpg'
+        row.append(el)
+      }
+      el.querySelector('strong').textContent=x.title
+      el.querySelector('div span').textContent=x.season+' сезон · '+x.episode+' серия'+(x.visible===false?' · Скрыто':'')
+      liveMark(el,!!x.live)
+    }
+    for(const el of [...row.children])if(!ids.has(el.dataset.series))el.remove()
+  }
   async function showNow(){
     if(document.hidden||busy)return
     busy=true
     try{
-      let owner=false,items
+      let owner=false,data
       if(localStorage.getItem(ownerKey)){
-        try{items=(await send({watch:'load'})).items;owner=true}catch{}
+        try{data=await send({watch:'load',library:true});owner=true}catch{}
       }
-      if(!owner)items=(await send({watch:'public'})).items
-      const hash=JSON.stringify([owner,items.map(x=>[x.id,x.visible,x.season,x.episode])])
-      if(hash===fingerprint)return
-      fingerprint=hash
-      strip.hidden=!owner&&!items.length
-      strip.querySelector('a').hidden=false
-      const row=strip.querySelector('.tvShows')
-      row.replaceChildren()
-      for(const x of items){
-        const el=document.createElement('a')
-        el.href='./watch.html?show='+x.id
-        el.innerHTML='<img><div><strong></strong><span></span></div>'
-        poster(el.firstChild,x)
-        el.querySelector('strong').textContent=x.title
-        el.querySelector('span').textContent=x.season+' сезон · '+x.episode+' серия'+(x.visible===false?' · Скрыто':'')
-        row.append(el)
+      if(!owner)data=await send({watch:'public',library:true})
+      drawShows(data.items,owner)
+      updateLibrary(data.games||[],owner)
+      // When a finished title is removed or its status changes, remove its shared card too.
+      if(owner&&typeof isSynced!=='undefined'&&isSynced&&!localStorage.getItem('rfPending2')&&!dialog.open){
+        const games=publicGames.filter(g=>list.some(x=>finished(x)&&finishKey(g)===finishKey(x)))
+        if(games.length!==publicGames.length)await publish(games)
       }
-    }catch{strip.hidden=true;fingerprint=''}finally{busy=false}
+    }catch{
+      for(const el of row.children)liveMark(el,false)
+        fingerprint=''
+    }finally{busy=false}
   }
   showNow()
   addEventListener('pageshow',showNow)
+  addEventListener('online',showNow)
   document.addEventListener('visibilitychange',showNow)
-  setInterval(showNow,60000)
+  setInterval(()=>{if(!panel.open)showNow()},5000)
 })()

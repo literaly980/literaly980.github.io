@@ -1,4 +1,5 @@
-const $=id=>document.getElementById(id),key='reflectionDiary.v1',dialog=document.querySelector('dialog'),tabs=['Все','Фильмы','Сериалы','Игры']
+const $=id=>document.getElementById(id),key='reflectionDiary.v1',dialog=document.querySelector('dialog'),tabs=['Все','Фильмы','Сериалы','Игры','Прошёл']
+let guestTitles=[]
 let list=['Духless','Социальная сеть','Иллюзия обмана'].map((name,i)=>({name,kind:0,stage:2,date:'',score:i?0:7,review:i?'':'Ларповый фильм.'})),filter=-1,editing=-1
 function valid(a){return Array.isArray(a)&&a.every(r=>r&&(!r.poster||Array.isArray(r.poster)&&r.poster.length===2&&r.poster.every(u=>typeof u==="string"&&(!u||u.startsWith("https://"))))&&['name','review','date'].every(k=>typeof r[k]==='string')&&r.name.trim()&&r.name.length<=120&&r.review.length<=8000&&(!r.date||/^\d{4}-\d\d-\d\d$/.test(r.date))&&[0,1,2].includes(r.kind)&&[0,1,2].includes(r.stage)&&Number.isInteger(r.score)&&r.score>=0&&r.score<=10)}
 let locked=false
@@ -9,7 +10,8 @@ tabs.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.
 for(let i=0;i<=10;i++)$('score').add(new Option(i?i+' / 10':'Без оценки',i))
 function draw(){
  Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===filter+1))
- const q=$('find').value.trim().toLowerCase(),rows=list.filter(r=>($("sort").selectedIndex!==3||!r.score)&&(filter<0||filter===r.kind)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex===2?(b.minutes||0)-(a.minutes||0):$('sort').selectedIndex===1?b.score-a.score:b.date.localeCompare(a.date))
+ const q=$('find').value.trim().toLowerCase(),rows=[...guestTitles,...list].filter(r=>($("sort").selectedIndex!==3||!r.score)&&(filter<0||filter===r.kind||filter===3&&r.kind===2&&r.stage===2&&!r.played)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex===2?(b.minutes||0)-(a.minutes||0):$('sort').selectedIndex===1?b.score-a.score:b.date.localeCompare(a.date))
+ $('rfNow').style.display=filter===-1||filter===1?'':'none'
  const rated=rows.filter(r=>r.score)
  $('total').textContent='Записей — '+rows.length+(rated.length?' · Средняя оценка '+(rated.reduce((n,r)=>n+r.score,0)/rated.length).toFixed(1)+'/10':'')
  const minutes=rows.reduce((n,x)=>n+(Number(x.minutes)||0),0)
@@ -17,13 +19,17 @@ function draw(){
  $('graph').replaceChildren()
  for(let n=1;n<=10;n++){let b=document.createElement('b'),num=rated.filter(r=>r.score===n).length;b.title=n+'/10 — '+num;b.style.height=100*num/Math.max(1,rated.length)+'%';$('graph').append(b)}
  const shelf=$('shelf');shelf.replaceChildren()
- if(!rows.length)shelf.textContent=q?'Ничего не найдено':'Здесь пока пусто. Добавь первую запись.'
+ if(!rows.length)shelf.textContent=q?'Ничего не найдено':filter===1?'':filter===3?'Пока нет пройденных игр.':'Здесь пока пусто.'
  for(const r of rows){
  const a=document.createElement('article')
  a.innerHTML='<div class="art"><div class="line"><small></small><b></b></div><h2></h2></div><p></p><div class="line"><small></small><button>Изменить</button></div>'
  a.style.setProperty('--tone',['#ff7959','#b4a1ff','#bbf76f'][r.kind])
  if(r.name==='Духless')a.firstChild.classList.add('car')
  if(r.poster?.[0]){const art=a.firstChild;const im=img(...r.poster);im.onload=()=>art.classList.add('withPic');art.prepend(im)}
+ if(!r.poster&&!localStorage.getItem(key)&&!localStorage.getItem('rfOwner2')){
+   const id={'Социальная сеть':'tt1285016','Иллюзия обмана':'tt1670345'}[r.name]
+   if(id){const art=a.firstChild;const im=img('https://images.metahub.space/poster/small/'+id+'/img');im.onload=()=>art.classList.add('withPic');art.prepend(im)}
+ }
  a.querySelector('small').textContent=$('kind').options[r.kind].text
  a.querySelector('b').textContent=r.score?'★ '+r.score+'/10':'☆'
  a.querySelector('h2').textContent=r.name
@@ -34,7 +40,8 @@ function draw(){
  const btn=a.querySelector('button')
  btn.textContent=r.score?'Изменить':'Оценить'
  btn.setAttribute('aria-label',btn.textContent+' — '+r.name)
- a.firstChild.onclick=btn.onclick
+ if(document.body.classList.contains('editor'))a.firstChild.onclick=btn.onclick
+ window.shareControl?.(r,a)
  shelf.append(a)
  }
  shelf.scrollLeft=0
@@ -43,7 +50,7 @@ function stages(i){$('stage').replaceChildren(...status($('kind').selectedIndex)
 $('kind').onchange=()=>stages($('stage').selectedIndex)
 function openEntry(i){
  seq++;clearTimeout(timer);selected=list[i]?.poster||"";$("choices").replaceChildren()
- editing=i;let r=list[i]||{name:'',kind:Math.max(filter,0),stage:2,review:'',score:0}
+ editing=i;let r=list[i]||{name:'',kind:Math.min(2,Math.max(filter,0)),stage:2,review:'',score:0}
  $('err').textContent='';$('caption').textContent=i<0?'Новая запись':'Правка записи';$('remove').hidden=i<0
  for(const k of ['name','score','review'])$(k).value=r[k]
  $('date').value=i<0?today():r.date;$('kind').selectedIndex=r.kind;stages(r.played?3:r.stage);dialog.showModal()
@@ -60,7 +67,7 @@ document.querySelector('form').onsubmit=e=>{
  if(r.played)r.stage=1
  if(r.kind!==2||r.name!==list[editing]?.name){delete r.minutes;delete r.steam}
  if(!r.name){$('err').textContent='Введи название';return}
- if(filter!==-1)filter=r.kind
+ if(filter!==-1&&!(filter===3&&r.kind===2&&r.stage===2))filter=r.kind
  try{save([r,...list.filter((x,i)=>i!==editing)]);fillPoster(r)}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
 }
 $('remove').onclick=()=>{if(confirm('Удалить запись?'))try{save(list.filter((x,i)=>i!==editing))}catch{$('err').textContent='Не удалось удалить'}}

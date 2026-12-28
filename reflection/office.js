@@ -2,14 +2,30 @@
  const nav=document.querySelector('nav[aria-label="Разделы Reflection"]')
  if(!nav)return
  const owner='rfOwner2'
- if(!document.getElementById('rfNow')){
-  const cinema=document.createElement('a')
-  cinema.className='ownerLink cinemaLink'
-  cinema.href='./watch.html'
-  cinema.title='Кинотеатр'
-  cinema.setAttribute('aria-label','Кинотеатр')
-  cinema.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path fill="currentColor" stroke="none" d="M10 8l6 4-6 4Z"/></svg><span>Кинотеатр</span>'
-  nav.append(cinema)
+ const mine=nav.querySelector('a[data-section="archive"]')
+ if(mine&&!document.getElementById('rfNow')){
+   let polling=false
+   async function onAir(){
+     if(document.hidden||polling)return
+     polling=true
+     let live
+     try{
+       const r=await fetch('https://khpet27.ru/drop/diary',{method:'POST',body:'{"watch":"public"}',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
+       if(r.ok)live=(await r.json()).items.find(x=>x.live)
+     }catch{}finally{polling=false}
+     mine.classList.toggle('onAir',!!live)
+     if(live){
+       const text='Смотрит прямо сейчас · '+live.title+' · '+live.season+' сезон · '+live.episode+' серия'
+       mine.title=text
+       mine.setAttribute('aria-label','Моё · '+text)
+     }else{
+       mine.removeAttribute('title')
+       mine.removeAttribute('aria-label')
+     }
+   }
+   onAir()
+   document.addEventListener('visibilitychange',onAir)
+   setInterval(onAir,10000)
  }
  let req,entry
  function hide(){

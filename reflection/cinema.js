@@ -1,6 +1,6 @@
 /* The embed only receives an episode number, series id, and resume second.
    Account state and the player's message channel are kept separate. */
-function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,isGuest}) {
+function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,isGuest,signalPlay,endSignal}) {
  const titles={
    sop:{background:'194/486526',tmdb:1398,year:'1999',genre:'Криминальная драма',desc:'Тони Сопрано управляет мафией Нью-Джерси. Дома его ждёт вторая семья. И только психотерапевт знает, чего он боится.'},
    dead:{background:'4/12055',tmdb:1402,year:'2010',genre:'Постапокалипсис',desc:'Рик Граймс просыпается в опустевшей больнице. Мир захватили ходячие мертвецы, а ему нужно найти жену и сына.'}
@@ -53,6 +53,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
      btn.querySelector('.cardText span').textContent=row.season+' сезон · '+row.episode+' серия'+(m.seconds?' · '+clock(m.seconds):'')
      btn.setAttribute('aria-label',(x.id===row.id?'Смотреть ':'Выбрать ')+row.title)
      btn.querySelector('.roundPlay').textContent=x.id===row.id?'▶':'↗'
+     RfTV.liveMark(btn,row.live,'Сейчас')
      meter(btn,m)
    }
  }
@@ -97,6 +98,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    const data=titles[x.id],m=mark(x)
    if(!data)return
    $('account').hidden=isGuest()
+   $('shelfLabel').hidden=!!x.live
+   RfTV.liveMark($('seriesBrand'),x.live)
    if(sceneKey!==x.id){
      sceneKey=x.id
      $('billboard').dataset.show=x.id
@@ -139,6 +142,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    record({seconds:last.seconds,duration:last.duration})
  }
  function clear(){
+   endSignal()
    clearTimeout(warningTimer)
    clearTimeout(stageTimer)
    $('waiting').hidden=true
@@ -217,9 +221,11 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    const d=data.data,x=show()
    if(!d||!['play','timeupdate','pause','ended'].includes(d.event))return
    if((d.season!=null&&Number(d.season)!==x.season)||(d.episode!=null&&Number(d.episode)!==x.episode))return
+   if(d.event==='pause'||d.event==='ended')endSignal()
    const time=d.timestamp??d.currentTime, duration=Math.ceil(d.duration)
    if(!Number.isFinite(time)||!Number.isFinite(duration)||duration<60||duration>86400||time<0||time>duration)return
    if(!last&&time<1&&mark(x).seconds>5&&d.event!=='ended')return
+   if(!isGuest()&&(d.event==='play'||d.event==='timeupdate'))signalPlay(time,d.event==='play')
    clearTimeout(warningTimer)
    if(!last)last={sent:mark(x).seconds,savedDuration:mark(x).duration}
    last.seconds=d.event==='ended'?duration:Math.floor(time)

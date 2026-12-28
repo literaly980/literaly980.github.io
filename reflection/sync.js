@@ -1,5 +1,5 @@
 const endpoint='https://khpet27.ru/drop/diary',ownerKey='rfOwner2',revKey='rfRevision2',dirtyKey='rfPending2'
-let syncBusy=false,auth='',cipher,ver=0,localChanged=false
+let isSynced=false,syncBusy=false,auth='',cipher,ver=0,localChanged=false
 const notice=$('cloud')
 function bytes64(b){return Uint8Array.from(atob(b),x=>x.charCodeAt(0))}
 async function connect(){
@@ -54,6 +54,7 @@ async function sync(){
   localStorage.setItem(revKey,r.rev)
   if(plain===localStorage.getItem(key))localStorage.removeItem(dirtyKey)
  }
+ isSynced=!localStorage.getItem(dirtyKey)
  notice.textContent=localStorage.getItem(dirtyKey)?'Ожидает отправки':'Синхронизировано · '+new Date().toLocaleTimeString('ru')
  if(location.hash.startsWith('#rate=')&&!localStorage.getItem(dirtyKey))await openCinemaReview()
  }catch{notice.textContent='Локальная копия · повтор через 15 секунд'}finally{syncBusy=false}

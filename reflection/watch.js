@@ -1,5 +1,10 @@
 (() => {
  'use strict'
+ if(window===window.top){
+   const show=new URLSearchParams(location.search).get('show')
+   location.replace('./larp.html?show='+(['sop','dead'].includes(show)?show:'now')+location.hash)
+   return
+ }
  const $=id=>document.getElementById(id), {send,poster,ownerKey}=RfTV, video=$('film')
  const key=x=>x.season+'.'+x.episode
  const mark=x=>x.bookmarks[key(x)]||{seconds:0,duration:0}
@@ -20,7 +25,12 @@
  let items=[],active,busy=false,editing=false,block=false,pending,ready=false,loading=false
  let playerURL='',subtitleURL='',generation=0,flushTimer=0,authSession,refreshing=false
  let guest=false,screening=null,guestQuery=false
+ const signal=playbackSignal(send)
+ function signalPlay(position,immediate=false){
+   if(!guest&&!block&&active&&authSession===localStorage.getItem(ownerKey))signal.update(active,position,immediate)
+ }
  const cinema=createCinema({
+   signalPlay,endSignal:signal.stop,
    $,clock,mark,isGuest:()=>guest,show:()=>screening||active,choose:chooseShow,startEpisode,record:data=>store(data,true),warn:note,
    locked:()=>block||!active||$('desk').hidden||(!guest&&authSession!==localStorage.getItem(ownerKey))
  })
@@ -34,10 +44,11 @@
    $('logout').hidden=true
    $('gate').hidden=false
    $('gateTitle').textContent=denied?'Личная панель.':'Нет соединения.'
-   $('gateText').textContent=denied?'На ПК в админке Reflection открой «Подключить телефон» и отсканируй QR-код камерой. Затем в дневнике нажми «Кинотеатр».':'Проверь подключение к интернету и попробуй ещё раз.'
+   $('gateText').textContent=denied?'На ПК в админке Reflection открой «Подключить телефон» и отсканируй QR-код камерой. Затем открой сериал в «Моём».':'Проверь подключение к интернету и попробуй ещё раз.'
    $('again').hidden=denied
  }
  function stop(){
+   signal.stop()
    generation++
    ready=false
    video.pause()
@@ -138,6 +149,7 @@
      forgetDraft(row.id,draft)
      if(pending)writeDraft(item,pending)
      replace(item)
+     if(!item.visible)signal.stop()
      if(!auto)editing=false
      if(version===generation)paint()
      flag('Сохранено ✓')
@@ -225,6 +237,9 @@
    video.src=src
    video.play().catch(()=>{if(!video.error)$('playerInfo').textContent='Нажми ▶ для просмотра'})
  }
+ video.addEventListener('playing',()=>{if(ready&&!video.paused)signalPlay(video.currentTime,true)})
+ video.addEventListener('timeupdate',()=>{if(ready&&!video.paused&&!video.seeking&&!video.ended&&video.readyState>=2)signalPlay(video.currentTime)})
+ for(const name of ['pause','waiting','ended','emptied','seeking','error'])video.addEventListener(name,()=>{if(!cinema.open())signal.stop()})
  video.onloadedmetadata=()=>{
    if(!video.hasAttribute('src'))return
    const sec=mark(active).seconds
@@ -334,7 +349,7 @@
    if(!confirm('Отключить дневник и удалить его локальную копию на этом устройстве? Несинхронизированные правки будут потеряны.'))return
    cinema.dismiss();stop()
    for(const k of ['rfTvDraft.sop','rfTvDraft.dead',ownerKey,'reflectionDiary.v1','rfRevision2','rfPending2','rfPrevious'])localStorage.removeItem(k)
-   location.replace('./watch.html')
+   parent.postMessage({type:'rfPanel',action:'logout'},location.origin)
  }
  $('again').onclick=()=>location.reload()
  addEventListener('storage',e=>{if(e.key===ownerKey||!e.key)location.reload()})
@@ -342,7 +357,19 @@
  addEventListener('pageshow',refresh)
  addEventListener('online',()=>pending?store(pending,true):refresh())
  document.addEventListener('visibilitychange',()=>document.hidden?checkpoint():refresh())
- setInterval(refresh,20000)
+ setInterval(()=>{if(!guest)refresh()},20000)
+ setInterval(()=>{if(guest)refresh()},5000)
+ // Close the overlay before navigating. A final checkpoint survives unloading the iframe.
+ function leave(action,id){
+   checkpoint();signal.stop()
+   parent.postMessage({type:'rfPanel',action,id},location.origin)
+ }
+ $('closeSeries').onclick=()=>leave('back')
+ for(const id of ['rateSeries','endReview'])$(id).onclick=e=>{e.preventDefault();if(!guest)leave('rate',active.id)}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cinema.open()&&!document.fullscreenElement)leave('back')})
+ addEventListener('message',e=>{
+   if(e.origin===location.origin&&e.source===parent&&e.data==='rfPanelClose')leave('back')
+ })
  async function settled(){
    if(editing){note('Сначала сохрани время.');$('marks').open=true;$('marks').scrollIntoView();return false}
    if(ready){video.pause();checkpoint()}
@@ -364,8 +391,8 @@
    try{
      const [data]=await Promise.all([send({watch:'public'}),catalogReady])
      if(cinema.open())return
-     const visible=data.items.map(({id,title,art,season,episode})=>({
-       id,title,art,season,episode,counts:cinema.seasonCounts(id),bookmarks:{}
+     const visible=data.items.map(({id,title,art,season,episode,live})=>({
+       id,title,art,season,episode,live,counts:cinema.seasonCounts(id),bookmarks:{}
      })).filter(x=>x.counts[x.season-1]>=x.episode&&x.episode>0)
      if(data.items.length&&!visible.length)throw Error()
      items=visible
@@ -377,11 +404,11 @@
        $('again').hidden=false
        return
      }
-     publicSelect(active?.id||pathId)
+     publicSelect(active?.id||pathId||items.find(x=>x.live)?.id)
      $('gate').hidden=true;$('desk').hidden=false
    }catch{
      if(!active)lock(false)
-     else note('Не удалось обновить список. Показываю последнюю загрузку.')
+     else {for(const r of items)r.live=false;cinema.draw(active,items);note('Не удалось обновить список. Показываю последнюю загрузку.')}
      return
    }finally{guestQuery=false}
    note('')
@@ -389,8 +416,8 @@
  async function openPublic(){
    document.body.classList.add('publicCinema')
    for(const id of ['account','settings','marks','playerBox','stream','rateSeries','endReview','saved'])$(id).hidden=true
-   $('shelfHeading').textContent='Что смотрит Reflection'
-   $('shelfLabel').textContent='СЕЙЧАС СМОТРЮ'
+   $('shelfHeading').textContent='Сериалы'
+   $('shelfLabel').textContent='СЕРИАЛ'
    const catalogReady=cinema.init()
    guest=true
    if(document.hidden)await catalogReady
@@ -436,3 +463,40 @@
  }
  init().catch(()=>lock(false))
 })()
+
+// An authenticated, short-lived playback signal. It never writes bookmarks.
+function playbackSignal(send) {
+ const session=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+ let seq=0, current=null, lastBeat=0, timeout, previous=-1, movedAt=0
+ function emit(row,playing) {
+   send({watch:'presence',session,seq:++seq,playing,...row},!playing).catch(()=>{})
+ }
+ function stop(){
+   clearTimeout(timeout)
+   if(current)emit(current,false)
+   current=null;previous=-1;lastBeat=movedAt=0
+ }
+ function update(x,position,immediate=false){
+   if(!x||!x.visible||!Number.isFinite(position)||(document.hidden&&!document.pictureInPictureElement)){
+     stop();return
+   }
+   if(current&&(current.id!==x.id||current.season!==x.season||current.episode!==x.episode))stop()
+   const now=performance.now()
+   if(!immediate && (previous<0||position<=previous)){
+     previous=position
+     return
+   }
+   previous=position
+   movedAt=now
+   if(!current||now-lastBeat>5500){
+     current={id:x.id,season:x.season,episode:x.episode}
+     lastBeat=now;emit(current,true)
+   }
+   clearTimeout(timeout)
+   timeout=setTimeout(()=>{if(performance.now()-movedAt>=9900)stop()},10000)
+ }
+ addEventListener('pagehide',stop)
+ addEventListener('offline',stop)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.pictureInPictureElement)stop()})
+ return {stop,update}
+}

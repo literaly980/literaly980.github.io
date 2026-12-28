@@ -204,8 +204,15 @@ body.rfScreen{--gutter:5vw}
 }
 .publicCinema nav a.brand{margin-right:auto}
 .publicCinema #shelfLabel{display:inline-flex;align-items:center;gap:9px;letter-spacing:.18em}
-.publicCinema #shelfLabel:before{content:'';width:7px;height:7px;background:var(--red);border-radius:50%;box-shadow:0 0 11px #ff392660}
+
 .publicCinema #shows button:only-child{grid-column:1/-1}
 @media(max-width:700px){
  .publicCinema #shows button:only-child{aspect-ratio:2.1}
 }
+
+.rfScreen #closeSeries{font:700 15px Arial;padding:12px 18px;background:#090a0d99;border:1px solid #fff4;border-radius:32px;color:#fff;cursor:pointer}
+.rfScreen #closeSeries:hover{background:#24252c}
+.rfScreen #shows button>.rfAir{position:absolute;top:14px;left:14px}
+.rfScreen #seriesBrand .rfAir{font:700 11px/1 Arial;letter-spacing:.055em}
+.rfScreen #seriesBrand .rfAir i{color:#fff}
+@media(max-width:700px){.rfScreen #shows button>.rfAir{top:8px;left:8px}}

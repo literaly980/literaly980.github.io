@@ -14,7 +14,7 @@ body nav a.ownerLink:is(:hover,:focus-visible){background:#29292f;border-color:#
 @media(max-width:365px){
  body nav[aria-label="Разделы Reflection"]:has(.ownerLink) .monogram span{display:none}
 }
-
-
-body nav a.cinemaLink{left:calc(50% - min(45vw,870px));translate:0 -50%}
-@media(max-width:890px){body nav a.cinemaLink{left:calc(50% - 47vw)}}
+body nav a[data-section].onAir{position:relative}
+body nav a[data-section].onAir:before{content:'';position:absolute;top:calc(50% - 3px);right:-13px;width:7px;height:7px;border-radius:50%;background:#ff4028;animation:rfBeacon 1.65s ease-out infinite}
+@keyframes rfBeacon{from{box-shadow:0 0 0 0 #ff4028b0}to{box-shadow:0 0 0 8px #ff402800}}
+@media(prefers-reduced-motion:reduce){body nav a[data-section].onAir:before{animation:none}}
