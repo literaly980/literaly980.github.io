@@ -8,14 +8,14 @@
    async function onAir(){
      if(document.hidden||polling)return
      polling=true
-     let live
+     let live,game
      try{
        const r=await fetch('https://khpet27.ru/drop/diary',{method:'POST',body:'{"watch":"public"}',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
-       if(r.ok)live=(await r.json()).items.find(x=>x.live)
+       if(r.ok){const data=await r.json();live=data.items.find(x=>x.live);game=data.steam}
      }catch{}finally{polling=false}
-     mine.classList.toggle('onAir',!!live)
-     if(live){
-       const text='Смотрит прямо сейчас · '+live.title+' · '+live.season+' сезон · '+live.episode+' серия'
+     mine.classList.toggle('onAir',!!(live||game))
+     if(live||game){
+       const text=game?'Играет прямо сейчас · '+game.title:'Смотрит прямо сейчас · '+live.title+' · '+live.season+' сезон · '+live.episode+' серия'
        mine.title=text
        mine.setAttribute('aria-label','Моё · '+text)
      }else{

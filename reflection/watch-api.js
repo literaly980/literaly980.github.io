@@ -162,15 +162,80 @@
     }
     for(const el of [...row.children])if(!ids.has(el.dataset.series))el.remove()
   }
+  // No profile identifier, launch time or other Steam account data is rendered.
+  const gameSpot=document.getElementById('steamSpot')
+  const gameLink=document.getElementById('steamCard')
+  const gameSettings=document.getElementById('steamOptions')
+  const shareSteam=document.getElementById('shareSteam')
+  const gameNote=document.getElementById('steamNote')
+  let pendingSwitch=false,gameKey='',staleGame,toggleVersion=0
+  function displayGame(game){
+    clearTimeout(staleGame)
+    if(!game||!/^[1-9]\d{0,9}$/.test(game.id)||!game.title){
+      gameSpot.hidden=true
+      gameLink.removeAttribute('href')
+      const art=gameSpot.querySelector('img')
+      art.onerror=art.onload=null;art.removeAttribute('src')
+      gameKey=''
+      return
+    }
+    staleGame=setTimeout(()=>displayGame(null),18000)
+    if(gameKey===game.id)return
+    gameKey=game.id
+    const name=game.title
+    const title=document.getElementById('steamTitle')
+    title.textContent=name
+    title.classList.toggle('longName',name.length>26)
+    gameLink.href='https://store.steampowered.com/app/'+game.id+'/'
+    gameLink.setAttribute('aria-label','Играет прямо сейчас — '+name+'. Открыть в Steam в новой вкладке')
+    const img=new Image()
+    img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';img.fetchPriority='high'
+    const base='https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+game.id+'/'
+    const covers=[base+'library_hero.jpg',base+'header.jpg','https://cdn.akamai.steamstatic.com/steam/apps/'+game.id+'/header.jpg']
+    img.onerror=()=>{
+      if(covers.length)img.src=covers.shift()
+      else img.hidden=true
+    }
+    img.onload=()=>img.classList.add('loaded')
+    gameSpot.querySelector('.gameBackdrop').replaceChildren(img)
+    img.src=covers.shift()
+    gameSpot.hidden=false
+  }
+  function gameState(data,owner,stamp){
+    if(stamp!==toggleVersion||pendingSwitch)return
+    if(gameSettings)gameSettings.hidden=!owner
+    if(owner&&shareSteam){
+      shareSteam.checked=data.steamEnabled===true
+      gameNote.textContent=!shareSteam.checked?'Статус скрыт':data.steam?'Всем видно название игры и обложку':'Игра сейчас не отображается'
+    }
+    displayGame(data.steam)
+  }
+  if(shareSteam)shareSteam.onchange=async()=>{
+    pendingSwitch=true;shareSteam.disabled=true;toggleVersion++
+    const enabled=shareSteam.checked
+    try{
+      const data=await send({watch:'steamSwitch',enabled})
+      if(data.steamEnabled!==enabled)throw Error()
+      if(!enabled)displayGame(null)
+      gameNote.textContent=enabled?'Показ статуса включён':'Статус скрыт'
+    }catch{
+      shareSteam.checked=!enabled
+      gameNote.textContent='Не удалось изменить видимость. Повтори попытку.'
+    }finally{shareSteam.disabled=false;pendingSwitch=false;toggleVersion++}
+  }
+  addEventListener('offline',()=>displayGame(null))
+  addEventListener('pagehide',()=>displayGame(null))
   async function showNow(){
     if(document.hidden||busy)return
     busy=true
     try{
+      const stamp=toggleVersion
       let owner=false,data
       if(localStorage.getItem(ownerKey)){
         try{data=await send({watch:'load',library:true});owner=true}catch{}
       }
       if(!owner)data=await send({watch:'public',library:true})
+      gameState(data,owner,stamp)
       drawShows(data.items,owner)
       updateLibrary(data.games||[],owner)
       // When a finished title is removed or its status changes, remove its shared card too.
@@ -179,8 +244,9 @@
         if(games.length!==publicGames.length)await publish(games)
       }
     }catch{
+      displayGame(null)
       for(const el of row.children)liveMark(el,false)
-        fingerprint=''
+      fingerprint=''
     }finally{busy=false}
   }
   showNow()

@@ -116,3 +116,73 @@ body:not(.editor) #shelf article{max-width:330px}
  #rfNow .tvShows a.hasAir{order:initial}
  #libraryTop #total{letter-spacing:-.02em}
 }
+
+/* Reflection · Steam */
+#steamSpot[hidden],#steamOptions[hidden]{display:none!important}
+#steamSpot{margin:0 0 clamp(22px,3vw,34px);position:relative;isolation:isolate}
+#steamCard{--heat:#ff4833;display:block;position:relative;isolation:isolate;border-radius:19px;
+ color:#fefdfa;overflow:hidden;background:#101014;box-shadow:0 12px 35px #0003;
+ animation:steamEnter .6s cubic-bezier(.17,.8,.25,1) both}
+#steamCard:focus-visible{outline:2px solid #fff;outline-offset:5px}
+#steamCard:before,#steamCard:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit}
+#steamCard:after{box-shadow:inset 0 0 0 1px #ffffff38,inset 0 0 55px #0002}
+#steamCard:before{padding:1.6px;background:linear-gradient(112deg,transparent 35%,#ff4c34 47%,#fff5cd 49%,#ff3828 51%,transparent 60%) 150% 50% / 300% 100% no-repeat;
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:steamEdge 6s ease-in-out infinite}
+.gameBackdrop,.gameGlow{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.gameBackdrop{background:radial-gradient(ellipse at 75% 15%,#70261e,transparent 65%),#0a0a0e}
+.gameBackdrop img{display:block;position:absolute;right:0;top:0;width:100%;height:100%;object-fit:cover;object-position:58% 38%;opacity:0}
+.gameBackdrop img.loaded{animation:steamImage .55s ease-out both,steamCamera 20s ease-in-out .1s infinite alternate}
+.gameGlow{background:linear-gradient(90deg,#090a0efa 0%,#090a0ef2 19%,#090a0e95 42%,#090a0e08 75%),linear-gradient(0deg,#07070c91,transparent 65%)}
+.gameGlow:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 2% 124%,#ff3e1d54,transparent 47%);animation:steamHalo 4s ease-in-out infinite alternate}
+.gameBody{padding:clamp(23px,3.2vw,42px);min-height:clamp(239px,25vw,310px);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:21px}
+.gameMeta,.gameSteam,.gamePulse,.gameLink,.gameWave,.gameBottom{display:flex;align-items:center}
+.gameMeta{gap:17px}
+.gameSteam{gap:7px;letter-spacing:.13em;font:800 13px/1 Arial;letter-spacing:.105em;text-shadow:0 2px 6px #000}
+.gamePulse{border:1px solid #ff7b655c;border-radius:30px;font:700 13px/1.1 Arial;gap:9px;padding:8px 13px;color:white;background:linear-gradient(112deg,#f4321f,#bf1719);box-shadow:0 2px 18px #ed290b33}
+.gamePulse i{border-radius:100%;height:7px;width:7px;background:white;animation:steamRing 1.65s ease-out infinite}
+#steamTitle{margin:0;max-width:72%;font:900 clamp(48px,5.5vw,81px)/.95 Arial,sans-serif;letter-spacing:-.06em;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 4px 20px #0006}
+#steamTitle.longName{font-size:clamp(34px,4.2vw,60px);line-height:1.04}
+.gameBottom{gap:21px}
+.gameLink{gap:9px;border-radius:30px;color:#0b0c11;font:700 14px/1 Arial;background:white;padding:13px 19px;transition:background .22s}
+.gameLink svg{transition:transform .28s}
+#steamCard:hover .gameLink{background:#ffdfd9}
+#steamCard:hover .gameLink svg{transform:translate(2px,-2px)}
+.gameWave{gap:3px;height:26px;filter:drop-shadow(0 1px 5px #fa533d4a)}
+.gameWave i{height:100%;width:3px;background:var(--heat);border-radius:3px;animation:steamLevel .88s ease-in-out infinite alternate}
+.gameWave i:nth-child(2n){animation-delay:-.51s;height:73%}
+.gameWave i:nth-child(3n){animation-duration:.74s;animation-delay:-.15s;height:60%}
+.gameWave i:nth-child(4n){animation-delay:-.27s;height:94%}
+.gameWave i:nth-child(5n){animation-duration:.63s;animation-delay:-.18s}
+.gameWave i:first-child,.gameWave i:last-child{height:30%}
+@keyframes steamLevel{0%,100%{transform:scaleY(.21)}35%{transform:scaleY(1)}78%{transform:scaleY(.45)}}
+@keyframes steamRing{from{box-shadow:0 0 0 0 #fff9}80%,to{box-shadow:0 0 0 7px #fff0}}
+@keyframes steamEdge{0%,12%{background-position:140% 50%}72%,100%{background-position:-50% 50%}}
+@keyframes steamHalo{from{opacity:.5}to{opacity:1}}
+@keyframes steamEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes steamImage{from{opacity:0}to{opacity:1}}
+@keyframes steamCamera{from{transform:scale(1)}to{transform:scale(1.055)}}
+#steamOptions{margin-top:19px;font-size:13px;letter-spacing:0;text-transform:none;color:#b8bbc4}
+#steamOptions label{display:flex;align-items:center;gap:10px;font:700 14px Arial;cursor:pointer;color:#f5f4f4;width:fit-content}
+#steamOptions input{margin:0;padding:0;width:18px;height:18px;accent-color:#ff4831;cursor:pointer}
+#steamNote{display:block;margin:6px 0 0 28px}
+@media(max-width:670px){
+ #steamCard{border-radius:15px}
+ .gameBackdrop img{width:100%;object-position:61% 40%}
+ .gameGlow{background:linear-gradient(0deg,#090a0efb,#090a0e91 42%,transparent 79%),linear-gradient(125deg,#07090fc9 0%,transparent 50%)}
+ .gameBody{min-height:clamp(215px,61vw,285px);padding:17px;gap:14px}
+ .gameMeta{gap:10px;margin-bottom:27px}
+ .gameSteam{font-size:11px;gap:5px}
+ .gameSteam svg{width:17px;height:17px}
+ .gamePulse{padding:7px 10px;font-size:11px;gap:7px}
+ .gamePulse i{height:6px;width:6px}
+ #steamTitle{max-width:100%;font-size:clamp(36px,10.6vw,57px);line-height:.98;margin-top:auto}
+ #steamTitle.longName{font-size:clamp(26px,7vw,39px)}
+ .gameLink{font-size:12px;padding:9px 14px;gap:7px}
+ .gameBottom{gap:15px}
+ .gameWave{height:20px;gap:2px}
+ .gameWave i{width:2px}
+}
+@media(prefers-reduced-motion:reduce){
+ #steamSpot *,#steamSpot *:before,#steamSpot *:after{animation:none!important;transition:none!important}
+ #steamSpot img.loaded{opacity:1}
+}
