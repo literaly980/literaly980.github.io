@@ -42,16 +42,17 @@
   const row=strip.querySelector('.tvShows')
   if(localStorage.getItem('reflectionDiary.v1'))document.body.classList.add('editor')
   let busy=false,fingerprint='',frame,fromClick=false,lastGameSet='',publicGames=[],canShare=false
+  const showId=id=>typeof id==='string'&&/^[a-z][a-z0-9_-]{0,47}$/.test(id)
   const showParam=()=>new URLSearchParams(location.search).get('show')
   function openShow(show,push=false){
-    if(!['dead','sop','now'].includes(show)||frame)return
+    if(!showId(show)||frame)return
     fromClick=push
     if(push)history.pushState({watch:show},'',location.pathname+'?show='+show)
     frame=document.createElement('iframe')
     frame.title='Сериал · Reflection'
     frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
     frame.allowFullscreen=true
-    frame.src='./watch.html?v=episodes1'+(show==='now'?'':'&show='+show)
+    frame.src='./watch.html?v=serial2'+(show==='now'?'':'&show='+show)
     panel.replaceChildren(frame)
     panel.showModal()
   }
@@ -138,7 +139,7 @@
     strip.hidden=!items.length
     const ids=new Set()
     for(const x of items){
-      if(!['sop','dead'].includes(x.id))continue
+      if(!showId(x.id))continue
       ids.add(x.id)
       let el=row.querySelector('[data-series="'+x.id+'"]')
       if(!el){
@@ -153,7 +154,9 @@
         const art=el.firstChild
         art.referrerPolicy='no-referrer'
         art.onerror=()=>{art.onerror=null;poster(art,x)}
-        art.src='https://static.tvmaze.com/uploads/images/original_untouched/'+(x.id==='sop'?'194/486526':'4/12055')+'.jpg'
+        const still={sop:'194/486526',dead:'4/12055'}[x.id]
+        if(still)art.src='https://static.tvmaze.com/uploads/images/original_untouched/'+still+'.jpg'
+        else poster(art,x)
         row.append(el)
       }
       el.querySelector('strong').textContent=x.title

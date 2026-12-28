@@ -41,7 +41,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
        btn.querySelector('strong').textContent=row.title
        const image=btn.querySelector('img')
        image.onerror=()=>{image.onerror=null;image.src=still(row)}
-       image.src='https://static.tvmaze.com/uploads/images/original_untouched/'+titles[row.id].background+'.jpg'
+       const art=titles[row.id]?.background
+       image.src=art?'https://static.tvmaze.com/uploads/images/original_untouched/'+art+'.jpg':still(row)
        btn.onclick=async()=>{
          if(show().id!==row.id){await choose(row.id);if(show().id===row.id)move($('billboard'))}
          else begin()
@@ -97,8 +98,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    })
  }
  function draw(x,all){
-   const data=titles[x.id],m=mark(x)
-   if(!data)return
+   const data=titles[x.id]||{year:'',genre:'Сериал',desc:''},m=mark(x)
    $('account').hidden=isGuest()
    $('shelfLabel').hidden=!!x.live
    RfTV.liveMark($('seriesBrand'),x.live)
@@ -143,9 +143,223 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    last.sent=last.seconds;last.savedDuration=last.duration
    record({seconds:last.seconds,duration:last.duration})
  }
+
+ // A single deadline per finished episode, even when the embed echoes "ended".
+ const ending=$('endCard')
+ let tick=0,deadline=0,finished=false
+ function cancelNext(reason='Автопереход отменён'){
+   clearTimeout(tick);deadline=0
+   $('autoCancel').hidden=true
+   $('endClock').hidden=true
+   $('endNote').textContent=reason
+ }
+ function resetNext(){
+   cancelNext('')
+   finished=false
+   ending.hidden=true
+ }
+ function countNext(){
+   clearTimeout(tick)
+   if(!deadline||!dialog.open||!frame||ending.hidden||locked())return
+   if(document.hidden||sleepAt||$('epBox').open||$('ccBox').open||$('nativeBox').open||$('voiceBox')?.open){
+     cancelNext(sleepAt?'Таймер сна включён':'Автопереход на паузе')
+     return
+   }
+   const remaining=Math.max(0,deadline-performance.now())
+   const seconds=Math.ceil(remaining/1000)
+   $('endSeconds').textContent=seconds
+   $('endArc').setAttribute('stroke-dashoffset',String(100-remaining/80))
+   if(remaining>0){
+     tick=setTimeout(countNext,Math.min(remaining,80))
+     return
+   }
+   cancelNext('Открываю…')
+   skip(next)
+ }
+ function showEnding(x){
+   if(finished)return
+   finished=true
+   clearTimeout(warningTimer)
+   const target=next(x)
+   $('endNext').hidden=!target
+   $('endText').textContent=target?title(x,...target):'Сериал досмотрен'
+   $('endKicker').textContent=target?'Дальше · Сезон '+target[0]+' · Серия '+target[1]:x.title
+   $('endReview').hidden=isGuest()
+   $('endReview').classList.toggle('guestReview',isGuest())
+   if(target)setPic($('nextStill'),still(x,...target))
+   else $('nextStill').hidden=true
+   ending.hidden=false
+   if(frame===document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+   hideOffer()
+   if(voice!=='original'){frame.remove();$('waiting').hidden=true}
+   if(!target){cancelNext('Это была последняя серия');return}
+   $('autoCancel').hidden=false
+   $('endClock').hidden=false
+   $('endNote').textContent='До следующей серии'
+   deadline=performance.now()+8000
+   countNext()
+   if(deadline)$('autoCancel').focus({preventScroll:true})
+ }
+ $('autoCancel').onclick=()=>{cancelNext();$('endNext').focus({preventScroll:true})}
+ document.addEventListener('visibilitychange',()=>{if(deadline&&document.hidden)cancelNext()})
+ addEventListener('pagehide',()=>{if(deadline)cancelNext()})
+ for(const id of ['epMenu','ccMenu','voiceMenu','nap']){
+   $(id)?.addEventListener('click',()=>{if(deadline)cancelNext()})
+ }
+ $('nap').addEventListener('change',()=>{if(deadline)cancelNext()})
+
+
+
+ // Keep the language preference on this device and scoped to one show.
+ const dubSite='https://soprano-online.org',dubFrame='https://kurolesya.link',multiSite='https://api.ninsel.ws'
+ let hook=0,offerTimer
+ let voice='',resumeAt=0,soon=false,subtitleTimer,preferred={},nativeId=null
+ function getVoice(x){
+   let choice=preferred[x.id]
+   try{choice=choice||localStorage.getItem('rf.audio.v2.'+x.id)}catch{}
+   if(choice==='original'&&titles[x.id]?.tmdb){
+     // The old S05E04 transfer actually plays S05E01.
+     if(x.id==='sop'&&x.season===5&&x.episode===4)return 'ru'
+     return choice
+   }
+   if(choice==='ru'||x.id!=='sop')return 'ru'
+   return 'goblin'
+ }
+ function playbackURL(x,startAt){
+   voice=getVoice(x)
+   resumeAt=startAt
+   soon=false;nativeId=null;hook=0
+   const label=voice==='goblin'?'Пучков':voice==='ru'?'Русская':'Оригинал'
+   $('voiceLabel').textContent=label
+   $('voiceMenu').title='Озвучка · '+label
+   $('voiceMenu').setAttribute('aria-label',$('voiceMenu').title)
+   $('voiceMenu').dataset.ru=String(voice!=='original')
+   if(voice==='ru'){
+     $('ccLang').textContent=''
+     $('ccMenu').dataset.active='no'
+     $('ccMenu').title='Субтитры в видео'
+     $('ccMenu').setAttribute('aria-label',$('ccMenu').title)
+     $('ccMenu').setAttribute('aria-controls','nativeBox')
+     const kp={sop:79848,dead:508161}[x.id]
+     const url=new URL('/embed/'+(kp?'kp/'+kp:'imdb/'+encodeURIComponent(x.art)),multiSite)
+     url.search=new URLSearchParams({season:x.season,episode:x.episode,time:startAt,autoplay:'1'})
+     return url
+   }
+   $('ccMenu').setAttribute('aria-controls','ccBox')
+   captions.load(x,startAt,voice)
+   if(voice==='goblin'){
+     const url=new URL('/api/player.php',dubSite)
+     url.search=new URLSearchParams({season:x.season,episode:x.episode,provider:'veoveo'})
+     return url
+   }
+   const url=new URL('/tv/'+titles[x.id].tmdb+'/'+x.season+'/'+x.episode,provider)
+   url.search=new URLSearchParams({color:'ff3926',autoplay:'true',progress:String(startAt),nextEpisode:'false',episodeSelector:'false',autoplayNextEpisode:'false'})
+   return url
+ }
+ function hideOffer(){
+   clearTimeout(offerTimer);$('voiceHelp').hidden=true
+ }
+ $('voiceHelp').onclick=()=>$('voiceMenu').click()
+ $('voiceMenu').onclick=()=>{
+   const x=show(),choices=$('voiceChoices'),at=finished?0:last?.seconds??resumeAt
+   const badCut=x.id==='sop'&&x.season===5&&x.episode===4
+   choices.replaceChildren()
+   function option(key,name,detail){
+     const b=document.createElement('button')
+     b.dataset.voice=key
+     b.setAttribute('aria-pressed',String(key===voice))
+     b.innerHTML='<span></span><small></small>'
+     b.firstChild.textContent=name;b.lastChild.textContent=detail
+     b.onclick=()=>{
+       $('voiceBox').close()
+       if(key===voice||launching||locked())return
+       preferred[x.id]=key
+       try{localStorage.setItem('rf.audio.v2.'+x.id,key)}catch{}
+       save(true)
+       mount(finished?0:last?.seconds??resumeAt)
+     }
+     choices.append(b)
+   }
+   if(x.id==='sop')option('goblin','Дмитрий Пучков · Гоблин','Одноголосый перевод · русские субтитры по кнопке CC')
+   option('ru',x.id==='dead'?'LostFilm и другие озвучки':x.id==='sop'?'Другой плеер · озвучки и оригинал':'Русская озвучка',
+     (at?'С '+clock(at)+' · ':'')+(x.id==='sop'?'Пучкова можно выбрать в меню звука, если дорожка доступна':'Выбор дорожки и субтитров внутри видео'))
+   if(!badCut&&titles[x.id]?.tmdb)option('original','Оригинал','Английская дорожка · субтитры по кнопке CC')
+   $('voiceBox').showModal()
+ }
+ function accepts(origin){
+   if(voice==='goblin')return origin===dubFrame||origin===dubSite
+   return origin===(voice==='ru'?multiSite:provider)
+ }
+ // Normalize the public events of each embedded player. Never persist an
+ // estimated playhead and never count the early credits notification as an end.
+ function dubbed(data){
+   if(!data||typeof data!=='object')return
+   const x=show(),goblin=voice==='goblin'
+   const name=goblin?data.eventName:data.event
+   const ready=goblin?data.__vv==='ready'||name==='episodeVariantChanged':name==='playerReady'
+   if((ready||name==='startWatching')&&!last&&!finished){
+     $('waiting').hidden=true
+     clearTimeout(warningTimer)
+     message($('voiceLabel').textContent+(resumeAt?' · Место '+clock(resumeAt):'')+' · '+(goblin?'CC над видео':'Озвучка и CC в видео'))
+   }
+   if(!goblin&&name==='playerReady'&&!hook){
+     hook=1;frame.contentWindow.postMessage('playlist hook',multiSite)
+   }
+   if(name==='startWatching'){
+     hook=2;hideOffer()
+     nativeId=data.id
+     if(!isGuest())signalPlay(resumeAt,true)
+   }
+   if(name==='endedSoon'){soon=true;return}
+   const changed=name===(goblin?'episodeChanged':'changeEpisode')
+   const progress=goblin?data.payload:data
+   if(name===(goblin?'timeProgressChanged':'viewProgress')){
+     if(!goblin&&nativeId!=null&&data.id!=null&&nativeId!==data.id)return
+     const currentTime=Number(goblin?progress?.currentTime:progress.time),duration=Number(progress?.duration)
+     if(!Number.isFinite(currentTime)||!Number.isFinite(duration)||duration<60||duration>86400||currentTime<0||currentTime>duration)return
+     hideOffer()
+     if(duration-currentTime>90)soon=false
+     return {event:'timeupdate',currentTime,duration}
+   }
+   if(!changed&&name!=='ended')return
+   const target=next(x)
+   const s=Number(data.season),e=Number(data.episode)
+   if(changed&&!goblin&&s===x.season&&e===x.episode)return
+   if(changed&&(!(soon||last&&last.duration-last.seconds<=16)||
+       (!goblin&&target&&(s!==target[0]||e!==target[1])))){
+     if(!goblin&&Number.isInteger(s)&&Number.isInteger(e)&&e>0&&e<=x.counts[s-1])begin(s,e)
+     else{
+       save(true);clear();message('Выбери серию в меню «Серии» над видео.')
+       $('epMenu').click()
+     }
+     return
+   }
+   const duration=last?.duration||Math.ceil(Number(data.duration))||mark(x).duration
+   if(!duration){endSignal();showEnding(x);message('Серия закончилась');return}
+   return {event:'ended',currentTime:duration,duration}
+ }
+ function syncCaptions(t,event,duration){
+   if(voice==='ru')return
+   captions.time(t,event,duration)
+   clearInterval(subtitleTimer)
+   if(voice!=='goblin'||event!=='timeupdate')return
+   // The voice-over player publishes an actual timestamp every ten seconds.
+   // Interpolate display only. Hide the line when reports stop (pause/buffering).
+   const anchor=performance.now()
+   subtitleTimer=setInterval(()=>{
+     const elapsed=(performance.now()-anchor)/1000
+     if(elapsed>10.7||t+elapsed>=duration){
+       clearInterval(subtitleTimer);captions.time(t,'ended',duration)
+     }else captions.time(t+elapsed,'timeupdate',duration)
+   },120)
+ }
+
  function clear(){
+   clearInterval(subtitleTimer)
+   hideOffer()
+   resetNext()
    captions.clear()
-   for(const box of [$('epBox'),$('ccBox')])if(box.open)box.close()
+   for(const box of [$('epBox'),$('ccBox'),$('voiceBox'),$('nativeBox')])if(box.open)box.close()
    endSignal()
    clearTimeout(warningTimer)
    clearTimeout(stageTimer)
@@ -185,22 +399,28 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  function close(){save(true);dismiss()}
  function mount(startAt){
    clear()
-   const x=show(),info=titles[x.id]
+   const x=show()
    $('playingTitle').textContent=x.title
    $('playingSub').textContent=x.season+' сезон · '+x.episode+' серия · '+title(x)
    updateButtons(x)
-   captions.load(x,startAt)
    if(!dialog.open)dialog.showModal()
    $('endCard').hidden=true
-   const url=new URL('/tv/'+info.tmdb+'/'+x.season+'/'+x.episode,provider)
-   url.search=new URLSearchParams({color:'ff3926',autoplay:'true',progress:String(startAt),nextEpisode:'false',episodeSelector:'false',autoplayNextEpisode:'false'})
+   const url=playbackURL(x,startAt)
    frame=document.createElement('iframe')
-   frame.allow='autoplay; fullscreen; encrypted-media; picture-in-picture'
-   frame.referrerPolicy='no-referrer'
+   frame.allow=voice==='goblin'
+     ? ['autoplay','fullscreen','encrypted-media','picture-in-picture'].map(p=>p+' '+dubFrame).join('; ')
+     : 'autoplay; fullscreen; encrypted-media; picture-in-picture'
+   if(voice!=='original')frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation')
+   frame.referrerPolicy=voice==='goblin'?'origin':'no-referrer'
    frame.allowFullscreen=true
    frame.title=x.title+' · '+$('playingSub').textContent
    frame.src=url.href
    $('waiting').hidden=false
+   if(voice!=='original')offerTimer=setTimeout(()=>{
+     if(!dialog.open||finished||!frame||last||nativeId!=null)return
+     message(voice==='goblin'?'Нажми ▶ или выбери другой плеер':'Долгая загрузка?')
+     $('voiceHelp').hidden=false
+   },20000)
    stageTimer=setTimeout(()=>{$('waiting').hidden=true},8500)
    $('stage').append(frame)
    message('Загрузка · '+clock(startAt))
@@ -216,7 +436,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
        $('endCard').hidden=true
        $('waiting').hidden=false
        message('Переключаю серию…')
-       for(const id of ['playNext','playPrev','epMenu','ccMenu','retry','restart','wide'])$(id).disabled=true
+       for(const id of ['playNext','playPrev','epMenu','ccMenu','voiceMenu','retry','restart','wide'])$(id).disabled=true
      }
      const ok=await startEpisode(s,e)
      if(switching&&!dialog.open)return
@@ -227,9 +447,13 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    finally{launching=false}
  }
  addEventListener('message',event=>{
-   if(!frame||!frame.isConnected||event.origin!==provider||event.source!==frame.contentWindow||!dialog.open)return
+   if(!frame||!frame.isConnected||!accepts(event.origin)||event.source!==frame.contentWindow||!dialog.open)return
    let data=event.data
+   if(voice==='ru'&&data==='playlist hooked'&&hook===1){
+     hook=2;frame.contentWindow.postMessage('playlist hooked play',multiSite);return
+   }
    if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
+   if(voice!=='original')data={type:'PLAYER_EVENT',data:dubbed(data)}
    if(data?.type==='MEDIA_DATA'||data?.type==='PLAYER_EVENT')$('waiting').hidden=true
    if(data?.type!=='PLAYER_EVENT')return
    const d=data.data,x=show()
@@ -238,7 +462,16 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    if(d.event==='pause'||d.event==='ended')endSignal()
    const time=d.timestamp??d.currentTime, duration=Math.ceil(d.duration)
    if(!Number.isFinite(time)||!Number.isFinite(duration)||duration<60||duration>86400||time<0||time>duration)return
-   captions.time(time,d.event,d.duration)
+   if(finished){
+     if(d.event!=='play'||time>duration-2)return
+     resetNext()
+   }
+   syncCaptions(time,d.event,d.duration)
+   if(voice==='goblin'&&!last&&time+15<resumeAt&&d.event!=='ended'){
+     message('Пучков · Сохранено '+clock(resumeAt)+' · Перемотай до этой отметки')
+     if(!isGuest())signalPlay(time,false)
+     return
+   }
    if(!last&&time<1&&mark(x).seconds>5&&d.event!=='ended')return
    if(!isGuest()&&(d.event==='play'||d.event==='timeupdate'))signalPlay(time,d.event==='play')
    clearTimeout(warningTimer)
@@ -246,22 +479,18 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    last.seconds=d.event==='ended'?duration:Math.floor(time)
    last.duration=duration
    save(d.event==='pause'||d.event==='ended')
-   if(d.event==='ended'){
-     $('endCard').hidden=false
-     $('endNext').hidden=!next(x)
-     $('endText').textContent=next(x)?'Дальше · '+title(x,...next(x)):'Сериал досмотрен'
-   }
+   if(d.event==='ended')showEnding(x)
    message((d.event==='ended'?'Серия закончилась · ':'')+clock(last.seconds)+' / '+clock(duration)+(isGuest()?'':'  ·  '+$('saved').textContent))
  })
  function setSync(text){
    if(frame&&last)message(clock(last.seconds)+' / '+clock(last.duration)+'  ·  '+text)
  }
  $('closePlayer').onclick=close
- dialog.oncancel=e=>{e.preventDefault();close()}
+ dialog.oncancel=e=>{e.preventDefault();if(deadline)cancelNext();else close()}
  $('restart').onclick=()=>mount(0)
  $('retry').onclick=()=>mount(last?.seconds??mark(show()).seconds)
  function updateButtons(x){
-   for(const id of ['epMenu','ccMenu','retry','restart','wide'])$(id).disabled=false
+   for(const id of ['epMenu','ccMenu','voiceMenu','retry','restart','wide'])$(id).disabled=false
    for(const [id,target,boundary] of [['playPrev',previous(x),'Первая серия'],['playNext',next(x),'Последняя серия']]){
      $(id).disabled=!target
      $(id).title=target?target[0]+' сезон · '+target[1]+' серия · '+title(x,...target):boundary
@@ -274,7 +503,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  $('playPrev').onclick=()=>skip(previous)
  $('playNext').onclick=()=>skip(next)
  const picker=$('epBox'),season=$('epSeason'),list=$('quickEpisodes')
- for(const box of [picker,$('ccBox')]){
+ for(const box of [picker,$('ccBox'),$('voiceBox'),$('nativeBox')]){
    box.querySelector('[data-dismiss]').onclick=()=>box.close()
    box.addEventListener('click',e=>{
      if(e.target!==box)return
@@ -307,7 +536,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    season.value=x.season
    picker.showModal();showList()
  }
- $('ccMenu').onclick=()=>$('ccBox').showModal()
+ $('ccMenu').onclick=()=>$(voice==='ru'?'nativeBox':'ccBox').showModal()
  $('wide').hidden=$('fullHint').hidden=!document.fullscreenEnabled
  $('wide').onclick=async()=>{
    try{await $('projection').requestFullscreen()}catch{message('Браузер не разрешил полноэкранный режим')}

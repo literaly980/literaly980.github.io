@@ -5,7 +5,7 @@ function createCaptions($){
  const options=[...$('ccChoices').querySelectorAll('button')]
  const track=$('ccTrack'),status=$('ccState'),offset=$('ccOffset')
  const pace=$('ccPace'),pal=25/(24000/1001)
- let duration=0,rate=1
+ let duration=0,rate=1,edition='',correction=0
  let language='rus',episode='',catalog=null,items=[],cues=[],delay=0,position=0
  let request=null,serial=0,chosen='',file=null
  try{language=localStorage.getItem(languageKey)||language}catch{}
@@ -21,11 +21,11 @@ function createCaptions($){
    for(const btn of options)btn.setAttribute('aria-pressed',String(!file&&btn.dataset.lang===language))
  }
  function readSettings(){
-   try{return JSON.parse(localStorage.getItem('rf.cc.'+episode+'.'+language)||'{}')||{}}catch{return {}}
+   try{return JSON.parse(localStorage.getItem('rf.cc.'+episode+edition+'.'+language)||'{}')||{}}catch{return {}}
  }
  function remember(){
    if(file||!episode||!chosen)return
-   try{localStorage.setItem('rf.cc.'+episode+'.'+language,JSON.stringify({id:chosen,delay,pace:pace.value}))}catch{}
+   try{localStorage.setItem('rf.cc.'+episode+edition+'.'+language,JSON.stringify({id:chosen,delay,pace:pace.value}))}catch{}
  }
  // The same cut may be streamed at 25 fps instead of 23.976.
  // Only infer a PAL speedup if cues extend well beyond the video,
@@ -34,12 +34,14 @@ function createCaptions($){
    const end=cues.at(-1)?.end||0
    const credits=duration-end/pal
    const fast=duration>0&&end-duration>duration*.015&&credits>=-2&&credits<100
+   // This particular PAL transfer also has a shorter lead-in.
+   correction=episode==='tt1520211:1:4'&&!edition&&!file&&pace.value==='auto'&&fast&&Math.abs(duration-2589.48)<.6&&/BDRip/i.test(items[track.selectedIndex]?.releaseFormat||items[track.selectedIndex]?.movieReleaseName||'')?-1:0
    pace.options[0].textContent=fast?'Авто (+4,3%)':'Авто'
    rate=pace.value==='fast'||(pace.value==='auto'&&fast)?pal:pace.value==='slow'?1/pal:1
  }
  pace.onchange=()=>{timing();render();remember()}
  function render(){
-   const t=(position-delay)*rate
+   const t=(position-delay-correction)*rate
    let lo=0,hi=cues.length
    while(lo<hi){
      const mid=(lo+hi)>>1
@@ -79,7 +81,7 @@ function createCaptions($){
  async function fetchData(url,token,json){
    const controller=new AbortController()
    request=controller
-   const timeout=setTimeout(()=>controller.abort(),10500)
+   const timeout=setTimeout(()=>controller.abort(),20000)
    try{
      const r=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
      if(!r.ok||Number(r.headers.get('Content-Length'))>2e6||serial!==token)throw Error('load')
@@ -113,11 +115,19 @@ function createCaptions($){
    const lang=language==='rus'?'Русские':'English'
    try{
      if(!catalog){
-       const result=await fetchData('https://opensubtitles-v3.strem.io/subtitles/series/'+episode+'.json',token,true)
+       const url='https://opensubtitles-v3.strem.io/subtitles/series/'+episode+'.json'
+       let result
+       try{result=await fetchData(url,token,true)}
+       catch{
+         if(serial!==token)return
+         setState('Ещё раз проверяю перевод…','…')
+         result=await fetchData(url,token,true)
+       }
        if(serial!==token)return
        catalog=result.subtitles.filter(x=>typeof x.url==='string'&&x.url.startsWith('https://subs5.strem.io/'))
      }
-     items=catalog.filter(t=>t.lang===language).sort((a,b)=>priority(b)-priority(a))
+     const [,season,number]=episode.split(':')
+     items=catalog.filter(t=>t.lang===language&&(!Number(t.season)||Number(t.season)===Number(season))&&(!Number(t.episode)||Number(t.episode)===Number(number))).sort((a,b)=>priority(b)-priority(a))
      track.replaceChildren(...items.map((t,i)=>new Option((i+1)+' · '+String(t.movieReleaseName||t.subtitleFileName||t.releaseFormat||lang).slice(0,100),i)))
      if(!items.length){setState(lang+' недоступны для этой серии. Выбери другой язык или файл.','—');return}
      const prev=readSettings(),auto=index===undefined
@@ -155,7 +165,8 @@ function createCaptions($){
    if(candidate.size>2e6){status.textContent='Выбери файл до 2 МБ.';return}
    file=candidate;select()
  }
- return {clear,load(x,at){
+ return {clear,load(x,at,source='original'){
+   edition=source==='goblin'?'.goblin':''
    episode=x.art+':'+x.season+':'+x.episode
    position=at
    select()
