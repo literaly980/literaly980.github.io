@@ -51,7 +51,7 @@
     frame.title='Сериал · Reflection'
     frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
     frame.allowFullscreen=true
-    frame.src='./watch.html'+(show==='now'?'':'?show='+show)
+    frame.src='./watch.html?v=episodes1'+(show==='now'?'':'&show='+show)
     panel.replaceChildren(frame)
     panel.showModal()
   }

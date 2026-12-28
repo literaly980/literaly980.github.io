@@ -9,6 +9,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  let catalog={},frame=null,last=null,warningTimer,sceneKey='',railKey='',cardKey='',launching=false
  const complete=m=>m.duration>0&&m.seconds>=m.duration-1
  const next=x=>x.episode<x.counts[x.season-1]?[x.season,x.episode+1]:x.season<x.counts.length?[x.season+1,1]:null
+ const previous=x=>x.episode>1?[x.season,x.episode-1]:x.season>1?[x.season-1,x.counts[x.season-2]]:null
+ const captions=createCaptions($)
  const browseCache={}
  const title=(x,s=x.season,e=x.episode)=>catalog[x.id]?.[s+'.'+e]?.[0]||('Серия '+e)
  function still(x,s=x.season,e=x.episode){
@@ -142,6 +144,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    record({seconds:last.seconds,duration:last.duration})
  }
  function clear(){
+   captions.clear()
+   for(const box of [$('epBox'),$('ccBox')])if(box.open)box.close()
    endSignal()
    clearTimeout(warningTimer)
    clearTimeout(stageTimer)
@@ -175,6 +179,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  function dismiss(keepTimer=false){
    if(!keepTimer)resetSleep()
    clear()
+   if(document.fullscreenElement===$('projection'))document.exitFullscreen().catch(()=>{})
    if(dialog.open)dialog.close()
  }
  function close(){save(true);dismiss()}
@@ -183,7 +188,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    const x=show(),info=titles[x.id]
    $('playingTitle').textContent=x.title
    $('playingSub').textContent=x.season+' сезон · '+x.episode+' серия · '+title(x)
-   $('playNext').disabled=x.season===x.counts.length&&x.episode===x.counts.at(-1)
+   updateButtons(x)
+   captions.load(x,startAt)
    if(!dialog.open)dialog.showModal()
    $('endCard').hidden=true
    const url=new URL('/tv/'+info.tmdb+'/'+x.season+'/'+x.episode,provider)
@@ -192,24 +198,32 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    frame.allow='autoplay; fullscreen; encrypted-media; picture-in-picture'
    frame.referrerPolicy='no-referrer'
    frame.allowFullscreen=true
-   frame.title=x.title+' · '+$('code').textContent
+   frame.title=x.title+' · '+$('playingSub').textContent
    frame.src=url.href
    $('waiting').hidden=false
    stageTimer=setTimeout(()=>{$('waiting').hidden=true},8500)
    $('stage').append(frame)
    message('Загрузка · '+clock(startAt))
-   warningTimer=setTimeout(()=>message('Долго загружается? Нажми ▶ в плеере или «Повторить».'),45000)
+   warningTimer=setTimeout(()=>message('Долго загружается? Нажми ▶ или перезагрузи серию кнопкой ↻.'),45000)
  }
  async function begin(s,e){
    if(launching||locked())return
    launching=true
+   const switching=dialog.open
    try{
-     if(dialog.open){save(true);dismiss(true)}
+     if(switching){
+       save(true);clear()
+       $('endCard').hidden=true
+       $('waiting').hidden=false
+       message('Переключаю серию…')
+       for(const id of ['playNext','playPrev','epMenu','ccMenu','retry','restart','wide'])$(id).disabled=true
+     }
      const ok=await startEpisode(s,e)
-     if(!ok||locked()){resetSleep();return}
+     if(switching&&!dialog.open)return
+     if(!ok||locked()){dismiss();if(!locked()&&$('msg').textContent)move($('msg'));return}
      const m=mark(show())
      mount(m.duration&&m.seconds>=m.duration-1?0:m.seconds)
-   }catch{warn('Не удалось открыть серию. Проверь подключение.')}
+   }catch{dismiss();warn('Не удалось открыть серию. Проверь подключение.')}
    finally{launching=false}
  }
  addEventListener('message',event=>{
@@ -224,6 +238,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    if(d.event==='pause'||d.event==='ended')endSignal()
    const time=d.timestamp??d.currentTime, duration=Math.ceil(d.duration)
    if(!Number.isFinite(time)||!Number.isFinite(duration)||duration<60||duration>86400||time<0||time>duration)return
+   captions.time(time,d.event,d.duration)
    if(!last&&time<1&&mark(x).seconds>5&&d.event!=='ended')return
    if(!isGuest()&&(d.event==='play'||d.event==='timeupdate'))signalPlay(time,d.event==='play')
    clearTimeout(warningTimer)
@@ -245,11 +260,61 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  dialog.oncancel=e=>{e.preventDefault();close()}
  $('restart').onclick=()=>mount(0)
  $('retry').onclick=()=>mount(last?.seconds??mark(show()).seconds)
- $('playNext').onclick=()=>{
-   const x=show()
-   if(x.episode<x.counts[x.season-1])begin(x.season,x.episode+1)
-   else if(x.season<x.counts.length)begin(x.season+1,1)
+ function updateButtons(x){
+   for(const id of ['epMenu','ccMenu','retry','restart','wide'])$(id).disabled=false
+   for(const [id,target,boundary] of [['playPrev',previous(x),'Первая серия'],['playNext',next(x),'Последняя серия']]){
+     $(id).disabled=!target
+     $(id).title=target?target[0]+' сезон · '+target[1]+' серия · '+title(x,...target):boundary
+   }
  }
+ function skip(fn){
+   const target=fn(show())
+   if(target)begin(...target)
+ }
+ $('playPrev').onclick=()=>skip(previous)
+ $('playNext').onclick=()=>skip(next)
+ const picker=$('epBox'),season=$('epSeason'),list=$('quickEpisodes')
+ for(const box of [picker,$('ccBox')]){
+   box.querySelector('[data-dismiss]').onclick=()=>box.close()
+   box.addEventListener('click',e=>{
+     if(e.target!==box)return
+     const r=box.getBoundingClientRect()
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()
+   })
+ }
+ function showList(){
+   const x=show(),s=Number(season.value)
+   list.replaceChildren()
+   for(let e=1;e<=x.counts[s-1];e++){
+     const current=x.season===s&&e===x.episode,m=x.bookmarks[s+'.'+e]
+     const b=document.createElement('button')
+     b.dataset.episode=e
+     b.setAttribute('aria-current',String(current))
+     b.innerHTML='<b></b><span></span><small></small>'
+     b.firstChild.textContent=String(e).padStart(2,'0')
+     b.querySelector('span').textContent=title(x,s,e)
+     b.lastChild.textContent=current?'Сейчас':m&&complete(m)?'✓':m?.seconds?clock(m.seconds):''
+     b.onclick=()=>{picker.close();if(!current)begin(s,e)}
+     list.append(b)
+   }
+   list.scrollTop=0
+   list.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'})
+ }
+ season.onchange=showList
+ $('epMenu').onclick=()=>{
+   const x=show()
+   season.replaceChildren(...x.counts.map((_,i)=>new Option('Сезон '+(i+1),i+1)))
+   season.value=x.season
+   picker.showModal();showList()
+ }
+ $('ccMenu').onclick=()=>$('ccBox').showModal()
+ $('wide').hidden=$('fullHint').hidden=!document.fullscreenEnabled
+ $('wide').onclick=async()=>{
+   try{await $('projection').requestFullscreen()}catch{message('Браузер не разрешил полноэкранный режим')}
+ }
+ $('exitWide').onclick=()=>document.exitFullscreen().catch(()=>{})
+
+
  $('endNext').onclick=()=>$('playNext').click()
  $('endClose').onclick=close
  $('start').onclick=()=>{

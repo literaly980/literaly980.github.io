@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://www.vidy.st; connect-src 'self' https://khpet27.ru; img-src 'self' https://images.metahub.space https://static.tvmaze.com; media-src https: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://www.vidy.st; connect-src 'self' https://khpet27.ru https://opensubtitles-v3.strem.io https://subs5.strem.io; img-src 'self' https://images.metahub.space https://static.tvmaze.com; media-src https: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Моё · Reflection</title>
 <meta name="description" content="Что смотрит Reflection. Сериалы, сезоны и текущие эпизоды.">
 <meta property="og:title" content="Моё · Reflection">
@@ -15,12 +15,13 @@
 <link rel="icon" href="mark-0.png">
 <link rel="apple-touch-icon" href="mark-0.png">
 <link rel="stylesheet" href="watch.css?v=7">
-<script src="watch-api.js?v=7" defer></script>
+<script src="watch-api.js?v=episodes1" defer></script>
 <link rel="preconnect" href="https://images.metahub.space">
 <link rel="preconnect" href="https://static.tvmaze.com">
 <link rel="preconnect" href="https://www.vidy.st">
-<link rel="stylesheet" href="cinema.css?v=7">
-<script src="cinema.js?v=7" defer></script>
+<link rel="stylesheet" href="cinema.css?v=episodes1">
+<script src="captions.js?v=episodes1" defer></script>
+<script src="cinema.js?v=episodes1" defer></script>
 <script src="watch.js?v=8" defer></script>
 </head>
 <body class="rfScreen">
@@ -93,13 +94,46 @@
  <footer><span>TVmaze / <a href="https://www.tvmaze.com/shows/527/the-sopranos" target="_blank" rel="noreferrer">Сопрано</a> · <a href="https://www.tvmaze.com/shows/73/the-walking-dead" target="_blank" rel="noreferrer">Ходячие</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA</a></span><a id="stream" target="_blank" rel="noopener noreferrer">Открыть на Antenna ↗</a></footer>
  </div>
  <dialog id="screen" aria-labelledby="playingTitle">
-  <div class="playerTop"><button id="closePlayer" aria-label="Закрыть плеер">←</button><div><strong id="playingTitle"></strong><span id="playingSub"></span></div><button id="playNext">Следующая →</button></div>
+  <div class="playerTop">
+   <button id="closePlayer" title="Закрыть плеер" aria-label="Закрыть плеер"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+   <div class="nowEpisode"><strong id="playingTitle"></strong><span id="playingSub"></span></div>
+   <div class="skipGroup">
+    <button id="playPrev" aria-label="Предыдущая серия"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14M19 5L8.5 12 19 19Z"/></svg><b>Предыдущая</b></button>
+    <button id="epMenu" aria-haspopup="dialog" aria-controls="epBox" aria-label="Список серий"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></svg><b>Серии</b></button>
+    <button id="playNext" aria-label="Следующая серия"><b>Следующая</b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v14M5 5l10.5 7L5 19Z"/></svg></button>
+   </div>
+   <div class="filmOptions">
+    <button id="ccMenu" aria-controls="ccBox" aria-haspopup="dialog" aria-label="Субтитры" title="Субтитры"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18q1 0 1 1v14q0 1-1 1H3q-1 0-1-1V5q0-1 1-1M10 10a2.5 2.5 0 1 0 0 4M18 10a2.5 2.5 0 1 0 0 4"/></svg><b id="ccLang">RU</b></button>
+    <button id="wide" title="На весь экран с субтитрами" aria-label="На весь экран с субтитрами"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V4h6M15 4h6v5M3 15v5h6M15 20h6v-5"/></svg></button>
+   </div>
+  </div>
   <div id="projection">
    <div id="stage"></div>
+   <div id="captionLayer" hidden dir="auto"><span></span></div>
+   <button id="exitWide" title="Выйти из полноэкранного режима" aria-label="Выйти из полноэкранного режима"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H3M15 4v5h6M3 15h6v5M15 20v-5h6"/></svg></button>
    <div id="waiting" hidden><span></span><strong>Открываю серию</strong></div>
   </div>
   <div id="endCard" hidden><strong id="endText"></strong><button id="endNext">▶ Следующая серия</button><a class="reviewLink" id="endReview" href="./larp.html">☆ Оценить сериал</a><button id="endClose">К сериалам</button></div>
-  <div class="playerBottom"><span id="playerStatus" role="status"></span><select id="nap" aria-label="Таймер сна"><option value="0">Таймер сна</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="45">45 мин</option><option value="60">60 мин</option></select><button id="restart">С начала</button><button id="retry">Повторить</button></div>
+  <div class="playerBottom"><span id="playerStatus" role="status"></span><select id="nap" aria-label="Таймер сна"><option value="0">Таймер сна</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="45">45 мин</option><option value="60">60 мин</option></select><button id="restart">С начала</button><button id="retry" aria-label="Перезагрузить с текущего места" title="Перезагрузить с текущего места"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg></button></div>
+  <dialog class="playerSheet" id="epBox" aria-label="Выбор серии">
+   <div class="sheetBar"><strong>Серии</strong><select id="epSeason" aria-label="Сезон"></select><button data-dismiss aria-label="Закрыть список"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+   <div id="quickEpisodes"></div>
+  </dialog>
+  <dialog class="playerSheet" id="ccBox" aria-labelledby="ccName">
+   <div class="sheetBar"><strong id="ccName">Субтитры</strong><button data-dismiss aria-label="Закрыть настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+   <div class="ccBody">
+    <div id="ccChoices"><button data-lang="off">Выкл.</button><button data-lang="rus">Русские</button><button data-lang="eng">English</button></div>
+    <p id="ccState" role="status"></p>
+    <label id="trackRow" hidden>Версия перевода<select id="ccTrack"></select></label>
+    <div id="adjustCC" hidden>
+     <label for="ccOffset">Сдвиг в секундах</label>
+     <div class="offsetRow"><button id="sooner" aria-label="На полсекунды раньше">− 0,5</button><input id="ccOffset" type="number" step="0.1" min="-600" max="600" value="0" inputmode="decimal"><button id="later" aria-label="На полсекунды позже">+ 0,5</button><button id="resetCC" aria-label="Сбросить сдвиг" title="Сбросить сдвиг"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg></button></div>
+     <label id="paceRow">Скорость субтитров<select id="ccPace"><option value="auto">Авто</option><option value="normal">Обычная</option><option value="fast">Быстрее на 4,3%</option><option value="slow">Медленнее на 4,1%</option></select></label>
+    </div>
+    <button id="ccFile">Загрузить свой SRT или VTT</button><input id="ccInput" type="file" accept=".srt,.vtt" hidden>
+    <small id="fullHint">Для просмотра с субтитрами на весь экран нажми <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V4h6M15 4h6v5M3 15v5h6M15 20h6v-5"/></svg> в верхней панели Reflection.</small>
+   </div>
+  </dialog>
  </dialog>
 </section>
 </main>
