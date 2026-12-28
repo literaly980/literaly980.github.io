@@ -15,3 +15,6 @@ body nav a.ownerLink:is(:hover,:focus-visible){background:#29292f;border-color:#
  body nav[aria-label="Разделы Reflection"]:has(.ownerLink) .monogram span{display:none}
 }
 
+
+body nav a.cinemaLink{left:calc(50% - min(45vw,870px));translate:0 -50%}
+@media(max-width:890px){body nav a.cinemaLink{left:calc(50% - 47vw)}}

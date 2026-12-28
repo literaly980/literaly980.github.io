@@ -11,21 +11,29 @@
    const [m,s]=str.split(':').map(Number)
    return m*60+s
  }
- const note=text=>$('msg').textContent=text
+ const note=text=>{
+   $('msg').textContent=text
+   if(text&&!$('screen').open)$('msg').scrollIntoView({block:'nearest'})
+ }
  const help=text=>$('playerMsg').textContent=text
- const flag=text=>$('saved').textContent=text
+ const flag=text=>{$('saved').textContent=text;cinema.setSync(text)}
  let items=[],active,busy=false,editing=false,block=false,pending,ready=false,loading=false
  let playerURL='',subtitleURL='',generation=0,flushTimer=0,authSession,refreshing=false
+ const cinema=createCinema({
+   $,clock,mark,show:()=>active,choose:chooseShow,startEpisode,record:data=>store(data,true),warn:note,
+   locked:()=>block||!active||$('desk').hidden||authSession!==localStorage.getItem(ownerKey)
+ })
  const pathId=new URLSearchParams(location.search).get('show')
  const pair=location.hash.match(/^#join=([a-f0-9]{64})$/)?.[1]
  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
  function lock(denied){
+   cinema.dismiss()
    stop()
-   $('desk').hidden=true
+   $('desk').hidden=true;$('account').hidden=true
    $('logout').hidden=true
    $('gate').hidden=false
    $('gateTitle').textContent=denied?'Личная панель.':'Нет соединения.'
-   $('gateText').textContent=denied?'На ПК в админке Reflection открой «Подключить телефон» и отсканируй QR-код камерой. Затем в дневнике нажми «Моя панель».':'Проверь подключение к интернету и попробуй ещё раз.'
+   $('gateText').textContent=denied?'На ПК в админке Reflection открой «Подключить телефон» и отсканируй QR-код камерой. Затем в дневнике нажми «Кинотеатр».':'Проверь подключение к интернету и попробуй ещё раз.'
    $('again').hidden=denied
  }
  function stop(){
@@ -46,20 +54,9 @@
  }
  function paint(){
    const x=active,m=mark(x)
-   for(const btn of $('shows').children)btn.setAttribute('aria-pressed',String(btn.dataset.id===x.id))
-   $('code').textContent='S'+pad(x.season)+' / E'+pad(x.episode)
-   $('title').textContent=x.title
-   if($('cover').dataset.id!==x.id){
-     $('cover').dataset.id=x.id
-     $('cover').style.visibility=''
-     poster($('cover'),x)
-   }
+   cinema.draw(x,items)
    $('time').textContent=clock(m.seconds)+(m.duration?' / '+clock(m.duration):'')
-   $('played').hidden=!m.duration
-   $('played').max=m.duration||1
-   $('played').value=m.seconds
    $('stream').href=x.source
-   $('choose').textContent='Выбери '+x.season+' сезон, '+x.episode+' серию'+(m.seconds?' · с '+clock(m.seconds):'')+'. С рекламой.'
    if(!editing){
      options($('season'),x.counts.length,x.season)
      options($('episode'),x.counts[x.season-1],x.episode)
@@ -70,6 +67,30 @@
    $('resume').hidden=!(m.path||m.url)
    $('resume').textContent='Продолжить с '+clock(m.seconds)
    $('url').placeholder=x.disk?'Ссылка Диска сохранена · открыть':'Публичная ссылка Диска или MP4'
+ }
+ // Save only time, episode and revision. Never cache media links or credentials here.
+ function readDraft(id){
+   try{return JSON.parse(localStorage.getItem('rfTvDraft.'+id))}catch{return null}
+ }
+ function writeDraft(x,change){
+   const draft={episode:x.episode,season:x.season,rev:x.rev,seconds:change.seconds,duration:change.duration,at:Date.now()}
+   try{localStorage.setItem('rfTvDraft.'+x.id,JSON.stringify(draft))}catch{}
+   return draft
+ }
+ function forgetDraft(id,draft){
+   if(!draft)return
+   try{if(readDraft(id)?.at===draft.at)localStorage.removeItem('rfTvDraft.'+id)}catch{}
+ }
+ function recover(){
+   const x=active,draft=readDraft(x.id)
+   if(!draft||busy||pending||block)return
+   if(draft.rev!==x.rev||draft.season!==x.season||draft.episode!==x.episode||
+     !Number.isInteger(draft.seconds)||!Number.isInteger(draft.duration)||draft.seconds<0||
+     draft.duration<draft.seconds||draft.duration>86400||Date.now()-draft.at>86400000){
+     forgetDraft(x.id,draft);return
+   }
+   if(draft.seconds===mark(x).seconds){forgetDraft(x.id,draft);return}
+   store({seconds:draft.seconds,duration:draft.duration},true)
  }
  function select(id){
    if(busy||pending||block||loading)return note('Сначала дождись сохранения или обнови отметку.')
@@ -83,45 +104,56 @@
    history.replaceState(null,'','?show='+active.id)
    paint()
    flag(mark(active).seconds||mark(active).duration?'Синхронизировано':'Без отметки')
+   recover()
  }
  function replace(row){
    items[items.findIndex(i=>i.id===row.id)]=row
    active=row
  }
  function conflict(row){
-   pending=null;block=true;stop();editing=false
+   pending=null;block=true;cinema.dismiss();stop();editing=false
    $('conflict').hidden=false
    $('conflictText').textContent='На другом устройстве уже есть новая отметка — '+row.season+' сезон, '+row.episode+' серия, '+clock(mark(row).seconds)+'.'
-   flag('Новая отметка')
+   flag('Новая отметка');$('conflict').scrollIntoView({block:'center'})
    $('loadFresh').onclick=()=>{block=false;$('conflict').hidden=true;replace(row);select(row.id);refresh()}
  }
  async function store(change={},auto=false){
    if(block||!active||authSession!==localStorage.getItem(ownerKey))return false
    if(busy){
-     if(auto)pending=change
+     if(auto){pending=change;writeDraft(active,change)}
      else note('Идёт сохранение. Попробуй ещё раз через секунду.')
      return false
    }
    busy=true
    pending=null
    const row=active
+   const draft=auto?writeDraft(row,change):null
    const data={watch:'save',id:row.id,rev:row.rev,season:row.season,episode:row.episode,...change}
    const version=generation
    note('');flag('Сохраняю…')
    try{
      const {item}=await send(data,true)
      if(authSession!==localStorage.getItem(ownerKey))return false
+     forgetDraft(row.id,draft)
+     if(pending)writeDraft(item,pending)
      replace(item)
      if(!auto)editing=false
      if(version===generation)paint()
      flag('Сохранено ✓')
      return true
    }catch(err){
-     if(err.status===409)conflict(err.current)
+     if(err.status===409){
+       forgetDraft(row.id,draft)
+       const x=err.current
+       if(auto&&key(x)===key(row)&&mark(x).seconds===change.seconds&&mark(x).duration===change.duration){
+         replace(x);paint();flag('Сохранено ✓');return true
+       }
+       conflict(x)
+     }
      else if(err.status===403)lock(true)
-     else if(err.status===400){note('Проверь номер серии, время или формат ссылки.');flag('Не сохранено')}
+     else if(err.status===400){forgetDraft(row.id,draft);note('Проверь номер серии, время или формат ссылки.');flag('Не сохранено')}
      else{
-       flag('Нет связи')
+       flag(auto?'Отметка на устройстве':'Нет связи')
        if(auto)pending=pending||change
        else note('Нет ответа сервера. Изменения не сохранены, попробуй ещё раз.')
      }
@@ -135,15 +167,15 @@
    }
  }
  async function refresh(){
-   if(refreshing||!active||busy||block||loading||pending||editing||!video.paused||document.hidden||$('desk').hidden)return
+   if(cinema.open()||refreshing||!active||busy||block||loading||pending||editing||!video.paused||document.hidden||$('desk').hidden)return
    refreshing=true
    const old=active
    try{
      const fresh=(await send({watch:'load'})).items
-     if(old!==active||busy||pending||block||editing||!video.paused||loading||document.hidden)return
+     if(cinema.open()||old!==active||busy||pending||block||editing||!video.paused||loading||document.hidden)return
      items=fresh
      const row=items.find(x=>x.id===old.id)
-     if(row.rev<=old.rev)return
+     if(row.rev<=old.rev){cinema.draw(active,items);return}
      const a=mark(old),b=mark(row)
      const changed=key(row)!==key(old)||a.path!==b.path||a.url!==b.url||a.disk!==b.disk
      replace(row)
@@ -157,6 +189,7 @@
    finally{refreshing=false}
  }
  function checkpoint(){
+   if(cinema.open()){cinema.save(true);return}
    if(!ready||block||!active||!Number.isFinite(video.duration)||video.seeking||editing)return
    const duration=Math.ceil(video.duration),seconds=Math.floor(video.currentTime)
    if(!duration||seconds<0||(!busy&&!pending&&mark(active).seconds===seconds&&mark(active).duration===duration))return
@@ -178,8 +211,9 @@
    $('url').value=''
    help('')
    $('playerBox').open=false
-   if(!await store({season,episode})){paint();return}
+   if(!await store({season,episode})){paint();return false}
    if(previous.id===active.id)paint()
+   return true
  }
  function play(src){
    ready=false
@@ -296,8 +330,8 @@
  }
  $('logout').onclick=()=>{
    if(!confirm('Отключить дневник и удалить его локальную копию на этом устройстве? Несинхронизированные правки будут потеряны.'))return
-   stop()
-   for(const k of [ownerKey,'reflectionDiary.v1','rfRevision2','rfPending2','rfPrevious'])localStorage.removeItem(k)
+   cinema.dismiss();stop()
+   for(const k of ['rfTvDraft.sop','rfTvDraft.dead',ownerKey,'reflectionDiary.v1','rfRevision2','rfPending2','rfPrevious'])localStorage.removeItem(k)
    location.replace('./watch.html')
  }
  $('again').onclick=()=>location.reload()
@@ -307,26 +341,31 @@
  addEventListener('online',()=>pending?store(pending,true):refresh())
  document.addEventListener('visibilitychange',()=>document.hidden?checkpoint():refresh())
  setInterval(refresh,20000)
+ async function settled(){
+   if(editing){note('Сначала сохрани время.');$('marks').open=true;$('marks').scrollIntoView();return false}
+   if(ready){video.pause();checkpoint()}
+   for(let i=0;i<70&&(busy||pending||refreshing||loading);i++)await new Promise(r=>setTimeout(r,100))
+   if(busy||pending||refreshing||loading||block){note('Проверь соединение и дождись синхронизации.');return false}
+   if(ready)stop()
+   return true
+ }
+ async function chooseShow(id){
+   if(!await settled())return
+   select(id)
+ }
+ async function startEpisode(season,episode){
+   if(!await settled())return false
+   if(season&&(active.season!==season||active.episode!==episode))return jump(season,episode)
+   return true
+ }
  async function init(){
    const prev=localStorage.getItem(ownerKey)
    if(pair)localStorage.setItem(ownerKey,pair)
    try{
      authSession=localStorage.getItem(ownerKey)
+     const dataReady=authSession?cinema.init():Promise.resolve()
      items=(await send({watch:'load'})).items
-     for(const x of items){
-       const b=document.createElement('button'),img=document.createElement('img')
-       b.dataset.id=x.id;poster(img,x);b.append(img,x.title)
-       b.onclick=async()=>{
-         if(active.id===x.id)return
-         if(ready&&!busy&&!pending&&!editing){
-           const seconds=Math.floor(video.currentTime),duration=Math.ceil(video.duration)
-           stop()
-           if(Number.isFinite(duration)&&!await store({seconds,duration}))return
-         }
-         select(x.id)
-       }
-       $('shows').append(b)
-     }
+     await dataReady
      select(pathId||items.slice().sort((a,b)=>b.updated-a.updated)[0].id)
      $('gate').hidden=true;$('desk').hidden=false;$('logout').hidden=false
      send({owner:true}).then(({office})=>{

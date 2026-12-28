@@ -57,7 +57,7 @@ async function sync(){
  notice.textContent=localStorage.getItem(dirtyKey)?'Ожидает отправки':'Синхронизировано · '+new Date().toLocaleTimeString('ru')
  }catch{notice.textContent='Локальная копия · повтор через 15 секунд'}finally{syncBusy=false}
 }
-$('disconnect').onclick=()=>{if(confirm('Убрать доступ и локальную копию с этого устройства? Сначала сохрани JSON, если есть неотправленные изменения.')){for(const k of [ownerKey,key,revKey,dirtyKey,'rfPrevious'])localStorage.removeItem(k);location.reload()}}
+$('disconnect').onclick=()=>{if(confirm('Убрать доступ и локальную копию с этого устройства? Сначала сохрани JSON, если есть неотправленные изменения.')){for(const k of [ownerKey,key,revKey,dirtyKey,'rfPrevious','rfTvDraft.sop','rfTvDraft.dead'])localStorage.removeItem(k);location.reload()}}
 setInterval(sync,15000);document.addEventListener('visibilitychange',sync);window.addEventListener('online',sync)
 connect().catch(()=>notice.textContent='Не удалось подключить устройство')
 let seq=0,selected='',timer
