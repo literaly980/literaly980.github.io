@@ -34,10 +34,17 @@ async function sync(){
    $('merge').hidden=false
    $('merge').onclick=()=>{
     localStorage.setItem('rfPrevious',JSON.stringify(list))
-    list=[...list,...rows.filter(r=>!list.some(x=>JSON.stringify(x)===JSON.stringify(r)))]
+    const same=(a,b)=>a.kind===b.kind&&a.name.trim().toLowerCase()===b.name.trim().toLowerCase()
+    for(const remoteRow of rows){
+     const x=list.find(item=>same(item,remoteRow))
+     if(!x){list.push(remoteRow);continue}
+     if(x.review&&remoteRow.review&&x.review!==remoteRow.review||x.score&&remoteRow.score&&x.score!==remoteRow.score){list.push(remoteRow);continue}
+     Object.assign(x,{...remoteRow,...x,poster:x.poster||remoteRow.poster,score:x.score||remoteRow.score,review:x.review||remoteRow.review,played:!!x.played})
+    }
     localStorage.setItem(key,JSON.stringify(list));localStorage.setItem(revKey,remote.rev);localStorage.setItem(dirtyKey,1);$('merge').hidden=true;draw();sync()
    };return
   }
+  if(localStorage.getItem(key))localStorage.setItem("rfPrevious",baseline)
   localStorage.setItem(key,JSON.stringify(rows));localStorage.setItem(revKey,remote.rev);localStorage.removeItem(dirtyKey);list=rows;draw()
  }else if(!remote.rev||pending){
   const plain=JSON.stringify(list);localStorage.setItem(key,plain);const iv=crypto.getRandomValues(new Uint8Array(12))
@@ -47,6 +54,7 @@ async function sync(){
   localStorage.setItem(revKey,r.rev)
   if(plain===localStorage.getItem(key))localStorage.removeItem(dirtyKey)
  }
+ if(!/Android|iPhone|iPad/i.test(navigator.userAgent))$('office').hidden=false
  notice.textContent=localStorage.getItem(dirtyKey)?'Ожидает отправки':'Синхронизировано · '+new Date().toLocaleTimeString('ru')
  }catch{notice.textContent='Локальная копия · повтор через 15 секунд'}finally{syncBusy=false}
 }

@@ -3,15 +3,17 @@ let list=['Духless','Социальная сеть','Иллюзия обма�
 function valid(a){return Array.isArray(a)&&a.every(r=>r&&(!r.poster||Array.isArray(r.poster)&&r.poster.length===2&&r.poster.every(u=>typeof u==="string"&&(!u||u.startsWith("https://"))))&&['name','review','date'].every(k=>typeof r[k]==='string')&&r.name.trim()&&r.name.length<=120&&r.review.length<=8000&&(!r.date||/^\d{4}-\d\d-\d\d$/.test(r.date))&&[0,1,2].includes(r.kind)&&[0,1,2].includes(r.stage)&&Number.isInteger(r.score)&&r.score>=0&&r.score<=10)}
 let locked=false
 try{let raw=localStorage.getItem(key);if(raw!==null){list=JSON.parse(raw);if(!valid(list))throw Error()}}catch{list=[];locked=true;$('msg').textContent='Не удалось прочитать архив. Проверь доступ к хранилищу или восстанови копию.'}
-const status=k=>k===2?['Хочу сыграть','Играю','Прошёл']:['Хочу посмотреть','Смотрю','Посмотрел']
+const status=k=>k===2?['Хочу сыграть','Играю','Прошёл','Играл']:['Хочу посмотреть','Смотрю','Посмотрел']
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
 tabs.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{filter=i-1;draw()};$('tabs').append(b)})
 for(let i=0;i<=10;i++)$('score').add(new Option(i?i+' / 10':'Без оценки',i))
 function draw(){
  Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===filter+1))
- const q=$('find').value.trim().toLowerCase(),rows=list.filter(r=>(filter<0||filter===r.kind)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex?b.score-a.score:b.date.localeCompare(a.date))
+ const q=$('find').value.trim().toLowerCase(),rows=list.filter(r=>($("sort").selectedIndex!==3||!r.score)&&(filter<0||filter===r.kind)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex===2?(b.minutes||0)-(a.minutes||0):$('sort').selectedIndex===1?b.score-a.score:b.date.localeCompare(a.date))
  const rated=rows.filter(r=>r.score)
  $('total').textContent='Записей — '+rows.length+(rated.length?' · Средняя оценка '+(rated.reduce((n,r)=>n+r.score,0)/rated.length).toFixed(1)+'/10':'')
+ const minutes=rows.reduce((n,x)=>n+(Number(x.minutes)||0),0)
+ if(minutes)$('total').textContent+=' · Steam '+Math.floor(minutes/60).toLocaleString('ru')+' ч '+minutes%60+' мин'
  $('graph').replaceChildren()
  for(let n=1;n<=10;n++){let b=document.createElement('b'),num=rated.filter(r=>r.score===n).length;b.title=n+'/10 — '+num;b.style.height=100*num/Math.max(1,rated.length)+'%';$('graph').append(b)}
  const shelf=$('shelf');shelf.replaceChildren()
@@ -23,23 +25,27 @@ function draw(){
  if(r.name==='Духless')a.firstChild.classList.add('car')
  if(r.poster?.[0]){const art=a.firstChild;const im=img(...r.poster);im.onload=()=>art.classList.add('withPic');art.prepend(im)}
  a.querySelector('small').textContent=$('kind').options[r.kind].text
- a.querySelector('b').textContent=r.score?r.score+'/10':'—'
+ a.querySelector('b').textContent=r.score?'★ '+r.score+'/10':'☆'
  a.querySelector('h2').textContent=r.name
- a.querySelector('p').textContent=r.review||'Без рецензии'
- a.querySelectorAll('small')[1].textContent=status(r.kind)[r.stage]+' '+r.date.split('-').reverse().join('.')
+ a.querySelector('p').textContent=[r.minutes?'Steam · '+Math.floor(r.minutes/60)+' ч '+r.minutes%60+' мин':'',r.review].filter(Boolean).join(' · ')
+ a.querySelectorAll('small')[1].textContent=(r.played?'Играл':status(r.kind)[r.stage])+' '+r.date.split('-').reverse().join('.')
  a.querySelector('button').onclick=()=>openEntry(list.indexOf(r))
+ const btn=a.querySelector('button')
+ btn.textContent=r.score?'Изменить':'Оценить'
+ btn.setAttribute('aria-label',btn.textContent+' — '+r.name)
+ a.firstChild.onclick=btn.onclick
  shelf.append(a)
  }
  shelf.scrollLeft=0
 }
-function stages(i){$('stage').replaceChildren(...status($('kind').selectedIndex).map(x=>new Option(x)));$('stage').selectedIndex=i}
+function stages(i){$('stage').replaceChildren(...status($('kind').selectedIndex).map(x=>new Option(x)));$('stage').selectedIndex=i===3&&$('kind').selectedIndex!==2?1:i}
 $('kind').onchange=()=>stages($('stage').selectedIndex)
 function openEntry(i){
  seq++;clearTimeout(timer);selected=list[i]?.poster||"";$("choices").replaceChildren()
  editing=i;let r=list[i]||{name:'',kind:Math.max(filter,0),stage:2,review:'',score:0}
  $('err').textContent='';$('caption').textContent=i<0?'Новая запись':'Правка записи';$('remove').hidden=i<0
  for(const k of ['name','score','review'])$(k).value=r[k]
- $('date').value=r.date||today();$('kind').selectedIndex=r.kind;stages(r.stage);dialog.showModal()
+ $('date').value=i<0?today():r.date;$('kind').selectedIndex=r.kind;stages(r.played?3:r.stage);dialog.showModal()
 }
 function save(rows,restore=false){
  if(locked&&!restore||!valid(rows))throw Error()
@@ -48,7 +54,10 @@ function save(rows,restore=false){
 $('add').onclick=()=>openEntry(-1)
 $('cancel').onclick=()=>dialog.close()
 document.querySelector('form').onsubmit=e=>{
- e.preventDefault();const r={poster:selected,name:$('name').value.trim(),kind:$('kind').selectedIndex,stage:$('stage').selectedIndex,score:+$('score').value,date:$('date').value,review:$('review').value.trim()}
+ e.preventDefault();const r={...list[editing],poster:selected,name:$('name').value.trim(),kind:$('kind').selectedIndex,stage:$('stage').selectedIndex,score:+$('score').value,date:$('date').value,review:$('review').value.trim()}
+ r.played=r.stage===3
+ if(r.played)r.stage=1
+ if(r.kind!==2||r.name!==list[editing]?.name){delete r.minutes;delete r.steam}
  if(!r.name){$('err').textContent='Введи название';return}
  if(filter!==-1)filter=r.kind
  try{save([r,...list.filter((x,i)=>i!==editing)]);fillPoster(r)}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
