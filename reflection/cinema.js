@@ -1,6 +1,6 @@
 /* The embed only receives an episode number, series id, and resume second.
    Account state and the player's message channel are kept separate. */
-function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}) {
+function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,isGuest}) {
  const titles={
    sop:{background:'194/486526',tmdb:1398,year:'1999',genre:'Криминальная драма',desc:'Тони Сопрано управляет мафией Нью-Джерси. Дома его ждёт вторая семья. И только психотерапевт знает, чего он боится.'},
    dead:{background:'4/12055',tmdb:1402,year:'2010',genre:'Постапокалипсис',desc:'Рик Граймс просыпается в опустевшей больнице. Мир захватили ходячие мертвецы, а ему нужно найти жену и сына.'}
@@ -96,7 +96,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}
  function draw(x,all){
    const data=titles[x.id],m=mark(x)
    if(!data)return
-   $('account').hidden=false
+   $('account').hidden=isGuest()
    if(sceneKey!==x.id){
      sceneKey=x.id
      $('billboard').dataset.show=x.id
@@ -132,7 +132,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}
  }
  function message(text){$('playerStatus').textContent=text}
  function save(force=false){
-   if(!last||!frame||locked())return
+   if(isGuest()||!last||!frame||locked())return
    if(!force&&Math.abs(last.seconds-last.sent)<6)return
    if(last.seconds===last.sent&&last.duration===last.savedDuration)return
    last.sent=last.seconds;last.savedDuration=last.duration
@@ -178,7 +178,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}
    clear()
    const x=show(),info=titles[x.id]
    $('playingTitle').textContent=x.title
-   $('playingSub').textContent=$('code').textContent+' · '+title(x)
+   $('playingSub').textContent=x.season+' сезон · '+x.episode+' серия · '+title(x)
    $('playNext').disabled=x.season===x.counts.length&&x.episode===x.counts.at(-1)
    if(!dialog.open)dialog.showModal()
    $('endCard').hidden=true
@@ -230,7 +230,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}
      $('endNext').hidden=!next(x)
      $('endText').textContent=next(x)?'Дальше · '+title(x,...next(x)):'Сериал досмотрен'
    }
-   message((d.event==='ended'?'Серия закончилась · ':'')+clock(last.seconds)+' / '+clock(duration)+'  ·  '+$('saved').textContent)
+   message((d.event==='ended'?'Серия закончилась · ':'')+clock(last.seconds)+' / '+clock(duration)+(isGuest()?'':'  ·  '+$('saved').textContent))
  })
  function setSync(text){
    if(frame&&last)message(clock(last.seconds)+' / '+clock(last.duration)+'  ·  '+text)
@@ -263,5 +263,14 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}
      if(r.ok)catalog=await r.json()
    }catch{}
  }
- return {draw,init,save,dismiss,setSync,open:()=>dialog.open}
+ function seasonCounts(id){
+   if(!Object.hasOwn(titles,id))return []
+   const counts=[]
+   for(const k of Object.keys(catalog[id]||{})){
+     const [season,episode]=k.split('.').map(Number)
+     counts[season-1]=Math.max(episode,counts[season-1]||0)
+   }
+   return counts
+ }
+ return {draw,init,save,dismiss,setSync,seasonCounts,open:()=>dialog.open}
 }

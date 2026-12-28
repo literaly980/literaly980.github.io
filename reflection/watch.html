@@ -9,16 +9,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://www.vidy.st; connect-src 'self' https://khpet27.ru; img-src 'self' https://images.metahub.space https://static.tvmaze.com; media-src https: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Кинотеатр · Reflection</title>
+<meta name="description" content="Что смотрит Reflection. Сериалы, сезоны и текущие эпизоды.">
+<meta property="og:title" content="Кинотеатр · Reflection">
+<meta property="og:description" content="Сериалы, которые я сейчас смотрю. Выбирай серию и присоединяйся.">
 <link rel="icon" href="mark-0.png">
 <link rel="apple-touch-icon" href="mark-0.png">
 <link rel="stylesheet" href="watch.css?v=1">
-<script src="watch-api.js?v=1" defer></script>
+<script src="watch-api.js?v=3" defer></script>
 <link rel="preconnect" href="https://images.metahub.space">
 <link rel="preconnect" href="https://static.tvmaze.com">
 <link rel="preconnect" href="https://www.vidy.st">
-<link rel="stylesheet" href="cinema.css?v=3">
-<script src="cinema.js?v=3" defer></script>
-<script src="watch.js?v=2" defer></script>
+<link rel="stylesheet" href="cinema.css?v=4">
+<script src="cinema.js?v=4" defer></script>
+<script src="watch.js?v=3" defer></script>
 </head>
 <body class="rfScreen">
 <nav>
@@ -30,14 +33,14 @@
 <main>
 <section id="gate">
  <div class="over">REFLECTION / КИНОТЕАТР</div><h1 id="gateTitle">Загрузка<i>.</i></h1>
- <p id="gateText" role="status">Проверяю доступ к дневнику…</p>
+ <p id="gateText" role="status">Загружаю сериалы…</p>
  <button id="again" hidden>Повторить</button>
 </section>
 <section id="desk" hidden>
  <div id="billboard">
   <div id="visual"><img id="scene" alt="" fetchpriority="high"></div>
   <div id="feature">
-   <div id="seriesBrand"><b>R<i>/</i>F</b> СЕРИАЛ</div>
+   <div id="seriesBrand"><b>R<i>/</i>F</b> <span id="shelfLabel">СЕРИАЛ</span></div>
    <h1><img id="wordmark" alt=""><span id="title"></span></h1>
    <div class="facts"><span id="year"></span><span id="genre"></span><span id="seasons"></span></div>
    <p id="synopsis"></p>
@@ -50,7 +53,7 @@
   </div>
  </div>
  <div class="collection">
-  <div class="shelfTitle"><h2>Продолжить просмотр</h2><span id="saved" role="status"></span></div>
+  <div class="shelfTitle"><h2 id="shelfHeading">Продолжить просмотр</h2><span id="saved" role="status"></span></div>
   <div id="shows" aria-label="Выбор сериала"></div>
   <div id="conflict" hidden><p id="conflictText"></p><button id="loadFresh">Обновить</button></div>
   <div id="msg" role="alert"></div>
@@ -72,7 +75,7 @@
    </div>
    <div class="steps"><button id="back30">−30 с</button><button id="plus30">+30 с</button><button class="action" id="save">Сохранить</button></div>
    <button id="nextEp">Следующая серия →</button>
-   <label class="toggle"><input id="public" type="checkbox" role="switch"><span>Показывать в дневнике<small>Только название, сезон и серия</small></span></label>
+   <label class="toggle"><input id="public" type="checkbox" role="switch"><span>Показывать всем<small>В дневнике и кинотеатре видны название, сезон и серия</small></span></label>
   </div>
  </details>
  <details id="playerBox">

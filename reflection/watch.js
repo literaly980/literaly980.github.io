@@ -19,9 +19,10 @@
  const flag=text=>{$('saved').textContent=text;cinema.setSync(text)}
  let items=[],active,busy=false,editing=false,block=false,pending,ready=false,loading=false
  let playerURL='',subtitleURL='',generation=0,flushTimer=0,authSession,refreshing=false
+ let guest=false,screening=null,guestQuery=false
  const cinema=createCinema({
-   $,clock,mark,show:()=>active,choose:chooseShow,startEpisode,record:data=>store(data,true),warn:note,
-   locked:()=>block||!active||$('desk').hidden||authSession!==localStorage.getItem(ownerKey)
+   $,clock,mark,isGuest:()=>guest,show:()=>screening||active,choose:chooseShow,startEpisode,record:data=>store(data,true),warn:note,
+   locked:()=>block||!active||$('desk').hidden||(!guest&&authSession!==localStorage.getItem(ownerKey))
  })
  const pathId=new URLSearchParams(location.search).get('show')
  const pair=location.hash.match(/^#join=([a-f0-9]{64})$/)?.[1]
@@ -118,7 +119,7 @@
    $('loadFresh').onclick=()=>{block=false;$('conflict').hidden=true;replace(row);select(row.id);refresh()}
  }
  async function store(change={},auto=false){
-   if(block||!active||authSession!==localStorage.getItem(ownerKey))return false
+   if(guest||block||!active||authSession!==localStorage.getItem(ownerKey))return false
    if(busy){
      if(auto){pending=change;writeDraft(active,change)}
      else note('Идёт сохранение. Попробуй ещё раз через секунду.')
@@ -167,6 +168,7 @@
    }
  }
  async function refresh(){
+   if(guest)return loadPublic()
    if(cinema.open()||refreshing||!active||busy||block||loading||pending||editing||!video.paused||document.hidden||$('desk').hidden)return
    refreshing=true
    const old=active
@@ -349,17 +351,69 @@
    if(ready)stop()
    return true
  }
+ // Guests only receive the public feed. A guest's playback never moves the owner's episode.
+ function publicSelect(id){
+   active=items.find(x=>x.id===id)||items[0]
+   screening=null
+   history.replaceState(null,'','?show='+active.id)
+   cinema.draw(active,items)
+ }
+ async function loadPublic(catalogReady){
+   if(guestQuery||cinema.open()||document.hidden)return
+   guestQuery=true
+   try{
+     const [data]=await Promise.all([send({watch:'public'}),catalogReady])
+     if(cinema.open())return
+     const visible=data.items.map(({id,title,art,season,episode})=>({
+       id,title,art,season,episode,counts:cinema.seasonCounts(id),bookmarks:{}
+     })).filter(x=>x.counts[x.season-1]>=x.episode&&x.episode>0)
+     if(data.items.length&&!visible.length)throw Error()
+     items=visible
+     if(!items.length){
+       active=screening=null
+       $('desk').hidden=true;$('gate').hidden=false
+       $('gateTitle').textContent='Пока тихо.'
+       $('gateText').textContent='У Reflection пока нет открытых сериалов.'
+       $('again').hidden=false
+       return
+     }
+     publicSelect(active?.id||pathId)
+     $('gate').hidden=true;$('desk').hidden=false
+   }catch{
+     if(!active)lock(false)
+     else note('Не удалось обновить список. Показываю последнюю загрузку.')
+     return
+   }finally{guestQuery=false}
+   note('')
+ }
+ async function openPublic(){
+   document.body.classList.add('publicCinema')
+   for(const id of ['account','settings','marks','playerBox','stream','rateSeries','endReview','saved'])$(id).hidden=true
+   $('shelfHeading').textContent='Что смотрит Reflection'
+   $('shelfLabel').textContent='СЕЙЧАС СМОТРЮ'
+   const catalogReady=cinema.init()
+   guest=true
+   if(document.hidden)await catalogReady
+   await loadPublic(catalogReady)
+ }
  async function chooseShow(id){
+   if(guest)return publicSelect(id)
    if(!await settled())return
    select(id)
  }
  async function startEpisode(season,episode){
+   if(guest){
+     screening={...active,season:season||active.season,episode:episode||active.episode}
+     return true
+   }
    if(!await settled())return false
    if(season&&(active.season!==season||active.episode!==episode))return jump(season,episode)
    return true
  }
  async function init(){
-   const prev=localStorage.getItem(ownerKey)
+   let prev
+   try{prev=localStorage.getItem(ownerKey)}catch{return openPublic()}
+   if(!prev&&!pair)return openPublic()
    if(pair)localStorage.setItem(ownerKey,pair)
    try{
      authSession=localStorage.getItem(ownerKey)
@@ -376,7 +430,8 @@
    }catch(err){
      if(pair&&prev&&prev!==pair)localStorage.setItem(ownerKey,prev)
      else if(pair&&err.status===403)localStorage.removeItem(ownerKey)
-     lock(err.status===403)
+     if(err.status===403)return openPublic()
+     lock(false)
    }
  }
  init().catch(()=>lock(false))

@@ -2,12 +2,21 @@
  const nav=document.querySelector('nav[aria-label="Разделы Reflection"]')
  if(!nav)return
  const owner='rfOwner2'
- let req,entry,cinema
+ if(!document.getElementById('rfNow')){
+  const cinema=document.createElement('a')
+  cinema.className='ownerLink cinemaLink'
+  cinema.href='./watch.html'
+  cinema.title='Кинотеатр'
+  cinema.setAttribute('aria-label','Кинотеатр')
+  cinema.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path fill="currentColor" stroke="none" d="M10 8l6 4-6 4Z"/></svg><span>Кинотеатр</span>'
+  nav.append(cinema)
+ }
+ let req,entry
  function hide(){
   req?.abort()
   entry?.remove()
   entry=null
-  cinema?.remove();cinema=null
+
  }
  async function verify(){
   hide()
@@ -36,15 +45,6 @@
    entry.title='Работа · личный кабинет'
    entry.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 5 20 0M12 13v4"/></svg><span>Работа ↗</span>'
    nav.append(entry)
-   if(!document.getElementById('rfNow')){
-    cinema=document.createElement('a')
-    cinema.className='ownerLink cinemaLink'
-    cinema.href='./watch.html'
-    cinema.title='Кинотеатр'
-    cinema.setAttribute('aria-label','Кинотеатр')
-    cinema.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path fill="currentColor" stroke="none" d="M10 8l6 4-6 4Z"/></svg><span>Кинотеатр</span>'
-    nav.append(cinema)
-   }
   }catch{}
  }
  window.addEventListener('storage',e=>{if(!e.key||e.key===owner)verify()})

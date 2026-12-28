@@ -194,3 +194,18 @@ body.rfScreen{--gutter:5vw}
 .rfScreen a.reviewLink:hover{color:#ff775e}
 .rfScreen #endReview{margin-top:5px}
 @media(max-width:390px){.rfScreen a.reviewLink{font-size:14px}}
+
+/* Poster colours show while the remote stills are loading. */
+#billboard[data-show=sop] #visual:not(:has(.loaded)),#shows button[data-id=sop]{
+ background-image:radial-gradient(ellipse at 68% 28%,#aa643b 0%,#513933 32%,#14232d 68%,#0a0a0c 96%)
+}
+#billboard[data-show=dead] #visual:not(:has(.loaded)),#shows button[data-id=dead]{
+ background-image:radial-gradient(ellipse at 72% 21%,#807961 0%,#534733 34%,#27221d 60%,#0a0a0c 92%)
+}
+.publicCinema nav a.brand{margin-right:auto}
+.publicCinema #shelfLabel{display:inline-flex;align-items:center;gap:9px;letter-spacing:.18em}
+.publicCinema #shelfLabel:before{content:'';width:7px;height:7px;background:var(--red);border-radius:50%;box-shadow:0 0 11px #ff392660}
+.publicCinema #shows button:only-child{grid-column:1/-1}
+@media(max-width:700px){
+ .publicCinema #shows button:only-child{aspect-ratio:2.1}
+}

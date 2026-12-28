@@ -41,12 +41,12 @@
       if(hash===fingerprint)return
       fingerprint=hash
       strip.hidden=!owner&&!items.length
-      strip.querySelector('a').hidden=!owner
+      strip.querySelector('a').hidden=false
       const row=strip.querySelector('.tvShows')
       row.replaceChildren()
       for(const x of items){
-        const el=document.createElement(owner?'a':'div')
-        if(owner)el.href='./watch.html?show='+x.id
+        const el=document.createElement('a')
+        el.href='./watch.html?show='+x.id
         el.innerHTML='<img><div><strong></strong><span></span></div>'
         poster(el.firstChild,x)
         el.querySelector('strong').textContent=x.title
