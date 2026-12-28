@@ -511,16 +511,46 @@ body.mixing #hero .retry{visibility:hidden}
 #projects .jobConsole em{display:block;color:#c7cbcc;font:14px/1.45 Arial,sans-serif}
 #projects .jobConsole b{font:500 15px/1.4 Arial,sans-serif;white-space:nowrap;border-bottom:1px solid currentColor;padding:8px 0}
 @media(max-width:680px){#projects .jobConsole{align-items:flex-start;flex-direction:column;gap:10px;margin:24px 12px}}
-.jobConsole#drop{background:#ff512d;color:#110d0b;position:relative;overflow:hidden}.jobConsole#drop :is(strong,small,em,b){color:#110d0b}.jobConsole#drop:before{content:"";position:absolute;right:20%;top:-35%;width:26%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,transparent 3px 9px);opacity:.2;pointer-events:none}.jobConsole#drop:hover{background:#ffa479}</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
+.jobConsole#drop{background:#ff512d;color:#110d0b;position:relative;overflow:hidden}.jobConsole#drop :is(strong,small,em,b){color:#110d0b}.jobConsole#drop:before{content:"";position:absolute;right:20%;top:-35%;width:26%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,transparent 3px 9px);opacity:.2;pointer-events:none}.jobConsole#drop:hover{background:#ffa479}</style><style id="rfCases">.mast nav{grid-template-columns:1fr auto 1fr;width:min(610px,100%)}
+.mast nav a[data-section]{white-space:nowrap}
+.mast nav a[data-section=projects]{grid-column:1;grid-row:1}
+.mast nav .monogram{grid-column:2;grid-row:1}
+.mast nav a[data-section=archive]{grid-column:3;grid-row:1}
+#projects .workCase{scroll-margin-top:16px}
+#projects .poster{position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;isolation:isolate;aspect-ratio:1.55;padding:6%;container-type:inline-size;font:700 clamp(10px,1vw,17px) var(--mono);letter-spacing:.03em}
+#projects .poster>strong{font:400 22cqw/.95 Anton,Impact,sans-serif;letter-spacing:-.016em}
+#projects .poster>b{position:absolute;right:6%;top:6%;bottom:auto;font:400 7cqw/1 Arial;transition:transform .35s}
+.poster:hover>b{transform:translate(12%,-12%)}
+.huntPoster{background:radial-gradient(circle at 85% 50%,#245f46,transparent 58%),#0e201c;color:#b2ffd2}
+.huntPoster:before{content:'';position:absolute;inset:-60%;z-index:-1;background:repeating-radial-gradient(circle at 68% 50%,transparent 0 3%,#76ffaf35 3.02% 3.13%)}
+.pass{position:absolute;right:6%;top:17%;width:30%;height:65%;background:#a5f4c4;color:#101514;transform:rotate(13deg);transition:transform .45s;box-shadow:-1cqw 2cqw 4cqw #071b1388;border-radius:2cqw;padding:3%;display:flex;flex-direction:column;justify-content:space-between;font:700 2cqw monospace}
+.pass:before{content:'';width:30%;height:4%;border-radius:1cqw;background:#142b1e;align-self:center}
+.pass .bars{background:repeating-linear-gradient(90deg,currentColor 0 .4cqw,transparent .4cqw .8cqw,currentColor .8cqw 1.8cqw,transparent 1.8cqw 2.2cqw);height:15%}
+.pass .target{font:700 14cqw/1 Arial;align-self:center;border:1px solid;border-radius:50%;width:16cqw;text-align:center;height:16cqw}
+.huntPoster:hover .pass,.huntPoster:focus-visible .pass{transform:translate(12%,-5%) rotate(-5deg)}
+#projects .dropPoster{background:#ff572d;color:#181616}
+#projects .dropPoster>strong{font-size:26cqw;letter-spacing:-.016em}
+.dropPoster strong span{color:white}
+.decks img{position:absolute;width:43%;top:33%;right:-5%;transform:rotate(-9deg);box-shadow:0 1.3cqw 3cqw #25170c50;border-radius:1cqw;transition:transform .45s}
+.decks img:first-child{transform:translate(-5%,-39%) rotate(9deg)}
+.decks img:nth-child(2){transform:translate(-7%,42%) rotate(7deg)}
+.dropPoster:is(:hover,:focus-visible) .decks img:first-child{transform:translate(-15%,-60%) rotate(-6deg)}
+.dropPoster:is(:hover,:focus-visible) .decks img:nth-child(2){transform:translate(-5%,61%) rotate(12deg)}
+.dropPoster:is(:hover,:focus-visible) .decks img:last-child{transform:translate(-16%,0) rotate(-2deg)}
+@media(max-width:940px){.poster{order:-1}}
+@media(prefers-reduced-motion:reduce){.poster *{transition:none!important}}
+
+#projects .dropPoster>b{left:46%;top:auto;bottom:5%;right:auto}#projects .huntPoster>b{top:auto;bottom:3%} @media(max-width:940px){#projects .workCase .note{padding-right:44px}}
+</style></head><body data-page="home"><main id="hero" aria-label="Reflection">
 <div id="frame"><video poster="./cover.jpg" preload="auto" loop playsinline="" id="teaser" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" ><source media="(max-aspect-ratio: 13/20) and (max-width: 1024px)" src="./duhless-phone.mp4" type="video/mp4"><source media="(max-aspect-ratio: 4/5) and (max-width: 1024px)" src="./duhless-portrait.mp4" type="video/mp4"><source src="./duhless-1080.mp4" type="video/mp4" media="(min-width: 1px)"><source src="./duhless.mp4" type="video/mp4"></video></div>
 <div class="overlay" hidden>
 <header class="mast">
 <nav aria-label="Разделы Reflection">
-<a data-section="about" href="./larp.html?section=about">Обо мне</a>
-<a data-section="interests" href="./larp.html?section=interests">Интересы</a>
+
+
 <a href="./#menu" class="monogram" aria-label="Reflection — на главную" title="На главную"><span>R<i>/</i></span><b class="portrait" aria-hidden="true"></b><span><i>/</i>F</span></a>
 <a data-section="projects" href="./projects.html">Проекты</a>
-<a data-section="history" href="./larp.html?section=history">История</a>
+<a data-section="archive" href="./larp.html">Личный архив</a>
 </nav>
 </header>
 <div class="lower">
@@ -557,8 +587,10 @@ body.mixing #hero .retry{visibility:hidden}
 <a class="coverNight" href="./nightshift.html" aria-label="Открыть NIGHTSHIFT"><small>///　NIGHTSHIFT　　/　PC CLUB</small><strong>PLAY<br>ALL NIGHT<span>.</span></strong><div class="gridNight"></div><small>18 PC　 /　 STANDARD + VIP　　↗</small></a></section>
 <section id="campus" class="campusCase"><div class="pitch"><small><i>03</i>　Веб-сервис / Образование</small><h3>CAMPUS</h3><p>Какая пара дальше и в какой аудитории? Выбери группу ХПЭТа один раз. В следующий раз расписание откроется сразу на твоей группе.</p><a class="visit" href="../campus/">Открыть CAMPUS ↗</a><p class="note">Независимый проект. Две учебные недели и звонки из расписания техникума.</p></div>
 <a class="campusCover" href="../campus/" aria-label="Перейти к расписанию"><small>ХПЭТ　 /　 РАСПИСАНИЕ</small><strong>CAMPUS</strong><span>08:10　—　19:00　　 ↗</span><b aria-hidden="true">✳</b></a></section>
-<a id="jobs" class="jobConsole" href="./jobs/"><span><small>04　 /　 Интерактивное демо</small><strong>HUNTER</strong><em>Поиск работы · Разбор резюме и тренировка интервью</em></span><b>Попробовать ↗</b></a>
-<a id="drop" class="jobConsole" href="https://khpet27.ru/drop/"><span><small>05　 /　 Магазин шаблонов</small><strong>DROP</strong><em>Три сайта с исходниками · Тестовая покупка и выдача ZIP</em></span><b>В магазин ↗</b></a>
+<section id="jobs" class="campusCase workCase"><div class="pitch"><small><i>04</i>　Веб-сервис / Карьера</small><h3>HUNTER</h3><p>Каким компаниям уже написал и где ждут ответа? В HUNTER можно вести отклики, сверить резюме с вакансией и подготовиться к интервью.</p><a class="visit" href="./jobs/">Попробовать HUNTER ↗</a><p class="note">Открытое демо с вымышленными вакансиями.</p></div>
+<a class="poster huntPoster" href="./jobs/" aria-label="Открыть HUNTER"><span>HUNTER　 /　 JOB TRACKER</span><strong>HUNTER</strong><div class="pass"><div>ИНТЕРВЬЮ　 /　 04</div><div class="target">↗</div><div class="bars"></div></div><span>ОТКЛИК　 →　 ИНТЕРВЬЮ</span><b>↗</b></a></section>
+<section id="drop" class="campusCase workCase"><div class="pitch"><small><i>05</i>　Магазин / Шаблоны сайтов</small><h3>DROP</h3><p>Как будет выглядеть сайт с твоим фото? Примерь три стиля, поменяй текст и сравни версии для телефона и ПК.</p><a class="visit" href="https://khpet27.ru/drop/">Открыть DROP ↗</a><p class="note">Тестовая покупка без списаний. После подтверждения скачивается ZIP.</p></div>
+<a class="poster dropPoster" href="https://khpet27.ru/drop/" aria-label="Открыть DROP"><span>КОЛЛЕКЦИЯ　 /　 01</span><strong>DROP<span>.</span></strong><div class="decks"><img loading="lazy" src="./rf-sora.jpg" alt=""><img loading="lazy" src="./rf-rave.jpg" alt=""><img loading="lazy" src="./rf-flux.jpg" alt=""></div><span>FLUX　 /　 SORA　 /　 RAVE</span><b>↗</b></a></section>
 <section class="nextFilm" aria-labelledby="comingTitle">
  <div class="nextCopy"><div class="filmLabel">Следующий проект</div>
  <h3 id="comingTitle">В процессе<br>ларпинга<span>.</span></h3></div>
