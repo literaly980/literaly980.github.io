@@ -1,5 +1,34 @@
 // Constrained editor. Only bounded integers and one of three operators enter Python.
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+// A public lesson, including links shared via “Поделиться”, sends no analytics.
+// An application link records the furthest successful task per link, never code or answers.
+function lessonProgress(){
+ const args=new URLSearchParams(location.search),ref=args.get('r')
+ if(location.origin!=='https://literaly980.github.io'||args.getAll('r').length!==1||
+    !/^[A-Za-z0-9_-]{22}$/.test(ref||'')||args.get('via')==='preview'||
+    navigator.doNotTrack==='1'||navigator.globalPrivacyControl)return ()=>{}
+ const sent=new Set()
+ let timer
+ const send=stage=>{
+  if(document.hidden||sent.has(stage))return
+  sent.add(stage)
+  try{
+   fetch('https://khpet27.ru/job86/event',{method:'POST',credentials:'omit',
+    mode:'cors',referrerPolicy:'no-referrer',keepalive:true,cache:'no-store',
+    body:'py42:'+ref+':'+stage}).then(res=>{if(!res.ok)sent.delete(stage)}).catch(()=>sent.delete(stage))
+  }catch{sent.delete(stage)}
+ }
+ const seen=()=>{
+  clearTimeout(timer)
+  if(!document.hidden&&!sent.has('open'))timer=setTimeout(()=>send('open'),2000)
+ }
+ document.addEventListener('visibilitychange',seen)
+ seen()
+ const notice=$('#progressNote')
+ if(notice)notice.hidden=false
+ return send
+}
+const trackLesson=lessonProgress()
 const state={step:0,value:3,op:'>',passed:false,mp:null,busy:false}
 const tasks=[
  ['Заправь ракету','Для взлёта нужно ровно 5 единиц топлива. Измени число рядом с <code>fuel</code> и запусти код.','В переменной fuel хранится запас топлива. Было 3, добавь ещё 2. Знак = записывает новое число в переменную.'],
@@ -118,6 +147,7 @@ async function run(){
    feedback(ok?'good':'oops','Python вывел '+stars,ok?'Три витка, три звезды. Цикл выполнил команду три раза.':stars<3?'Мало витков. Добавь ещё '+(3-stars)+' и запусти программу.':'Нужно ровно три звезды. Попробуй меньше повторов.')
   }
   state.passed=ok;refresh()
+  trackLesson(ok?['fuel','launch','finish'][step]:'run')
   if(!ok){const s=$('#scene');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
  }catch{feedback('oops','Программа не завершилась','Обнови страницу и попробуй снова.')}
  finally{state.busy=false;$('#run').disabled=false}
@@ -146,6 +176,7 @@ $$('[data-test]').forEach(btn=>btn.onclick=async()=>{
  $$('[data-test]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
  const check=op=>{mp.runPython('check = "Взлёт!" if '+n+' '+op+' 5 else "Ждём"');return mp.globals.get('check')}
  const before=check('>'),after=check('>=')
+ trackLesson('ai')
  $('#compare').textContent=n+' > 5 → «'+before+'». '+n+' >= 5 → «'+after+'». '+(before!==after?'Ошибка найдена! Условия расходятся при равенстве.':'Ответы совпадают. А что произойдёт ровно на границе?')
 })
 begin(0)
