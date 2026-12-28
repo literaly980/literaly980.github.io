@@ -12,6 +12,9 @@
 <p id="cloud">Локальный дневник · доступ с других устройств через админку</p><button id="merge" hidden>Объединить обе версии</button>
 
 <a id="office" hidden href="http://127.0.0.1:39624/#admin" rel="noreferrer" target="_blank">Работа и заработок ↗</a><header><h1>Дневник<i>.</i></h1><button class="hot" id="add">＋ Добавить запись</button></header>
+<button id="rewind" type="button"><span>REFLECTION <em>WRAPPED</em></span><strong>Мои итоги ↗</strong></button>
+<link rel="stylesheet" href="wrapped.css">
+
 <div class="line"><p id="total"></p><div id="graph" aria-label="Распределение оценок от 1 до 10"></div></div>
 <div class="tools"><div id="tabs"></div><input id="find" placeholder="Поиск по названию и рецензии" aria-label="Поиск"><select id="sort" aria-label="Порядок"><option>По дате</option><option>По оценке</option><option>Часы Steam</option><option>Без оценки</option></select></div>
 <p role="status" id="msg"></p><div id="shelf"></div>
@@ -24,4 +27,4 @@
 <div id="choices"></div><small>Поиск по названию · Cinemeta и Steam</small><label>Статус<select id="stage"></select></label><div class="line"><label>Оценка<select id="score"></select></label><label>Дата<input type="date" id="date"></label></div>
 <label>Моя рецензия<textarea rows="4" maxlength="8000" id="review" placeholder="Что запомнилось?"></textarea></label>
 <div class="line"><button type="button" id="remove">Удалить</button><button class="hot">Сохранить</button></div><span id="err"></span></form></dialog>
-<script src="diary.js?v=85"></script><script src="sync.js?v=85"></script><script defer src="visits.js"></script></html>
+<script src="diary.js?v=85"></script><script src="sync.js?v=85"></script><script defer src="wrapped.js"></script><script defer src="visits.js"></script></html>
