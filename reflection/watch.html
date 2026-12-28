@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://images.metahub.space">
 <link rel="preconnect" href="https://static.tvmaze.com">
 <link rel="preconnect" href="https://www.vidy.st">
-<link rel="stylesheet" href="cinema.css?v=2">
-<script src="cinema.js?v=2" defer></script>
+<link rel="stylesheet" href="cinema.css?v=3">
+<script src="cinema.js?v=3" defer></script>
 <script src="watch.js?v=2" defer></script>
 </head>
 <body class="rfScreen">
@@ -59,6 +59,7 @@
     <div class="sliderControls"><button id="leftEp" aria-label="Предыдущие серии">‹</button><button id="rightEp" aria-label="Следующие серии">›</button></div>
    </div>
    <div id="rail"></div>
+   <a id="rateSeries" class="reviewLink" href="./larp.html"><span>☆</span> Оценить сериал и написать рецензию</a>
   </section>
  <details id="marks">
  <summary>Моя отметка и видимость</summary>
@@ -95,7 +96,7 @@
    <div id="stage"></div>
    <div id="waiting" hidden><span></span><strong>Открываю серию</strong></div>
   </div>
-  <div id="endCard" hidden><strong id="endText"></strong><button id="endNext">▶ Следующая серия</button><button id="endClose">К сериалам</button></div>
+  <div id="endCard" hidden><strong id="endText"></strong><button id="endNext">▶ Следующая серия</button><a class="reviewLink" id="endReview" href="./larp.html">☆ Оценить сериал</a><button id="endClose">К сериалам</button></div>
   <div class="playerBottom"><span id="playerStatus" role="status"></span><select id="nap" aria-label="Таймер сна"><option value="0">Таймер сна</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="45">45 мин</option><option value="60">60 мин</option></select><button id="restart">С начала</button><button id="retry">Повторить</button></div>
  </dialog>
 </section>

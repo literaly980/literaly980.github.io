@@ -110,6 +110,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked}
      setPic(logo,'https://images.metahub.space/logo/medium/'+x.art+'/img')
      $('title').textContent=x.title
      $('seriesName').textContent=x.title
+     $('rateSeries').href=$('endReview').href='./larp.html#rate='+x.id
      $('year').textContent=data.year
      $('seasons').textContent=x.counts.length+' сезонов'
      $('genre').textContent=data.genre

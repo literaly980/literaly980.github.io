@@ -188,3 +188,9 @@ body.rfScreen{--gutter:5vw}
 #waiting strong{font:500 14px Arial;color:#ddd}
 @keyframes waiting{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#waiting span{animation:none}}
+
+.rfScreen a.reviewLink{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#dedee1;font-size:15px;line-height:1.28;font-weight:600}
+.rfScreen .reviewLink span{color:#ff5943;font:26px/1 Arial}
+.rfScreen a.reviewLink:hover{color:#ff775e}
+.rfScreen #endReview{margin-top:5px}
+@media(max-width:390px){.rfScreen a.reviewLink{font-size:14px}}

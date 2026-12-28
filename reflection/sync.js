@@ -55,6 +55,7 @@ async function sync(){
   if(plain===localStorage.getItem(key))localStorage.removeItem(dirtyKey)
  }
  notice.textContent=localStorage.getItem(dirtyKey)?'Ожидает отправки':'Синхронизировано · '+new Date().toLocaleTimeString('ru')
+ if(location.hash.startsWith('#rate=')&&!localStorage.getItem(dirtyKey))await openCinemaReview()
  }catch{notice.textContent='Локальная копия · повтор через 15 секунд'}finally{syncBusy=false}
 }
 $('disconnect').onclick=()=>{if(confirm('Убрать доступ и локальную копию с этого устройства? Сначала сохрани JSON, если есть неотправленные изменения.')){for(const k of [ownerKey,key,revKey,dirtyKey,'rfPrevious','rfTvDraft.sop','rfTvDraft.dead'])localStorage.removeItem(k);location.reload()}}
@@ -105,3 +106,31 @@ async function fillPoster(r){
 }
 
 draw()
+
+// Offer a review only after a successful owner sync. Opening the form never saves it.
+async function openCinemaReview(){
+ const id=location.hash.match(/^#rate=(sop|dead)$/)?.[1]
+ if(!id||dialog.open||locked||!$('merge').hidden)return
+ const data=await request({watch:'load'})
+ const row=data.items.find(x=>x.id===id)
+ if(!row||dialog.open||locked||!localStorage.getItem(ownerKey)||location.hash!=='#rate='+id)return
+ const names=id==='sop'?['клан сопрано','сопрано','the sopranos']:['ходячие мертвецы','the walking dead']
+ const existing=list.findIndex(v=>v.kind===1&&(names.includes(v.name.toLowerCase().trim())||v.poster?.[0]?.includes('/'+row.art+'/')))
+ history.replaceState(null,'',location.pathname+location.search)
+ openEntry(existing)
+ if(existing<0){
+   $('name').value=row.title
+   $('kind').selectedIndex=1
+   const season=row.counts.length,episode=row.counts[season-1]
+   const end=row.bookmarks[season+'.'+episode]
+   stages(end?.duration&&end.seconds>=end.duration-1?2:1)
+ }
+ if(!selected)selected=['https://images.metahub.space/poster/small/'+row.art+'/img','']
+ if(selected[0]){
+   const cover=img(...selected)
+   cover.alt=row.title;cover.width=61;cover.height=88
+   $('choices').append(cover)
+ }
+ $('caption').textContent=existing<0?'Оценить сериал':'Моя рецензия'
+ $('score').focus()
+}
