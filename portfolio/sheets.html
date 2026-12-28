@@ -1,0 +1,48 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сводка заказов · Богдан Медведев</title>
+<style>body{margin:6vh auto;padding:0 6%;max-width:760px;background:#102234;color:#f6fafc;font:17px/1.5 system-ui}a,b{color:#8ce4c7}textarea,pre{box-sizing:border-box;width:100%;padding:16px;border:0;border-radius:12px;background:#1f394f;color:white;font:16px/1.55 monospace;overflow:auto}h1{line-height:1.1}#out{color:#172739;background:#acedd4;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<a href="./">Богдан Медведев / Автоматизация</a><h1>Сводка заказов</h1><p>Измени строки, чтобы пересчитать выручку по категориям. Формат строки — номер заказа, категория и сумма через точку с запятой. Данные остаются в браузере.</p>
+<textarea id="rows" rows="5" aria-label="Заказы">101;Боты;3000
+102;Сайты;490,50
+101;Боты;3000
+103;Сайты;
+104;Сайты;500</textarea><pre id="out" aria-live="polite"></pre>
+<p>Учитывается первая корректная строка каждого номера. Пустая сумма или сумма меньше нуля считается ошибкой.</p>
+<details><summary>Посмотреть код Google Apps Script</summary><p>В Google Таблицах добавь лист «Заказы» с заголовками в первой строке и данными в колонках A–C. Запусти buildReport в редакторе Apps Script. Отчёт создаётся на новом листе.</p><pre id="code"></pre></details>
+<script id="gas">function summarize(rows) {
+  const ids = new Set(), totals = new Map();
+  let duplicates = 0, invalid = 0;
+  for (const [rawId, rawCategory, rawAmount] of rows) {
+    const id = String(rawId ?? '').trim();
+    const category = String(rawCategory ?? '').trim();
+    const amount = String(rawAmount ?? '').trim().replace(',', '.');
+    if (!id || !category || !/^\d{1,8}(\.\d{1,2})?$/.test(amount)) {
+      invalid++;
+      continue;
+    }
+    if (ids.has(id)) { duplicates++; continue; }
+    ids.add(id);
+    const group = totals.get(category) || [0, 0];
+    group[0]++;
+    group[1] += Math.round(Number(amount) * 100);
+    totals.set(category, group);
+  }
+  return {duplicates, invalid, rows: Array.from(totals, ([name,[count,cents]]) =>
+    [name.startsWith('=') ? "'" + name : name, count, cents / 100])};
+}
+
+// Google Sheets · колонки A:C листа «Заказы» — ID, категория, сумма. Первая строка — заголовок.
+function buildReport() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const source = book.getSheetByName('Заказы');
+  if (!source) throw new Error('Создайте лист «Заказы»');
+  const data = source.getLastRow() < 2 ? [] : source.getRange(2,1,source.getLastRow()-1,3).getValues();
+  const result = summarize(data);
+  const output = [['Категория','Заказов','Сумма, ₽'], ...result.rows,
+    ['Дубли',result.duplicates,''],['Ошибки',result.invalid,'']];
+  book.insertSheet().getRange(1,1,output.length,3).setValues(output);
+}</script><script>
+const input=document.querySelector('textarea');
+document.querySelector('#code').textContent=document.querySelector('#gas').textContent;
+input.oninput=()=>{const r=summarize(input.value.split('\n').map(s=>s.split(';')));
+document.querySelector('#out').textContent=[...r.rows.map(([k,n,v])=>k+' · '+n+' шт. · '+v.toFixed(2)+' ₽'),'Дубли: '+r.duplicates+'   Ошибки: '+r.invalid].join('\n')};input.oninput()
+</script></html>
