@@ -1,11 +1,13 @@
 (()=>{
  const root=document.querySelector('#tracker'), form=root.querySelector('form'), result=root.querySelector('output'),buy=root.querySelector('#buy490')
+ const param=new URLSearchParams(location.search).get('src')
+ const source=['telegram','vk','portfolio'].includes(param)?param:'other'
  let checkout=''
  const sent=new Set(),track=event=>{
   if(location.hostname!=='literaly980.github.io'||new URLSearchParams(location.search).get('via')==='preview'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl||sent.has(event))return
   sent.add(event)
-  try{const key='t490_'+event;if(Date.now()-Number(sessionStorage.getItem(key))<1800000)return;sessionStorage.setItem(key,Date.now())}catch{}
-  fetch('https://khpet27.ru/job86/event',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',body:event,keepalive:true}).catch(()=>{})
+  try{const key='t490_'+source+'_'+event;if(Date.now()-Number(sessionStorage.getItem(key))<1800000)return;sessionStorage.setItem(key,Date.now())}catch{}
+  fetch('https://khpet27.ru/job86/event',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',body:source+':'+event,keepalive:true}).catch(()=>{})
  }
  const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
  function calc(){
