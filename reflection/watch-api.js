@@ -54,12 +54,14 @@
     frame.allowFullscreen=true
     frame.src='./watch.html?v=intro1'+(show==='now'?'':'&show='+show)
     panel.replaceChildren(frame)
-    panel.showModal()
+    if(window.rfSoundbar?.attach(panel,frame))panel.show()
+    else panel.showModal()
   }
   function closePanel(){
     if(!frame)return
     frame.remove();frame=null
     panel.close()
+    window.rfSoundbar?.detach()
     showNow()
   }
   function exitPanel(){
@@ -67,6 +69,9 @@
     if(fromClick)history.back()
     else history.replaceState(null,'',location.pathname)
   }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&panel.open&&panel.classList.contains('withSoundbar'))panel.oncancel(e)
+  })
   panel.oncancel=e=>{
     e.preventDefault()
     if(!frame)return

@@ -1,16 +1,16 @@
 @font-face{font-family:Archive;src:url('./archive.woff2') format('woff2');font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;color:#faf8f6;font:16px Arial;background:#0b0b0e}
-button,input{font:inherit}
+body:not(:has(#rfArchive)){margin:0;color:#faf8f6;font:16px Arial;background:#0b0b0e}
+#musicRoom button,#musicRoom input{font:inherit}
 #mLoading{max-width:740px;margin:10vh auto;padding:24px}
 #mLoading a{color:#fff}
 #mRetry{cursor:pointer;background:#ff5636;border:0;border-radius:12px;padding:12px 20px}
-[hidden]{display:none!important}
+#musicRoom [hidden],#musicRoom[hidden],#mLoading[hidden],#musicAccess[hidden]{display:none!important}
 #musicAccess{font:14px/1.5 Arial;color:#ff917b}
 .mSignal{background:#ff4a2d;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:40px}
 .mSignal i{background:#171315;width:2px;height:8px}
 .mSignal i:nth-child(2){height:16px}.mSignal i:nth-child(3){height:24px}.mSignal i:nth-child(4){height:12px}
-html:has(#musicRoom[open]){overflow:hidden}
+html:has(#musicRoom[open]:not(.mFold)){overflow:hidden}
 #musicRoom{--accent:#ff5639;--muted:#a19fa7;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;color:#f8f6f1;padding:0;border:0;border-radius:0;margin:0;font:16px/1.35 Arial,sans-serif;background:radial-gradient(ellipse 66% 40% at 20% 5%,#281b1b66,transparent),#0b0b0e;color-scheme:dark;scrollbar-color:#39393f #0b0b0e}
 #musicRoom[data-mode=focus]{--accent:#b0a7ff;background:radial-gradient(ellipse 60% 43% at 75% 4%,#30296a55,transparent),#0b0b0e}
 #musicRoom::backdrop{background:#0b0b0e}

@@ -1,0 +1,79 @@
+/* The record sleeve and scrub line carry the track colour into the archive. */
+:root{--rf-bottom:max(10px,env(safe-area-inset-bottom));--rf-rail:calc(94px + var(--rf-bottom));--rf-pad:0px}
+:root.hasRfMini{--rf-pad:var(--rf-rail);scroll-padding-bottom:var(--rf-pad)}
+:root.hasRfVideo{--rf-pad:calc(var(--rf-rail) + 211px)}
+#rfArchive{display:contents}
+#rfArchive[hidden],#rfMini[hidden],#mLoading[hidden]{display:none!important}
+body:has(#rfArchive:not([hidden])){padding-bottom:var(--rf-pad)}
+body:has(#rfArchive[hidden]){background:#0b0b0e}
+#mLoading:not([hidden]){color:white;background:#0b0b0e}
+#musicRoom #mTransport button,#musicRoom input,#musicRoom a,#musicRoom button{font-family:Arial,sans-serif}
+#musicRoom input[type=range]{padding:0;border:none}
+#musicRoom #mSeek input{min-width:0}
+#musicRoom .mTop a:hover{color:#ff6445}
+#musicRoom #mList button{max-width:100%}
+#musicRoom #mToast{bottom:calc(18px + env(safe-area-inset-bottom) + var(--rf-pad))}
+#musicRoom[aria-busy=true] .mTop a:last-child{cursor:progress;opacity:.65}
+#musicRoom .mLibrary{padding-bottom:var(--rf-pad)}
+#musicRoom[open].mFold:not(.mVideoDock){display:none}
+#musicRoom[open].mFold.mVideoDock,
+#musicRoom[open].mFold.mVideoDock :is(.mShell,.mBody,.mDeck){display:contents;animation:none}
+#musicRoom.mFold.mVideoDock .mShell>:not(.mBody),
+#musicRoom.mFold.mVideoDock .mBody>:not(.mDeck),
+#musicRoom.mFold.mVideoDock .mDeck>:not(#mVideo){display:none}
+#musicRoom.mVideoDock #mVideo{display:block;position:fixed;bottom:calc(var(--rf-rail) - 5px);height:200px;width:min(356px,calc(100vw - 20px));min-height:200px;left:50%;transform:translateX(-50%);z-index:601;background:black;box-shadow:0 6px 26px #0007}
+#seriesPanel.withSoundbar[open]{position:fixed;inset:0;z-index:500;max-height:100dvh;height:100dvh;box-sizing:border-box;padding-bottom:var(--rf-pad);background:#090a0d}
+#seriesPanel.withSoundbar[open]:has(iframe){width:100vw}
+#rfMini{
+ position:fixed;z-index:602;bottom:var(--rf-bottom);left:50%;translate:-50% 0;
+ width:min(566px,calc(100% - 24px));height:79px;padding:5px 8px 11px 11px;
+ border:1px solid #ffffff2e;border-radius:20px;box-shadow:0 9px 28px #0009,0 1px 5px #0008;
+ background:linear-gradient(112deg,#22242b,#15161b 75%);color:#fff;
+ display:flex;align-items:center;gap:4px;box-sizing:border-box;font:15px/1.1 Arial,sans-serif;
+}
+#rfMini *{box-sizing:border-box}
+#rfMini button{border:0;box-shadow:none;padding:0;display:grid;place-items:center;min-height:44px;width:44px;min-width:0;flex:none;cursor:pointer;background:none;color:inherit;border-radius:50%;touch-action:manipulation;transition:background .16s,transform .15s}
+#rfMini button:disabled{opacity:.33;cursor:default}
+#rfMini button:active{transform:scale(.94)}
+#rfMini button svg{width:21px;height:21px}
+#rfMini .rfPlay{color:#17171b;background:#fffcf6;width:42px}
+#rfMini .rfEnd{color:#b9bac3;width:40px}
+#rfMini .rfEnd svg{width:18px}
+#rfMini .rfExpand{display:flex;flex:1;align-items:center;gap:12px;text-align:left;border-radius:10px}
+#rfMini .rfByline{display:flex;flex-direction:column;min-width:0;gap:4px;flex:1}
+#rfMini :is(strong,small){display:block;font:700 15px/1.17 Arial;letter-spacing:-.02em;color:white;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:100%;text-transform:none}
+#rfMini small{font-size:13px;font-weight:400;color:#bbbcc3}
+#rfMini .rfSleeve{position:relative;overflow:hidden;width:46px;aspect-ratio:1;border-radius:10px;display:grid;place-items:center;flex:none;background:radial-gradient(ellipse at 75% 100%,hsl(var(--h) 91% 56%),transparent 86%),linear-gradient(135deg,#05050a,hsl(var(--h) 75% 27%))}
+#rfMini .rfSleeve svg{width:93%;height:100%;fill:white}
+#rfMini input{appearance:none;position:absolute;left:15px;bottom:0;height:18px;width:calc(100% - 30px);margin:0;padding:0;border:0;border-radius:0;background:linear-gradient(to right,#ff5432 var(--pos),#ffffff36 var(--pos)) center / 100% 3px no-repeat;cursor:pointer;touch-action:pan-y}
+#rfMini input::-webkit-slider-thumb{appearance:none;width:8px;height:8px;border-radius:50%;background:#ff5432}
+#rfMini input::-moz-range-thumb{width:8px;height:8px;border:0;border-radius:50%;background:#ff5432}
+#rfMini button:focus-visible,#rfMini input:focus-visible{outline:2px solid #ff785b;outline-offset:1px}
+#rfMini input:disabled{opacity:.5;cursor:default}
+@media(hover:hover){
+ #rfMini button:not(.rfExpand,.rfPlay,:disabled):hover{background:#ffffff17}
+ #rfMini .rfPlay:hover{background:#ff6546}
+ #rfMini .rfExpand:hover strong{color:#ff8267}
+ #rfMini input:hover{background-size:100% 5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #rfMini{animation:rfMiniIn .26s cubic-bezier(.16,1,.3,1)}
+ #rfMini.playing .rfSleeve rect{transform-origin:center;animation:rfMiniBars .65s ease-in-out infinite alternate;animation-delay:var(--delay)}
+ @keyframes rfMiniIn{from{transform:translateY(12px);opacity:0}}
+ @keyframes rfMiniBars{to{transform:scaleY(.38)}}
+}
+@media(max-width:520px){
+ #rfMini{padding:4px 4px 11px 8px;width:calc(100% - 16px);height:76px;gap:0;border-radius:17px}
+ #rfMini .rfExpand{gap:9px}
+ #rfMini .rfSleeve{width:41px}
+ #rfMini strong{font-size:14px}
+ #rfMini small{font-size:12px}
+ #rfMini .rfPlay{width:40px;min-height:40px}
+ #rfMini .rfEnd{width:37px}
+ #rfMini input{left:12px;width:calc(100% - 24px)}
+}
+@media(max-width:359px){
+ #rfMini button:not(.rfExpand,.rfPlay){width:35px}
+ #rfMini .rfExpand{gap:6px}
+ #rfMini .rfSleeve{width:36px}
+}

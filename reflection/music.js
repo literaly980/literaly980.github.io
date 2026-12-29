@@ -37,6 +37,7 @@
   const audioOrigin='https://khpet27.ru/drop/diary'
   let discovery=true, uploading=null, rotations={}, pendingRemove=''
   const yt = 'https://www.youtube.com'
+  const isMusic=()=>location.pathname.endsWith('/music.html')
   const active = () => room.open && (guest || (account && account===getKey()))
   const group = () => lib.modes.find(x=>x.id===mode)
   const notice = text => { access.textContent=text; access.hidden=!text }
@@ -63,6 +64,7 @@
   }
   function lock() {
     leave()
+    if(!isMusic())return
     location.replace('./music.html?public')
   }
   async function channel(action){
@@ -174,6 +176,7 @@
   }
   const sizeOf=t=>(t.bytes/1048576).toFixed(1).replace('.',',')
   function deck(){
+    dock.paint()
     const t=lib.tracks[current]
     find('mSeek').hidden=!player?.native
     if(!t){
@@ -294,6 +297,7 @@
       }
     }else player.frame.remove()
     player=null
+    if(!switched)dock.paint()
   }
   function help(text) {
     const el=find('mHelp')
@@ -305,6 +309,7 @@
   }
   function cmd(p,func,...args){post(p,{event:'command',func,args})}
   function playNative(p) {
+    if(dock.blocked())return
     media.play().catch(e=>{
       if(player===p && e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
     })
@@ -318,7 +323,7 @@
     slider.style.setProperty('--pos',(sec/media.duration*100)+'%')
     seek.firstElementChild.textContent=time(Math.floor(sec))
     seek.lastElementChild.textContent=time(Math.floor(media.duration))
-    player.seconds=sec;player.duration=media.duration
+    player.seconds=sec;player.duration=media.duration;dock.time(sec,media.duration)
     if(player.playing && Math.abs(sec-(player.sent||0))>=10)persistProgress()
     if(navigator.mediaSession?.setPositionState){
       try{navigator.mediaSession.setPositionState({duration:media.duration,position:Math.min(sec,media.duration),playbackRate:media.playbackRate})}catch{}
@@ -376,7 +381,7 @@
     }
     media.src=audioOrigin+track.audio
     playNative(p)
-    if(innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+    if(isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
   }
   async function removeFile(id){
     if(!active()||!lib.tracks[id]?.audio)return
@@ -456,7 +461,7 @@
     }
   }
   function start(id, from, zero=false) {
-    if(!active() || !lib.tracks[id])return
+    if(!active() || !lib.tracks[id] || dock.blocked())return
     stop(current!==id)
     current=id
     if(from?.includes(id))queue=[...from]
@@ -481,13 +486,16 @@
       if(!p.ready){p.failed=true;deck()}
       if(!p.started)help(p.ready?'Нажми ▶ в окне YouTube. Если ролик недоступен, открой его по ссылке ниже.':'Плеер не ответил. Открой трек на YouTube или повтори попытку.')
     },12000)
-    if(innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+    if(isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+  }
+  function nextFresh(){
+    return queue.slice(queue.indexOf(current)+1).find(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x))
   }
   function move(dir){
     if(!queue.length)return
     const at=queue.indexOf(current)
     if(discovery&&dir>0){
-      const id=queue.slice(at+1).find(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x))
+      const id=nextFresh()
       if(id)return start(id)
       return help('Все новые треки в этой очереди закончились. Выбери другую подборку или открой «Все треки».')
     }
@@ -495,6 +503,7 @@
     start(queue[(at+dir+queue.length)%queue.length])
   }
   function toggle(){
+    if(dock.blocked())return
     if(!player&&discovery&&!queue.length){
       showTab('queue')
       return help('Ты всё послушал. Выбери трек из списка, чтобы повторить его.')
@@ -509,6 +518,11 @@
     cmd(player,player.playing?'pauseVideo':'playVideo')
   }
   function state(p,n){
+    if(n===1&&dock.blocked()){
+      if(p.native)media.pause()
+      else cmd(p,'pauseVideo')
+      return
+    }
     if(n===p.state)return
     if(p.playing){
       p.heard=elapsed(p);p.since=null
@@ -569,7 +583,7 @@
     if(m.event==='infoDelivery'||m.event==='initialDelivery'){
       if(Number.isFinite(m.info?.currentTime) && p.state!==0) {
         if(Number.isFinite(m.info.duration))p.duration=m.info.duration
-        p.seconds=m.info.currentTime
+        p.seconds=m.info.currentTime;dock.time(p.seconds,p.duration)
         if(p.playing && Math.abs(p.seconds-(p.sent||0))>=15)persistProgress(p)
       }
       if(Number.isInteger(m.info?.playerState))state(p,m.info.playerState)
@@ -791,11 +805,12 @@
       }
       modes();deck();list(true)
       room.hidden=false;room.open=true;room.setAttribute('open','')
+      dock.ready()
       document.getElementById('mLoading').hidden=true
       room.scrollTop=0
       broadcast(lib.live)
-      if(chosen||hash.has('mix'))find('mDeck').scrollIntoView({block:'start'})
-      else if(hash.has('saved')&&lib.saved.length)find('mTabs').scrollIntoView({block:'start'})
+      if(isMusic()&&(chosen||hash.has('mix')))find('mDeck').scrollIntoView({block:'start'})
+      else if(isMusic()&&hash.has('saved')&&lib.saved.length)find('mTabs').scrollIntoView({block:'start'})
       refresh(true)
     }catch(e){
       if(g!==generation)return
@@ -804,17 +819,43 @@
       else notice('Музыка временно недоступна. Проверь соединение и открой раздел ещё раз.')
     }finally{if(g===generation)opening=false}
   }
-  addEventListener('hashchange',()=>{
+  function pick(hash){
     if(!active())return
-    if(!guest&&location.hash==='#saved'){
+    const params=new URLSearchParams(hash.slice(1))
+    if(params.has('saved')&&!guest){
       showTab('saved')
       find('mTabs').scrollIntoView({block:'start'})
-    }else if(location.hash.startsWith('#track=')||location.hash.startsWith('#mix=')){
-      leave();open()
+      return
     }
+    const id=params.get('track'),mix=params.get('mix')
+    if(id&&Object.hasOwn(lib.tracks,id)){
+      mode=lib.tracks[id].mode
+      if(id!==current||!player){
+        discovery=true
+        showTab('radio')
+        start(id,[id,...freshOrder().filter(x=>x!==id)])
+      }
+    }else if(mix&&lib.modes.some(m=>m.id===mix)){
+      mode=mix
+      if(!player)prep()
+      modes();deck();showTab('radio')
+    }
+    if(player||mix)find('mDeck').scrollIntoView({block:'start'})
+  }
+  const dock=window.RfDock({
+    room,media,icon,waveArt,time,open,pick,preview,active,isMusic,
+    track:()=>lib?.tracks[current],id:()=>current,player:()=>player,
+    canStep:dir=>discovery?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1,
+    toggle,move,stop:()=>{stop();deck();list()},
+    pause:p=>p.native?media.pause():cmd(p,'pauseVideo'),
+    resume:p=>p.native?playNative(p):cmd(p,'playVideo'),
+    seek:val=>{if(player?.native)media.currentTime=val;else if(player?.ready)cmd(player,'seekTo',val,true)}
+  })
+  addEventListener('hashchange',e=>{
+    if(isMusic()&&new URL(e.oldURL).pathname===location.pathname&&location.hash)pick(location.hash)
   })
   retry.onclick=open
-  addEventListener('storage',e=>{if(e.key===ownerKey||!e.key){leave();location.reload()}})
+  addEventListener('storage',e=>{if((e.key===ownerKey||!e.key)&&room.open){leave();location.reload()}})
   setInterval(()=>{if(player?.playing&&active())pulse(player,'beat')},11000)
   setInterval(onAir,12000)
   addEventListener('online',()=>refresh(true))
@@ -828,6 +869,6 @@
     }
   })
   addEventListener('pagehide',()=>{if(room.open)stop()})
-  addEventListener('pageshow',e=>{if(e.persisted&&room.open){leave();open()}})
-  open()
+  addEventListener('pageshow',e=>{if(e.persisted&&room.open){deck();list();dock.ready()}})
+  if(isMusic())open()
 })()
