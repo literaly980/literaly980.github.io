@@ -181,8 +181,8 @@ window.RfDock = function(api){
     const content=doc.getElementById('rfArchive')
     if(!content)throw Error('archive')
     const style=doc.querySelector('style')
-    const scripts=['diary','sync','watch-api','portals','download','hub','office','visits']
-    const styles=['watch','library','owner','hub']
+    const scripts=['diary','sync','watch-api','portals','download','hub','rank','picks','office','visits']
+    const styles=['watch','library','owner','hub','picks']
     const assets=Array.from(doc.querySelectorAll('script[src],link[rel=stylesheet]'),tag=>
       new URL(tag.getAttribute('src')||tag.getAttribute('href'),base))
     const asset=name=>{

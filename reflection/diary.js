@@ -82,6 +82,7 @@ document.querySelector('form').onsubmit=e=>{
  e.preventDefault();const r={...list[editing],poster:selected,name:$('name').value.trim(),kind:$('kind').selectedIndex,stage:$('stage').selectedIndex,score:+$('score').value,date:$('date').value,review:$('review').value.trim()}
  r.played=r.stage===3
  if(r.played)r.stage=1
+ if(r.kind!==list[editing]?.kind||r.name!==list[editing]?.name){delete r.pickTags;delete r.pickId}
  if(r.kind!==2||r.name!==list[editing]?.name){delete r.minutes;delete r.steam}
  if(!r.name){$('err').textContent='Введи название';return}
  stageFilter=-1

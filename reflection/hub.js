@@ -185,6 +185,7 @@
     sop:['сопрано','клан сопрано','the sopranos'],
     dead:['ходячие мертвецы','the walking dead']
   }
+  window.addEventListener('rf-taste',renderRatings)
   function renderRatings(){
     if(ratings.hidden)return
     const rows=$('rateRows')
@@ -242,7 +243,7 @@
     const scoresHere=office?window.RfTrackScores?.()||[]:[]
     for(const rec of [...list,...guestTitles,...scoresHere].filter(x=>!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
     $('rateSummary').textContent=RfFeeling.summary(scores)
-    if(!rows.childElementCount)rows.textContent=term?'Совпадений нет':rateKind==='3'?'Оцени трек в плеере. Оценки музыки видны на этом устройстве.':'В этой категории пока нет записей.'
+    if(!rows.childElementCount)rows.textContent=term?'Совпадений нет':rateKind==='3'?'Оцени трек в плеере. Оценка появится на всех подключённых устройствах.':'В этой категории пока нет записей.'
   }
   // Only the recent public response may be reused by the guest player.
   RfTV.publicSearchCatalog=id=>{
@@ -315,6 +316,7 @@
       if(!q||q.split(/\s+/).every(w=>fold([name,sub,terms].join(' ')).includes(w)))
         result.push({name,sub,fn})
     }
+    if(office)add('Для тебя','Рекомендации',()=>{go('library');dispatchEvent(new Event('rf-picks'))},'рекомендации подборка похожее что посмотреть')
     if(!q){
       add('Сейчас смотрю','Сериалы',()=>go('watch'))
       add('Оценки','Все рецензии',()=>go('ratings'))

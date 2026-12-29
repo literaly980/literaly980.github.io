@@ -1,0 +1,96 @@
+/* Reflection / personal shelf */
+#for-you[hidden],#for-you [hidden],#toPicks[hidden],#rfArchive:not([data-view=library]) :is(#toPicks,#for-you){display:none!important}
+.hubHead #toPicks{min-height:44px;background:#19191ed9;color:#fff;border-radius:12px;padding:10px 15px;font:700 15px Arial,sans-serif;white-space:nowrap;letter-spacing:-.03em}
+#toPicks span,#pickHeading i{color:#ff5736;font-style:normal}
+.hubHead #toPicks:hover{background:#373338}
+#for-you{position:relative;scroll-margin-top:24px;padding-top:clamp(23px,3vw,42px);margin-bottom:40px;outline:none}
+#for-you .picksHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pickHeading{font:bold clamp(36px,4.2vw,58px)/1 Arial,sans-serif;letter-spacing:-.065em;margin:0;color:#fffcf6}
+#for-you :is(button,a),#pickDetail :is(button,a){cursor:pointer;touch-action:manipulation;transition:background .18s,color .18s,transform .28s;text-decoration:none}
+#for-you svg,#pickDetail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#newPicks{border:none;background:none;display:flex;align-items:center;gap:9px;color:#ff6546;padding:10px 0 10px 9px;min-height:44px;font:700 16px Arial,sans-serif}
+#newPicks:hover{color:white}
+#pickFilters{display:flex;gap:5px;margin:20px 0 24px}
+#pickFilters button{background:transparent;padding:0 16px;color:#b5b4bb;font:bold 15px Arial,sans-serif;border:0;border-radius:28px;min-height:42px}
+#pickFilters button[aria-pressed=true]{color:#111116;background:#f8f6f1}
+#pickFilters button[aria-pressed=false]:hover{color:white;background:#ffffff0b}
+#pickGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.5vw,20px)}
+.pickItem{position:relative;isolation:isolate;min-width:0;animation:rfSettle .42s both;animation-delay:var(--wait)}
+@keyframes rfSettle{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#pickGrid .pickMain{display:flex;flex-direction:column;align-items:stretch;width:100%;border:0;background:none;border-radius:18px;padding:0;text-align:left;overflow:visible}
+.pickCover{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:4/5;width:100%;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#824735,transparent 65%),#292327;box-shadow:0 0 0 1px #ffffff18;transition:box-shadow .3s,transform .4s}
+.pickCover img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:transform .65s cubic-bezier(.15,.55,.16,1),opacity .32s}
+.pickCover img.present{opacity:1}
+.pickCover:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#03040663,transparent 26%,transparent 86%,#09090a30);pointer-events:none}
+.pickMono{font:900 78px/1 Arial;color:#ffffff63;position:absolute}
+.pickItem:nth-child(2n) .pickCover{background:radial-gradient(ellipse at 68% 0,#3f5679,transparent 70%),#262233}
+.pickItem[data-kind="3"] .pickCover{background:#22202a}
+#pickGrid :is(.pickKind,.pickReason,.pickSub),#pickGrid .pickMain strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3bfc3;font:14px/1.35 Arial,sans-serif}
+#pickGrid .pickKind,#pickDetail small{margin:17px 0 6px;font:bold 12px/1.2 monospace;letter-spacing:.085em;text-transform:uppercase;color:#ff7152}
+#pickGrid .pickMain strong{font:700 clamp(19px,1.9vw,25px)/1.18 Arial,sans-serif;letter-spacing:-.045em;color:#fffcf9}
+#pickGrid .pickSub{margin-top:5px}
+#pickGrid .pickReason{margin-top:11px;color:#f1ece5;font-size:13px}
+#pickGrid :is(.pickAdd,.pickPlay,.pickDismiss),#pickDetail .pickExit{display:grid;place-items:center;padding:0;position:absolute;width:43px;height:43px;background:#0e0e12bf;border:1px solid #fff4;color:white;border-radius:50%;backdrop-filter:blur(10px)}
+#pickGrid :is(.pickAdd,.pickPlay){top:calc(100% - 166px);right:12px;font-size:0;background:#fffaf4;color:#101014;border:none}
+#pickGrid .pickItem{container-type:inline-size}
+@supports(width:1cqw){#pickGrid :is(.pickAdd,.pickPlay){top:calc(125cqw - 56px)}}
+#pickGrid .pickPlay{display:flex;align-items:center;justify-content:center}
+#for-you .pickPlay svg,#pickDetail .pickPlay svg{fill:currentColor;width:18px;height:18px}
+#pickGrid .pickDismiss,#pickDetail .pickExit{top:12px;right:12px;width:36px;height:36px}
+#pickGrid .pickDismiss svg{width:16px;height:16px}
+#pickGrid :is(.pickAdd,.pickPlay,.pickDismiss):hover{background:#ff5432;color:#fff;transform:scale(1.055)}
+#for-you :focus-visible,#pickDetail :focus-visible,#toPicks:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#pickHint,#retryPicks{margin:8px 0 18px;font:15px/1.45 Arial;color:#c0bdc4}
+#pickStatus:not(:empty){position:fixed;z-index:90;inset:auto 0 max(18px,calc(10px + env(safe-area-inset-bottom))) 0;margin:auto;display:flex;align-items:center;gap:10px;justify-content:space-between;width:max-content;max-width:92vw;border-radius:14px;background:#f8f5f0;color:#121216;font:bold 15px/1.35 Arial;padding:14px 18px;box-shadow:0 6px 40px #0006;overflow-wrap:anywhere}
+#pickStatus button{background:none;color:#a52a11;padding:8px;border:0}
+#pickDetail{background:#14151b;color:#fff9f3;max-height:90dvh;width:min(94vw,742px);max-width:94vw;border-radius:24px;border:1px solid #ffffff24;padding:0;overflow:auto}
+#pickDetail[open]{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center}
+#pickDetail::backdrop{background:#030408c7;backdrop-filter:blur(10px)}
+#pickDetail .pickExit{z-index:2}
+#pickDetail .pickCover{height:100%;aspect-ratio:auto;min-height:372px;border-radius:0}
+.pickDetailCopy{padding:40px 30px 24px}
+#pickDetail h2{color:white;font-size:clamp(26px,4.2vw,40px);letter-spacing:-.055em;line-height:1.03;margin:12px 0;overflow-wrap:anywhere}
+#pickDetail p{color:#dedee4;font-size:16px;line-height:1.42;overflow-wrap:anywhere}
+#pickDetail .pickWhy{color:#b4b1b8;font-size:14px}
+.pickActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:22px}
+#pickDetail .pickActions :is(a,button){min-height:44px;display:inline-flex;gap:5px;align-items:center;justify-content:center;background:#292a32;color:#fff;border:none;padding:0 13px;border-radius:12px;font:bold 15px Arial}
+#pickDetail .pickActions :is(.pickPlan,.pickPlay){background:#ff5636;color:#120c0a}
+#pickDetail .pickActions :is(a,button):hover{background:white;color:black}
+#pickDetail .pickPass{margin-top:10px;color:#c9c4c6;font-size:14px;background:none;border:0;min-height:40px;padding:0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .pickMain:hover .pickCover,.pickMain:focus-visible .pickCover{box-shadow:0 0 0 3px #0e0e13,0 0 0 5px white;transform:translateY(-3px)}
+ .pickMain:hover img,.pickMain:focus-visible img{transform:scale(1.055)}
+}
+@media(max-width:900px){
+ .hubHead #toPicks{font-size:13px;padding:8px}
+ #pickGrid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+}
+@media(max-width:560px){
+ #pickGrid .pickCover{border-radius:14px}
+ #pickFilters{gap:0;justify-content:space-between;margin:9px 0 16px}
+ #pickFilters button{font-size:clamp(11px,3.3vw,14px);padding:0 1.8vw;min-height:38px;letter-spacing:-.02em}
+ #newPicks{font-size:14px;gap:6px}
+ #pickGrid .pickMain strong{font-size:18px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+ #pickGrid .pickKind{font-size:10px;margin:12px 0 4px}
+ #pickGrid :is(.pickReason,.pickSub){font-size:12px;margin-top:4px}
+ #pickGrid .pickReason{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;color:#efe9e2}
+ #pickGrid :is(.pickAdd,.pickPlay){width:39px;height:39px;right:9px;top:calc(125cqw - 48px)}
+ #pickGrid .pickDismiss{right:9px;top:9px}
+ #pickDetail[open]{grid-template-columns:1fr}
+ #pickDetail .pickCover{min-height:0;height:clamp(120px,32dvh,310px)}
+ .pickDetailCopy{padding:20px 19px 10px}
+ #pickDetail .pickActions :is(button,a){font-size:14px;padding:0 10px}
+ #pickDetail .pickWhy{margin-bottom:0}
+}
+@media(max-width:370px){
+ .hubHead #toPicks{font-size:12px;padding-inline:5px}
+ #rfArchive[data-view=library] .hubHead #add{font-size:0}
+ #rfArchive[data-view=library] .hubHead #add:before{content:'＋ Запись';font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#for-you *,#pickDetail *{animation:none!important;transition:none!important}}
+
+
+#pickGrid .pickItem .pickCover img{object-position:center 42%}
+#pickGrid .pickItem[data-kind="3"] .pickCover img{object-position:center}
+#for-you:has(~ #rfMini:not([hidden])) #pickStatus:not(:empty),body:has(#rfMini:not([hidden])) #pickStatus:not(:empty){bottom:105px}
+@media(min-width:561px){#pickGrid .pickMain strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}}

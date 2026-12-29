@@ -326,26 +326,26 @@
   const canPause=p=>p?.playing||p?.waitingForNetwork||buffering(p)
   const transportStatus=p=>p?.waitingForNetwork?'Жду сеть':buffering(p)?'Загрузка…':''
   // Music scores are kept on this device, separately from the synced movie journal.
-  const scoreKey='rfTrackScores1'
-  function musicScores(){
-    try{
-      const data=JSON.parse(localStorage.getItem(scoreKey)||'[]')
-      return data.filter(r=>typeof r.name==='string'&&typeof r.id==='string'&&r.kind===3&&Number.isInteger(r.score)&&r.score>0&&r.score<=10)
-    }catch{return []}
-  }
-  window.RfTrackScores=musicScores
   function rating(track,id){
-    const previous=musicScores().find(r=>r.id===id)?.score||0
-    return RfFeeling.group(previous,score=>{
-      const rows=musicScores().filter(r=>r.id!==id)
-      if(score)rows.unshift({id,score,kind:3,name:track.artist+' — '+track.title})
-      try{
-        localStorage.setItem(scoreKey,JSON.stringify(rows))
-        toast(score?'Оценка сохранена на устройстве':'Оценка удалена')
-        dispatchEvent(new Event('rf-draw'))
-      }catch{toast('Не удалось сохранить оценку. Проверь хранилище браузера.');return false}
-    },'Оценить трек на этом устройстве')
+    const previous=RfTaste.scores().find(r=>r.id===id)?.score||0
+    const box=RfFeeling.group(previous,score=>{
+      if(!RfTaste.rate(id,score,track.artist+' — '+track.title)){
+        toast('Не удалось записать оценку. Проверь вход и свободное место.')
+        return false
+      }
+    },'Оценить трек')
+    const status=document.createElement('small')
+    status.dataset.tasteState=''
+    status.textContent=RfTaste.state
+    return [box,status]
   }
+  addEventListener('rf-taste',()=>{
+    if(!guest&&active()&&find('mFeel')&&lib?.tracks[current]){
+      const index=[...find('mFeel').querySelectorAll('button')].indexOf(document.activeElement)
+      find('mFeel').replaceChildren(...rating(lib.tracks[current],current))
+      if(index>=0)find('mFeel').querySelectorAll('button')[index]?.focus({preventScroll:true})
+    }
+  })
   function deck(){
     dock.paint()
     sheet.draw()
@@ -368,7 +368,7 @@
     const p=lib.modes.find(m=>m.id===t.mode)
     find('mNow').innerHTML=`<div><span class="mKicker">${transportStatus(player)||(playing?'Сейчас играет':player?'Выбрано':escape(p.title))}</span>
        <strong>${escape(t.title)}</strong><span>${escape(t.artist)}${!player&&pos(current)?' · с '+time(pos(current)):''}</span></div>${savedBtn(current)}`
-    if(!guest)find('mFeel').replaceChildren(rating(t,current))
+    if(!guest)find('mFeel').replaceChildren(...rating(t,current))
     find('mTransport').innerHTML=button('shuffle','Перемешать очередь',icon('shuffle'))+
       button('prev','Предыдущий трек',icon('prev'))+
       button('toggle',playing?'Пауза':'Включить',icon(playing?'pause':'play',true),'mMain')+
@@ -1024,6 +1024,8 @@
       if(g!==generation||key!==getKey())return
       if(!data.modes?.length)throw Error()
       lib=data
+      if(!guest)await RfTaste.start()
+      if(g!==generation||key!==getKey())return
       account=key
       journey=readJourney()
       ensureTrack(lib.live)

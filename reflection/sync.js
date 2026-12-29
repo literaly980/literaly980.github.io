@@ -54,12 +54,14 @@ async function sync(){
   localStorage.setItem(revKey,r.rev)
   if(plain===localStorage.getItem(key))localStorage.removeItem(dirtyKey)
  }
+ const wasReady=isSynced
  isSynced=!localStorage.getItem(dirtyKey)
+ if(!wasReady&&isSynced)window.dispatchEvent(new Event('rf-ready'))
  notice.textContent=localStorage.getItem(dirtyKey)?'Ожидает отправки':'Синхронизировано · '+new Date().toLocaleTimeString('ru')
  if(location.hash.startsWith('#rate=')&&!localStorage.getItem(dirtyKey))await openCinemaReview()
  }catch{notice.textContent='Локальная копия · повтор через 15 секунд'}finally{syncBusy=false}
 }
-$('disconnect').onclick=()=>{if(confirm('Убрать доступ и локальную копию с этого устройства? Сначала сохрани JSON, если есть неотправленные изменения.')){for(const k of [ownerKey,key,revKey,dirtyKey,'rfPrevious','rfTvDraft.sop','rfTvDraft.dead'])localStorage.removeItem(k);location.reload()}}
+$('disconnect').onclick=()=>{if(confirm('Убрать доступ и локальную копию с этого устройства? Сначала сохрани JSON, если есть неотправленные изменения.')){for(const k of [ownerKey,key,revKey,dirtyKey,'rfTaste12','rfTrackScores1','rfPrevious','rfTvDraft.sop','rfTvDraft.dead'])localStorage.removeItem(k);location.reload()}}
 setInterval(sync,15000);document.addEventListener('visibilitychange',sync);window.addEventListener('online',sync)
 connect().catch(()=>notice.textContent='Не удалось подключить устройство')
 let seq=0,selected='',timer
@@ -133,5 +135,5 @@ async function openCinemaReview(){
    $('choices').append(cover)
  }
  $('caption').textContent=existing<0?'Оценить сериал':'Моя рецензия'
- $('score').focus()
+ $('feelEntry').querySelector('button').focus()
 }
