@@ -69,7 +69,7 @@ window.RfDock = function(api){
       bar.dataset.id=id
       const color=parseInt(id.slice(1,5),16)||19
       el('.rfSleeve').style.setProperty('--h',color%360+'deg')
-      el('.rfSleeve').innerHTML=api.waveArt(id)
+      el('.rfSleeve').innerHTML=api.album(id,t)
       el('strong').textContent=t.title
       el('.rfExpand').title=t.artist+' — '+t.title
     }

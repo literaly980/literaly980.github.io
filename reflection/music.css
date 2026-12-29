@@ -257,4 +257,38 @@ html:has(#musicRoom[open]:not(.mFold)){overflow:hidden}
  #musicRoom .mTop a.mLogo{font-size:21px}
 }
 
-#musicRoom #mNow .trackScore{display:block;color:#ffde84;background:#23252b;border:1px solid #ffffff24;font:600 14px Arial;padding:7px 10px;margin-top:8px;min-height:38px;cursor:pointer;border-radius:10px}
+/* The jacket and the same print in the queue, dock and live tile */
+#musicRoom #mVideo .mJacket{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;background:#151419;z-index:-1}
+#musicRoom #mVideo .mSleeve{position:relative;isolation:isolate;overflow:hidden}
+#musicRoom #mVideo .mSleeve:has(.mJacket){background:transparent}
+#musicRoom .mJacketFog{position:absolute;inset:-14%;filter:blur(21px) saturate(1.3);opacity:.69}
+#musicRoom .mJacketFog img,#musicRoom .mPrint img,#rfMini .rfSleeve .rfArt{width:100%;height:100%;object-fit:cover;display:block}
+#musicRoom .mJacket:after{content:'';position:absolute;inset:0;background:linear-gradient(116deg,#ffffff09,transparent 58%,#0002)}
+#musicRoom .mPrint,#musicRoom .mPressing{position:absolute;top:10%;height:78%;aspect-ratio:1;left:42%;transform:translateX(-50%);box-shadow:0 12px 30px #0007;border-radius:4px;overflow:hidden}
+#musicRoom .mPrint i{position:absolute;inset:0;border:1px solid #fff3;border-radius:inherit;background:linear-gradient(93deg,#fff1,transparent 2%,#0002 3%,#fff2 4%,transparent 6%,#fff1 47%,transparent 59%)}
+#musicRoom .mPressing{border-radius:50%;top:12%;height:74%;left:58%;border:1px solid #17171a;background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 1.3px 3px),conic-gradient(#101015,#50525a 14%,#101013 23%,#060609 48%,#51525b 63%,#17171b 74%,#0a0a11)}
+#musicRoom .mPressing:after{content:'';position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#131313 7%,#eadcc8 8% 10%,transparent 11%),linear-gradient(120deg,#ff4a30 60%,#efddbc 60%)}
+#musicRoom .isPlaying .mPressing{animation:mSpinPrint 7s linear infinite}
+@keyframes mSpinPrint{to{transform:translateX(-50%) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#musicRoom .isPlaying .mPressing{animation:none}}
+#musicRoom #mVideo .mNativeArt .mFileSource{bottom:6px;left:12px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:9px;color:#fffd;text-shadow:0 1px 5px #000}
+#musicRoom #mVideo :is(.mNativeArt,.mSleeve)>b{font-size:21px;left:13px;top:11px;color:white;text-shadow:0 1px 8px #0004}
+#musicRoom #mVolume{display:flex;align-items:center;margin:0 18px 6px 12px;gap:7px;min-height:44px}
+#musicRoom #mMute{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:none;color:white}
+#musicRoom #mMute svg{width:21px;height:21px}
+#musicRoom #mLevel{appearance:none;min-width:0;width:100%;height:42px;padding:0;margin:0;border:0;background:linear-gradient(90deg,#ff5939 var(--level),#ffffff36 var(--level)) center/100% 5px no-repeat;cursor:pointer;touch-action:pan-y}
+#musicRoom #mLevel::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 2px 6px #0007}
+#musicRoom #mLevel::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:white;border:0}
+#musicRoom #mPercent{font:600 13px monospace;text-align:right;width:5ch;color:#ddd;flex:none}
+#musicRoom #mFeel{padding:0 15px 14px}
+#musicRoom #mVolume[hidden],#musicRoom #mFeel[hidden],#score[hidden]{display:none}
+#feelEntry{margin:7px 0 13px}
+#musicRoom .rfFeeling,#feelEntry .rfFeeling{display:flex;align-items:stretch;gap:4px;padding:4px;border:1px solid #ffffff17;background:#0d0e12;border-radius:16px}
+#musicRoom .rfFeeling button,#feelEntry .rfFeeling button{flex:1;min-width:0;padding:0 2px;border-radius:12px;min-height:42px;text-align:center;font:700 14px Arial,sans-serif;background:none;color:#c7c7ce;border:0;cursor:pointer;transition:background .18s,color .18s}
+#musicRoom .rfFeeling button:hover,#feelEntry .rfFeeling button:hover{background:#ffffff18;color:white}
+#musicRoom .rfFeeling button[aria-pressed=true],#feelEntry .rfFeeling button[aria-pressed=true]{color:#111319;background:var(--tone,#ff846b)}
+.rfFeeling button:nth-child(2){--tone:#ffd37a}
+.rfFeeling button:nth-child(3){--tone:#8cede0}
+.rfFeeling button:focus-visible,#mLevel:focus-visible,#mMute:focus-visible{outline:2px solid white;outline-offset:1px}
+#musicRoom #mVideo .mNativeArt:before{display:none}
+#musicRoom #mFeel .rfFeeling button[aria-pressed=true]:hover{color:#111319}

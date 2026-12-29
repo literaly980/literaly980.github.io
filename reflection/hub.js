@@ -204,7 +204,7 @@
       const title=document.createElement('strong')
       title.textContent=name
       const mark=document.createElement('span')
-      mark.textContent=rec?.score?'★ '+rec.score+'/10':'Без оценки'
+      mark.textContent=RfFeeling.label(rec?.score||0)
       pane.append(title,mark)
       if(kind===3){
         const open=link('К треку ↗','./music.html#track='+encodeURIComponent(rec.id))
@@ -224,7 +224,7 @@
             if(poster?.startsWith('https://'))selected=[poster,'']
           }
           $('caption').textContent=rec?'Моя оценка':'Оценить сериал'
-          $('score').focus()
+          $('feelEntry').querySelector('[aria-pressed=true], button').focus()
         }
         pane.append(action)
       }
@@ -335,7 +335,7 @@
       for(const x of workRows)add(x.name,'Работа ↗',x.url,x.terms)
       for(const r of [...guestTitles,...list]){
         const type=['Фильм','Сериал','Игра'][r.kind]
-        add(r.name,type+(r.score?' · ★ '+r.score+'/10':''),()=>{
+        add(r.name,type+(r.score?' · '+RfFeeling.label(r.score):''),()=>{
           go(['movies','watch','games'][r.kind]);field.value=r.name;draw();jump($('libraryTop'))
         },r.review)
       }

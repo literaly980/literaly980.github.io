@@ -9,6 +9,9 @@
     try{return localStorage.getItem(ownerKey)}catch{return null}
   }
   const icons = {
+    loud:'M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8m3-11q7 7 0 14',
+    quiet:'M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8',
+    silent:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5',
     back: 'M20 12H4m7-7-7 7 7 7',
     play: 'M6 4l13 8-13 8Z',
     pause: 'M6 4h3v16H6zM15 4h3v16h-3z',
@@ -37,6 +40,73 @@
   const media=new Audio()
   media.crossOrigin='anonymous'
   media.preload='metadata'
+  const levelKey='rf-volume-1'
+  let loudness=65, lastLoudness=65, audioBus, gain
+  try{
+    const saved=JSON.parse(localStorage.getItem(levelKey))
+    if(Number.isInteger(saved?.level)&&saved.level>=0&&saved.level<=100)loudness=saved.level
+    if(saved?.last>0&&saved.last<=100)lastLoudness=Number(saved.last)
+  }catch{}
+  function drawLevel(){
+    const slider=find('mLevel')
+    if(!slider)return
+    slider.value=loudness
+    slider.setAttribute('aria-valuetext',loudness+'%')
+    slider.style.setProperty('--level',loudness+'%')
+    find('mPercent').textContent=loudness+'%'
+    const btn=find('mMute')
+    btn.setAttribute('aria-label',btn.title=loudness?'Выключить звук':'Вернуть звук')
+    btn.innerHTML=icon(!loudness?'silent':loudness>50?'loud':'quiet')
+  }
+  function applyNative(gesture){
+    media.muted=!loudness
+    if(!gain){
+      try{media.volume=loudness/100}catch{}
+      // iOS ignores media.volume. Route only native tracks through a gain node there.
+      const Context=window.AudioContext||window.webkitAudioContext
+      if(gesture&&Context&&media.volume===1&&loudness<100){
+        try{
+          audioBus=new Context()
+          const node=audioBus.createGain()
+          node.connect(audioBus.destination)
+          audioBus.createMediaElementSource(media).connect(node)
+          gain=node
+        }catch{audioBus?.close().catch(()=>{});audioBus=null}
+      }
+    }
+    if(gain){
+      gain.gain.setTargetAtTime(loudness/100,audioBus.currentTime,.015)
+      if(gesture&&audioBus.state!=='running')audioBus.resume().catch(()=>{})
+    }
+  }
+  function applyYT(p){
+    p.volumeAt=performance.now()
+    cmd(p,'setVolume',loudness)
+    cmd(p,loudness?'unMute':'mute')
+  }
+  function setLevel(value,fromYoutube=false){
+    loudness=Math.max(0,Math.min(100,Math.round(value)))
+    if(loudness)lastLoudness=loudness
+    drawLevel()
+    if(!fromYoutube){
+      if(player&&!player.native){if(player.ready)applyYT(player)}
+      else applyNative(!!player)
+    }
+    try{localStorage.setItem(levelKey,JSON.stringify({level:loudness,last:lastLoudness}))}catch{}
+  }
+  function album(id,t,small=false){
+    const src=t?.audio?RfCover(id):'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/hqdefault.jpg'
+    return `<img alt="" class="rfArt" referrerpolicy="no-referrer" ${small?'loading="lazy"':''} decoding="async" src="${src}" data-track="${escape(id)}">`
+  }
+  document.addEventListener('error',e=>{
+    const img=e.target
+    if(img.matches?.('.rfArt[data-track]')&&!img.src.startsWith('data:'))img.src=RfCover(img.dataset.track)
+  },true)
+  function sleeve(id,t){
+    return `<div class="mJacket" aria-hidden="true"><div class="mJacketFog">${album(id,t)}</div><i class="mPressing"></i><div class="mPrint">${album(id,t)}<i></i></div></div>`
+  }
+
+
   const audioOrigin='https://khpet27.ru/drop/diary'
   let discovery=true, uploading=null, rotations={}, pendingRemove=''
   const yt = 'https://www.youtube.com'
@@ -101,6 +171,8 @@
           <div id="mSeek" hidden><time>0:00</time><input type="range" min="0" max="1" value="0" step="0.1" aria-label="Перемотка"><time>0:00</time></div>
           <div id="mNow"></div>
           <div id="mTransport"></div>
+          <div id="mVolume"><button id="mMute" type="button"></button><input id="mLevel" type="range" min="0" max="100" step="1" aria-label="Громкость музыки"><output id="mPercent" for="mLevel"></output></div>
+          <div id="mFeel"></div>
           <div id="mExtras">${sheet.buttons}</div>
           <div id="mHelp" hidden role="status"></div>
           <div id="mExternal"></div>
@@ -263,30 +335,24 @@
   }
   window.RfTrackScores=musicScores
   function rating(track,id){
-    const select=document.createElement('select')
-    select.className='trackScore'
-    select.setAttribute('aria-label','Оценить трек на этом устройстве')
-    select.title='Оценка на этом устройстве'
-    select.add(new Option('☆ Оценить','0'))
-    for(let n=10;n>=1;n--)select.add(new Option('★ '+n+'/10',String(n)))
-    select.value=String(musicScores().find(r=>r.id===id)?.score||0)
-    select.onchange=()=>{
+    const previous=musicScores().find(r=>r.id===id)?.score||0
+    return RfFeeling.group(previous,score=>{
       const rows=musicScores().filter(r=>r.id!==id)
-      const score=Number(select.value)
       if(score)rows.unshift({id,score,kind:3,name:track.artist+' — '+track.title})
       try{
         localStorage.setItem(scoreKey,JSON.stringify(rows))
         toast(score?'Оценка сохранена на устройстве':'Оценка удалена')
         dispatchEvent(new Event('rf-draw'))
-      }catch{toast('Не удалось сохранить оценку. Проверь хранилище браузера.')}
-    }
-    return select
+      }catch{toast('Не удалось сохранить оценку. Проверь хранилище браузера.');return false}
+    },'Оценить трек на этом устройстве')
   }
   function deck(){
     dock.paint()
     sheet.draw()
     find('mExtras').hidden=!lib.tracks[current]
     const t=lib.tracks[current]
+    find('mVolume').hidden=!t
+    find('mFeel').hidden=guest||!t
     find('mSeek').hidden=!player?.native
     if(!t){
       find('mVideo').innerHTML=`<button data-action="upload" class="mSleeve">${waveArt()}Загрузить музыку</button>`
@@ -297,12 +363,12 @@
     find('mDeck').classList.toggle('isPlaying',!!player?.playing)
     if(!player) {
       find('mVideo').innerHTML=`<button data-action="toggle" class="mSleeve ${t.audio?'mPreview':''}" style="--h:${parseInt(current.slice(1,5),16)%360}deg"  aria-label="Включить ${escape(t.title)}">
-        ${t.audio?waveArt(current):art(t.mode==='focus')}<span>${icon('play',true)}</span><b>R<span>/</span>F</b></button>`
+        ${sleeve(current,t)}<span>${icon('play',true)}</span><b>R<span>/</span>F</b></button>`
     }
     const p=lib.modes.find(m=>m.id===t.mode)
     find('mNow').innerHTML=`<div><span class="mKicker">${transportStatus(player)||(playing?'Сейчас играет':player?'Выбрано':escape(p.title))}</span>
        <strong>${escape(t.title)}</strong><span>${escape(t.artist)}${!player&&pos(current)?' · с '+time(pos(current)):''}</span></div>${savedBtn(current)}`
-    if(!guest)find('mNow').firstElementChild.append(rating(t,current))
+    if(!guest)find('mFeel').replaceChildren(rating(t,current))
     find('mTransport').innerHTML=button('shuffle','Перемешать очередь',icon('shuffle'))+
       button('prev','Предыдущий трек',icon('prev'))+
       button('toggle',playing?'Пауза':'Включить',icon(playing?'pause':'play',true),'mMain')+
@@ -338,7 +404,7 @@
       return `<div class="mRow ${on?'mActive':''}" data-track="${id}">
         <button data-action="track" data-id="${id}" aria-label="${on&&player.playing?'Пауза':'Включить'} · ${label}">
           <span class="mNum">${on?icon(player.playing?'pause':'play',true):String(i+1+batch).padStart(2,'0')}</span>
-          <span class="mThumb" data-cover="${t.mode}">${t.audio?`<span class="mMiniRecord" style="--h:${parseInt(id.slice(1,5),16)%360}deg"></span>`:`<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg">`}</span>
+          <span class="mThumb" data-cover="${t.mode}">${album(id,t,true)}</span>
           <span class="mText"><strong>${escape(t.title)}</strong><span>${detail}</span></span>
           <span class="mDuration">${t.durationSeconds?time(t.durationSeconds):''}</span>
         </button>
@@ -491,7 +557,7 @@
   function startNative(track,zero,reveal){
     const p=player={id:current,seconds:zero?0:pos(current),native:true,ready:true,started:false,playing:false}
     find('mVideo').innerHTML=`<button data-action="toggle" class="mNativeArt" aria-label="Воспроизведение или пауза" style="--h:${parseInt(current.slice(1,5),16)%360}deg">
-      <b>R<span>/</span>F</b>${waveArt(current)}<span class="mFileSource">${escape(track.credit||'МОЯ МУЗЫКА')}</span>
+      <b>R<span>/</span>F</b>${sleeve(current,track)}<span class="mFileSource">${escape(track.credit||'МОЯ МУЗЫКА')}</span>
     </button>`
     help('')
     modes();deck();list()
@@ -547,6 +613,7 @@
       deck()
       await refresh()
     }
+    applyNative(true)
     media.src=audioOrigin+track.audio
     playNative(p)
     if(reveal&&isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
@@ -740,6 +807,7 @@
     if(!m)return
     if(m.event==='onReady'&&!p.ready){
       p.ready=true
+      applyYT(p)
       clearInterval(p.handshake)
       for(const type of ['onStateChange','onError','onAutoplayBlocked'])cmd(p,'addEventListener',type)
     }
@@ -757,6 +825,10 @@
     }
     if(m.event==='onStateChange')state(p,m.info)
     if(m.event==='infoDelivery'||m.event==='initialDelivery'){
+      if(p.ready&&Number.isFinite(m.info?.volume)&&performance.now()-p.volumeAt>800){
+        const level=m.info.muted?0:Math.round(m.info.volume)
+        if(level!==loudness)setLevel(level,true)
+      }
       if(Number.isFinite(m.info?.currentTime) && p.state!==0) {
         if(Number.isFinite(m.info.duration))p.duration=m.info.duration
         p.seconds=m.info.currentTime;dock.time(p.seconds,p.duration)
@@ -975,6 +1047,9 @@
         queue=[current,...queue.filter(x=>x!==current)]
       }
       controls()
+      drawLevel()
+      find('mLevel').oninput=e=>setLevel(+e.target.value)
+      find('mMute').onclick=()=>setLevel(loudness?0:lastLoudness)
       if(!guest)find('mInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';uploadFiles(files)}
       find('mSeek').querySelector('input').oninput=e=>{
         if(player?.native&&Number.isFinite(media.duration)){
@@ -1037,7 +1112,7 @@
     }
   })
   const dock=window.RfDock({
-    room,media,icon,waveArt,time,open,pick,preview,active,isMusic,canPause,transportStatus,
+    room,media,icon,waveArt,album,time,open,pick,preview,active,isMusic,canPause,transportStatus,
     track:()=>lib?.tracks[current],id:()=>current,player:()=>player,
     upcoming:()=>sheet.show(),
     canStep:dir=>discovery||edited?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1,

@@ -38,7 +38,8 @@ function draw(){
    if(id){const art=a.firstChild;const im=img('https://images.metahub.space/poster/small/'+id+'/img');im.onload=()=>art.classList.add('withPic');art.prepend(im)}
  }
  a.querySelector('small').textContent=$('kind').options[r.kind].text
- a.querySelector('b').textContent=r.score?'★ '+r.score+'/10':'☆'
+ a.querySelector('b').hidden=!r.score
+ a.querySelector('b').textContent=r.score?RfFeeling.label(r.score):''
  a.querySelector('h2').textContent=r.name
  a.querySelector('p').textContent=[r.minutes?'Steam · '+Math.floor(r.minutes/60)+' ч '+r.minutes%60+' мин':'',r.review.trim()||(r.kind===0?'Рецензия в разработке':'')].filter(Boolean).join(' · ')
  if(!r.review.trim()&&r.kind===0)a.querySelector('p').classList.add('draftReview')
@@ -61,6 +62,7 @@ function openEntry(i){
  editing=i;let r=list[i]||{name:'',kind:Math.min(2,Math.max(filter,0)),stage:2,review:'',score:0}
  $('err').textContent='';$('caption').textContent=i<0?'Новая запись':'Правка записи';$('remove').hidden=i<0
  for(const k of ['name','score','review'])$(k).value=r[k]
+ $('feelEntry').replaceChildren(RfFeeling.group(r.score,n=>{$('score').value=n}))
  $('date').value=i<0?today():r.date;$('kind').selectedIndex=r.kind;stages(r.played?3:r.stage);dialog.showModal()
 }
 function save(rows,restore=false){

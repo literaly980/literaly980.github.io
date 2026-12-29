@@ -46,7 +46,7 @@ window.RfPortals=(()=>{
     async function paintArt(item,id,photos){
       if(!photos.length){clearImages(item);return}
       for(const url of photos){
-        if(!url||!/^https:\/\/|^\.\/[a-z0-9-]+\.jpg$/i.test(url))continue
+        if(!url||(!url.startsWith('data:image/svg+xml;charset=utf-8,')&&!/^https:\/\/|^\.\/[a-z0-9-]+\.jpg$/i.test(url)))continue
         const img=new Image()
         img.alt='';img.referrerPolicy='no-referrer';img.decoding='async'
         img.className='coverPhoto';img.src=url
@@ -111,7 +111,7 @@ window.RfPortals=(()=>{
         const yt=/^[\w-]{11}$/.test(song.id)
         const hue=Array.from(song.id).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0)
         primary.music.style.setProperty('--hue',hue+'deg')
-        const photo=yt?['https://i.ytimg.com/vi/'+song.id+'/hqdefault.jpg','https://i.ytimg.com/vi/'+song.id+'/mqdefault.jpg']:[]
+        const photo=yt?['https://i.ytimg.com/vi/'+song.id+'/hqdefault.jpg','https://i.ytimg.com/vi/'+song.id+'/mqdefault.jpg',RfCover(song.id)]:[RfCover(song.id)]
         update('music',song.title,(local&&!local.playing?'Пауза · ':'')+(song.artist||''),local&&!local.playing?'':local&&!owner?'Плеер':'Слушаю',photo,'song')
       }else update('music','Моя волна','Подборки и треки')
       const shared=guestTitles.find(x=>x.poster?.[0])
