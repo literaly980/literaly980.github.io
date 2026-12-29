@@ -11,7 +11,7 @@ for(let i=0;i<=10;i++)$('score').add(new Option(i?i+' / 10':'Без оценки
 function draw(){
  Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===filter+1))
  const q=$('find').value.trim().toLowerCase(),rows=[...guestTitles,...list].filter(r=>($("sort").selectedIndex!==3||!r.score)&&(filter<0||filter===r.kind||filter===3&&r.kind===2&&r.stage===2&&!r.played)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex===2?(b.minutes||0)-(a.minutes||0):$('sort').selectedIndex===1?b.score-a.score:b.date.localeCompare(a.date))
- $('rfNow').style.display=filter===-1||filter===1?'':'none'
+ $('rfNow').style.display=filter===-1||filter===1?'Оценок сериалов здесь пока нет.':'none'
  const rated=rows.filter(r=>r.score)
  $('total').textContent='Записей — '+rows.length+(rated.length?' · Средняя оценка '+(rated.reduce((n,r)=>n+r.score,0)/rated.length).toFixed(1)+'/10':'')
  const minutes=rows.reduce((n,x)=>n+(Number(x.minutes)||0),0)
@@ -19,7 +19,7 @@ function draw(){
  $('graph').replaceChildren()
  for(let n=1;n<=10;n++){let b=document.createElement('b'),num=rated.filter(r=>r.score===n).length;b.title=n+'/10 — '+num;b.style.height=100*num/Math.max(1,rated.length)+'%';$('graph').append(b)}
  const shelf=$('shelf');shelf.replaceChildren()
- if(!rows.length)shelf.textContent=q?'Ничего не найдено':filter===1?'':filter===3?'Пока нет пройденных игр.':'Здесь пока пусто.'
+ if(!rows.length)shelf.textContent=q?'Ничего не найдено':filter===1?'Оценок сериалов здесь пока нет.':filter===3?'Пока нет пройденных игр.':'Здесь пока пусто.'
  for(const r of rows){
  const a=document.createElement('article')
  a.innerHTML='<div class="art"><div class="line"><small></small><b></b></div><h2></h2></div><p></p><div class="line"><small></small><button>Изменить</button></div>'
@@ -45,6 +45,7 @@ function draw(){
  shelf.append(a)
  }
  shelf.scrollLeft=0
+ window.dispatchEvent(new Event('rf-draw'))
 }
 function stages(i){$('stage').replaceChildren(...status($('kind').selectedIndex).map(x=>new Option(x)));$('stage').selectedIndex=i===3&&$('kind').selectedIndex!==2?1:i}
 $('kind').onchange=()=>stages($('stage').selectedIndex)

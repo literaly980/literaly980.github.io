@@ -1,6 +1,8 @@
-// Private music room. All data comes from the authenticated diary endpoint.
+// The public channel never sends device credentials or playback events.
 ;(() => {
-  const entry = document.getElementById('musicEntry')
+  const preview=new URLSearchParams(location.search).has('public')
+  let guest=true
+  const retry=document.getElementById('mRetry')
   const access = document.getElementById('musicAccess')
   const {send, ownerKey} = window.RfTV
   const getKey = () => {
@@ -21,8 +23,8 @@
   const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const time = x => [Math.floor(x/3600)||null,Math.floor(x/60)%60,x%60].filter(n=>n!==null).map((n,i)=>String(n).padStart(i?2:1,'0')).join(':')
   const button = (action,desc,svg,style='',attrs='') => `<button type="button" class="mIcon ${style}" data-action="${action}" title="${desc}" aria-label="${desc}" ${attrs}>${svg}</button>`
-  const room = document.createElement('dialog')
-  room.id='musicRoom'
+  const room = document.createElement('main')
+  room.id='musicRoom';room.hidden=true
   room.setAttribute('aria-label','Моя музыка')
   document.body.append(room)
   const find = id => room.querySelector('#'+id)
@@ -35,7 +37,7 @@
   const audioOrigin='https://khpet27.ru/drop/diary'
   let discovery=true, uploading=null, rotations={}, pendingRemove=''
   const yt = 'https://www.youtube.com'
-  const active = () => room.open && account && account===getKey()
+  const active = () => room.open && (guest || (account && account===getKey()))
   const group = () => lib.modes.find(x=>x.id===mode)
   const notice = text => { access.textContent=text; access.hidden=!text }
   function toast(text,action,label) {
@@ -51,7 +53,7 @@
     generation++
     opening=false
     if (location.hash==='#music') history.replaceState(null,'',location.pathname+location.search)
-    if(room.open) room.close()
+    room.open=false;room.hidden=true;room.removeAttribute('open')
     stop()
     account=lib=undo=current=null
     queue=[];ordered=[];pendingRemove='';rotations={};uploading=null
@@ -61,18 +63,28 @@
   }
   function lock() {
     leave()
-    entry.hidden=true
-    notice('Музыка доступна на устройствах, подключённых к «Моему». Подключить телефон можно через личную панель.')
+    location.replace('./music.html?public')
+  }
+  async function channel(action){
+    const res=await fetch(audioOrigin,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({music:action}),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(14000)})
+    if(!res.ok)throw Error()
+    return res.json()
   }
   function controls(){
     room.innerHTML=`<div class="mShell">
-      <div class="mTop"><button data-action="back">${icon('back')}Моё</button>
-       <span>REFLECTION<span>.</span></span><span class="mPersonal">Личная коллекция</span>
+      <div class="mTop"><a href="./projects.html">Проекты</a>
+        <a href="./#menu" class="mLogo">REFLECTION<span>.</span></a><a href="./larp.html">Моё</a>
       </div>
       <div class="mHead"><h2>Музыка<span>.</span></h2>
+      ${guest?(preview&&getKey()?'<a href="./music.html">Моя волна ↗</a>':'<span class="mFrequency">R/F &nbsp;·&nbsp; RADIO</span>'):`
         <button id="mUpload" data-action="upload">${icon('more')} Загрузить</button>
-        <input id="mInput" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" multiple hidden>
+        <input id="mInput" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" multiple hidden>`}
       </div>
+      ${guest?'<div id="mAir" aria-live="polite" hidden></div>':`<div class="mOwner">
+        <button data-action="sharing" id="mShare" role="switch" aria-checked="${lib.sharing}"><i></i>Показывать, что слушаю</button>
+        <a href="?public">Вид гостя ↗</a></div>
+        <p class="mInfo">Пропускаешь в первые 5 секунд — меньше похожих. Дослушиваешь или ставишь ♥ — больше. Личные загрузки скрыты.</p>`}
       <div id="mTransfer" hidden aria-live="polite"></div>
       <button id="mResume" hidden data-action="resume"></button>
       <div id="mModes"></div>
@@ -152,13 +164,15 @@
     }).join('')
     const last=lib.recent[0]
     const b=find('mResume')
-    b.hidden=!last||!!player
+    b.hidden=guest||!last||!!player
     if(!b.hidden)b.innerHTML=icon('play',true)+'<span>Продолжить · '+escape(lib.tracks[last].title)+'</span>'+(pos(last)?time(pos(last)):'')
   }
   const savedBtn = id => {
+    if(guest)return ""
     const on=lib.saved.includes(id)
     return button('save',on?'Убрать из сохранённых':'Сохранить в Моё',icon('save',on),on?'mLiked':'',`data-id="${id}" aria-pressed="${on}"`)
   }
+  const sizeOf=t=>(t.bytes/1048576).toFixed(1).replace('.',',')
   function deck(){
     const t=lib.tracks[current]
     find('mSeek').hidden=!player?.native
@@ -182,7 +196,8 @@
       button('next','Следующий трек',icon('next'))+
       button('again','С начала',icon('retry'))
     if(t.audio){
-      const size=(t.bytes/1048576).toFixed(1).replace('.',',')
+      if(guest){find('mExternal').innerHTML='<span>Аудио · '+sizeOf(t)+' МБ</span>';return}
+      const size=sizeOf(t)
       const detail=`<span>Личная библиотека · ${size} МБ</span>`
       find('mExternal').innerHTML=detail+button('remove','Удалить файл из библиотеки','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/></svg>','',`data-id="${current}"`)
       return
@@ -201,7 +216,7 @@
     const pageSize=6
     if(batch>=ids.length)batch=0
     const rows=view==='radio'?ids.slice(batch,batch+pageSize):ids
-    find('mTabs').innerHTML=Object.entries(tabs).map(([v,name])=>`<button data-action="tab" data-id="${v}" aria-pressed="${view===v}">${name}${v==='saved'&&lib.saved.length?`<sup>${lib.saved.length}</sup>`:''}</button>`).join('')
+    find('mTabs').innerHTML=Object.entries(tabs).filter(([v])=>!guest||v==="queue"||v==="radio").map(([v,name])=>`<button data-action="tab" data-id="${v}" aria-pressed="${view===v}">${name}${v==='saved'&&lib.saved.length?`<sup>${lib.saved.length}</sup>`:''}</button>`).join('')
     const hint=view==='radio'?`<div class="mWhy"><span>${mode==='files'?'Без повторов · '+ids.length:'Из «'+escape(group().title)+'»'}</span>${ids.length>pageSize?'<button data-action="rotate">'+icon('retry')+' Другие</button>':''}</div>`:''
     const html=rows.map((id,i)=>{
       const t=lib.tracks[id], on=current===id && player, tick=pos(id)
@@ -214,7 +229,7 @@
           <span class="mText"><strong>${escape(t.title)}</strong><span>${detail}</span></span>
           <span class="mDuration">${t.durationSeconds?time(t.durationSeconds):''}</span>
         </button>
-        ${view==='radio'?button('hide','Меньше похожих',icon('hide'),'mHide','data-id="'+id+'"'):''}${savedBtn(id)}</div>`
+        ${!guest&&view==='radio'?button('hide','Меньше похожих',icon('hide'),'mHide','data-id="'+id+'"'):''}${savedBtn(id)}</div>`
     }).join('')
     const empty=view==='recent'?'Здесь появятся треки, которые ты слушал в плеере.':view==='saved'?'Нажми на сердечко у трека, чтобы сохранить его здесь.':view==='radio'?'Ты всё послушал. Новые треки появятся здесь после пополнения.':'Добавь свои MP3 или M4A кнопкой «Загрузить».'
     const hidden=lib.hidden.filter(x=>lib.tracks[x].mode===mode)
@@ -223,11 +238,11 @@
   }
   function showTab(next) {
     view=next
-    sessionStorage.setItem('rfMusicView',view)
+    if(!guest)sessionStorage.setItem('rfMusicView',view)
     list(true)
   }
   function persistProgress(p=player) {
-    if(!p?.session || !p.started || !lib?.tracks[p.id] || account!==getKey())return
+    if(guest||!p?.session || !p.started || !lib?.tracks[p.id] || account!==getKey())return
     const position=Math.max(0,Math.floor(p.seconds||0))
     if(p.sent===position || position>(lib.tracks[p.id].durationSeconds||86400))return
     p.sent=position
@@ -237,8 +252,32 @@
       if(p===player)toast('Не удалось сохранить позицию')
     })
   }
-  function stop(){
+  function elapsed(p){
+    return (p.heard||0)+(p.since==null?0:(performance.now()-p.since)/1000)
+  }
+  function pulse(p,event){
+    if(guest||!p?.started||!p.ticket||account!==getKey())return
+    const seq=p.seq=(p.seq||0)+1
+    const data={music:'pulse',id:p.id,event,seq,heard:Math.ceil(elapsed(p)),
+      duration:Math.round(p.duration||lib.tracks[p.id]?.durationSeconds||0)}
+    // Count 5.01 seconds as a normal change. Seeking changes position, never elapsed listening.
+    const key=account
+    const write=session=>{
+      if(session&&key===getKey())send({...data,session},true).then(result=>{
+        if(result.changed&&active())refresh()
+      }).catch(()=>{})
+    }
+    if(p.session)write(p.session)
+    else p.ticket.then(write)
+  }
+  function reorder(){
+    if(!discovery||!player||lib.tracks[current]?.mode!==mode)return
+    const before=queue.slice(0,queue.indexOf(current)+1)
+    queue=[...before,...freshOrder().filter(x=>!before.includes(x))]
+  }
+  function stop(switched=false){
     if(!player)return
+    if(player.state!==0)pulse(player,switched&&!player.failed?'skip':'stop')
     persistProgress()
     clearInterval(player.handshake)
     clearTimeout(player.timeout)
@@ -279,7 +318,7 @@
     slider.style.setProperty('--pos',(sec/media.duration*100)+'%')
     seek.firstElementChild.textContent=time(Math.floor(sec))
     seek.lastElementChild.textContent=time(Math.floor(media.duration))
-    player.seconds=sec
+    player.seconds=sec;player.duration=media.duration
     if(player.playing && Math.abs(sec-(player.sent||0))>=10)persistProgress()
     if(navigator.mediaSession?.setPositionState){
       try{navigator.mediaSession.setPositionState({duration:media.duration,position:Math.min(sec,media.duration),playbackRate:media.playbackRate})}catch{}
@@ -314,6 +353,7 @@
       state(p,1)
       if(session)session.playbackState='playing'
     }
+    media.onwaiting=()=>{if(here()&&p.playing)state(p,3)}
     media.onpause=()=>{
       if(!here()||media.ended||!p.started||!media.paused)return
       syncSeek();state(p,2)
@@ -328,6 +368,7 @@
     }
     media.onerror=async()=>{
       if(!here())return
+      if(p.playing)state(p,2)
       p.failed=true;p.playing=false
       help('Аудиофайл не загрузился. Повтори запуск или выбери другой трек.')
       deck()
@@ -416,7 +457,7 @@
   }
   function start(id, from, zero=false) {
     if(!active() || !lib.tracks[id])return
-    stop()
+    stop(current!==id)
     current=id
     if(from?.includes(id))queue=[...from]
     if(!queue.includes(id))queue=[id]
@@ -469,9 +510,14 @@
   }
   function state(p,n){
     if(n===p.state)return
+    if(p.playing){
+      p.heard=elapsed(p);p.since=null
+      if(n!==0)pulse(p,'pause')
+    }
     p.state=n
     p.playing=n===1
     if(n===1) {
+      p.since=performance.now()
       clearTimeout(p.timeout)
       help('')
       p.failed=false
@@ -480,12 +526,15 @@
         change++
         lib.recent=[p.id,...lib.recent.filter(x=>x!==p.id)]
         modes()
-        send({music:'play',id:p.id},true).then(result=>{
-          if(p===player){p.session=result.session;persistProgress(p)}
+        if(!guest)p.ticket=send({music:'play',id:p.id},true).then(result=>{
+          p.session=result.session
+          if(p===player)persistProgress(p)
+          return result.session
         }).catch(e=>{if(p===player)failure(e)})
-      }
+      }else pulse(p,'beat')
     } else if(n===2)persistProgress(p)
     else if(n===0 && p.started) {
+      pulse(p,'finish')
       p.seconds=0
       persistProgress(p)
       if(queue.indexOf(p.id)<queue.length-1)return move(1)
@@ -508,6 +557,7 @@
     if(m.event==='onError'||m.info?.videoData?.errorCode){
       clearTimeout(p.timeout)
       if(!p.failed){
+        if(p.playing)state(p,2)
         p.failed=true
         p.playing=false
         deck()
@@ -518,6 +568,7 @@
     if(m.event==='onStateChange')state(p,m.info)
     if(m.event==='infoDelivery'||m.event==='initialDelivery'){
       if(Number.isFinite(m.info?.currentTime) && p.state!==0) {
+        if(Number.isFinite(m.info.duration))p.duration=m.info.duration
         p.seconds=m.info.currentTime
         if(p.playing && Math.abs(p.seconds-(p.sent||0))>=15)persistProgress(p)
       }
@@ -529,6 +580,7 @@
     else toast('Нет связи. Изменения не сохранены.','refresh','Обновить')
   }
   function update(action,id) {
+    if(guest)return
     const g=generation
     const saved=action==='save'
     // Apply single-track mutations in click order. Never replace the entire server library.
@@ -541,7 +593,7 @@
         lib=data
         change++
         if(!player&&current===id&&action==='hide')prep()
-        modes();deck();list(action==='restore'||action==='unsave')
+        reorder();modes();deck();list(true)
         if(action==='hide' && queue.includes(id) && current!==id) queue=queue.filter(k=>k!==id)
         if(saved)toast('Сохранено в «Моё»','saved','Открыть')
         else if(action==='restore') toast('Трек снова в рекомендациях')
@@ -555,6 +607,7 @@
   async function refresh(fresh=false){
     const g=generation, version=change
     if(!active())return
+    if(guest)return
     lastChecked=Date.now()
     try {
       const data=await send({music:fresh?'fresh':'state'})
@@ -567,7 +620,14 @@
       lib=data
       if(current&&!lib.tracks[current]){stop();current=null}
       queue=queue.filter(x=>lib.tracks[x])
-      if(!player)prep()
+      if(!player){
+        const target=new URLSearchParams(location.hash.slice(1)).get('track')
+        prep()
+        if(target&&Object.hasOwn(lib.tracks,target)&&lib.tracks[target].mode===mode){
+          current=target;queue=[target,...queue.filter(x=>x!==target)]
+        }
+      }else reorder()
+      find('mShare').setAttribute('aria-checked',String(lib.sharing))
       modes();deck();list(true)
     }catch(e){if(g===generation&&(!fresh||e.status===403))failure(e)}
   }
@@ -577,7 +637,26 @@
     const {action,id}=b.dataset
     find('mToast').hidden=true
     switch(action) {
-      case 'back':leave();break
+      case 'sharing':{
+        if(guest||b.disabled)return
+        b.disabled=true
+        change++
+        send({music:'sharing',enabled:!lib.sharing}).then(data=>{
+          if(!active()||guest)return
+          change++
+          lib.sharing=data.sharing
+          b.setAttribute('aria-checked',String(lib.sharing))
+          toast(lib.sharing?'Гостям виден текущий трек':'Эфир скрыт от гостей')
+        }).catch(failure).finally(()=>{b.disabled=false})
+        break
+      }
+      case 'listen':{
+        if(!guest||!lib.tracks[id])break
+        mode=lib.tracks[id].mode
+        discovery=true
+        showTab('radio');start(id,[id,...freshOrder().filter(k=>k!==id)])
+        break
+      }
       case 'closeUpload':find('mTransfer').hidden=true;break
       case 'upload':find('mInput').click();break
       case 'cancelUpload':if(uploading)uploading.cancel=true;break
@@ -588,7 +667,7 @@
       case 'confirmRemove':removeFile(pendingRemove);break
       case 'mode':{
         mode=id
-        sessionStorage.setItem('rfMusicMode',mode)
+        if(!guest)sessionStorage.setItem('rfMusicMode',mode)
         showTab('radio')
         const ids=freshOrder()
         if(ids.length>1&&player&&ids[0]===current)ids.push(ids.shift())
@@ -605,7 +684,7 @@
         const k=lib.recent[0]
         mode=lib.tracks[k].mode
         discovery=true
-        sessionStorage.setItem('rfMusicMode',mode)
+        if(!guest)sessionStorage.setItem('rfMusicMode',mode)
         showTab('radio')
         start(k,[k,...freshOrder().filter(x=>x!==k)])
         break
@@ -645,35 +724,65 @@
     }
   })
   room.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true},true)
-  room.addEventListener('cancel',e=>{e.preventDefault();leave()})
+  function ensureTrack(air){
+    if(!air||!guest)return
+    if(!lib.tracks[air.id]&&/^[\w-]{11}$/.test(air.id)&&['molly','focus'].includes(air.mode))
+      lib.tracks[air.id]={...air,youtubeId:air.id,durationSeconds:0}
+  }
+  function broadcast(air){
+    if(!active()||!guest)return
+    ensureTrack(air)
+    const el=find('mAir')
+    el.hidden=!air||!lib.tracks[air.id]
+    if(el.hidden){el.replaceChildren();return}
+    if(el.dataset.song===air.id&&el.childElementCount)return
+    el.dataset.song=air.id
+    el.innerHTML=`<button data-action="listen" data-id="${air.id}"><i class="mSignal"><i></i><i></i><i></i><i></i><i></i></i><span>Reflection слушает<strong>${escape(air.artist)} — ${escape(air.title)}</strong></span>${icon('play',true)}</button>`
+  }
+  async function onAir(){
+    if(!active()||!guest||document.hidden)return
+    try{broadcast((await channel('air')).live)}catch{broadcast(null)}
+  }
   async function open(){
     if(room.open||opening)return
-    if(!getKey()){lock();return}
+    guest=preview||!getKey()
+    retry.hidden=true
     const g=++generation
     const key=getKey()
     opening=true
     notice('Открываю музыку…')
     try{
-      const data=await send({music:'state'})
+      let data
+      if(!guest){
+        try{data=await send({music:'state'})}catch(e){if(e.status===403)guest=true;else throw e}
+      }
+      if(guest)data=await channel('public')
       if(g!==generation||key!==getKey())return
       if(!data.modes?.length)throw Error()
       lib=data
       account=key
-      entry.hidden=false
+      ensureTrack(lib.live)
       notice('')
-      mode=lib.modes.find(x=>x.id===sessionStorage.getItem('rfMusicMode'))?.id||'files'
+      const hash=new URLSearchParams(location.hash.slice(1))
+      const target=hash.get('track')
+      const chosen=target&&Object.hasOwn(lib.tracks,target)?target:null
+      mode=lib.tracks[chosen]?.mode||hash.get('mix')||(!guest&&sessionStorage.getItem('rfMusicMode'))||'files'
       if(!group())mode=lib.modes[0].id
       for(const p of lib.modes){
-        const key='rfWaveTurn.'+p.id
+        const key=(guest?'rfPublicTurn.':'rfWaveTurn.')+p.id
         const n=sessionStorage.getItem(key)===null?Math.floor(Math.random()*Math.min(5,unheard(p).length)):Number(sessionStorage.getItem(key))||0
-        rotations[p.id]=n
+        rotations[p.id]=guest?n:0
         sessionStorage.setItem(key,String((n+(unheard(p).length>6?6:1))%Math.max(1,unheard(p).length)))
       }
       const v=sessionStorage.getItem('rfMusicView')
-      view=v==='saved'?'saved':'radio'
+      view=!guest&&(hash.has('saved')||(!chosen&&!hash.has('mix')&&v==='saved'))?'saved':'radio'
       prep()
+      if(chosen){
+        current=chosen
+        queue=[current,...queue.filter(x=>x!==current)]
+      }
       controls()
-      find('mInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';uploadFiles(files)}
+      if(!guest)find('mInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';uploadFiles(files)}
       find('mSeek').querySelector('input').oninput=e=>{
         if(player?.native&&Number.isFinite(media.duration)){
           media.currentTime=Number(e.target.value)
@@ -681,40 +790,44 @@
         }
       }
       modes();deck();list(true)
-      if(location.hash!=='#music')history.pushState(null,'',location.pathname+'#music')
-      room.showModal()
+      room.hidden=false;room.open=true;room.setAttribute('open','')
+      document.getElementById('mLoading').hidden=true
       room.scrollTop=0
+      broadcast(lib.live)
+      if(chosen||hash.has('mix'))find('mDeck').scrollIntoView({block:'start'})
+      else if(hash.has('saved')&&lib.saved.length)find('mTabs').scrollIntoView({block:'start'})
       refresh(true)
     }catch(e){
       if(g!==generation)return
+      retry.hidden=false
       if(e.status===403)lock()
       else notice('Музыка временно недоступна. Проверь соединение и открой раздел ещё раз.')
     }finally{if(g===generation)opening=false}
   }
-  function route(){
-    if(location.hash==='#music')open()
-    else if(room.open||opening)leave()
-    else notice('')
-  }
-  function checkOwner(){
-    if(!getKey()){entry.hidden=true;return}
-    if(document.querySelector('nav .ownerLink'))entry.hidden=false
-  }
-  entry.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();open()}})
-  new MutationObserver(checkOwner).observe(document.querySelector('nav[aria-label="Разделы Reflection"]'),{childList:true})
-  checkOwner()
-  addEventListener('hashchange',route)
-  addEventListener('storage',e=>{if(e.key===ownerKey||!e.key){entry.hidden=true;leave();checkOwner()}})
+  addEventListener('hashchange',()=>{
+    if(!active())return
+    if(!guest&&location.hash==='#saved'){
+      showTab('saved')
+      find('mTabs').scrollIntoView({block:'start'})
+    }else if(location.hash.startsWith('#track=')||location.hash.startsWith('#mix=')){
+      leave();open()
+    }
+  })
+  retry.onclick=open
+  addEventListener('storage',e=>{if(e.key===ownerKey||!e.key){leave();location.reload()}})
+  setInterval(()=>{if(player?.playing&&active())pulse(player,'beat')},11000)
+  setInterval(onAir,12000)
   addEventListener('online',()=>refresh(true))
   setInterval(()=>{if(active()&&!document.hidden)refresh(true)}, 4*60*60*1000)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)persistProgress()
     else if(room.open){
-      if(!active())lock()
+      if(guest)onAir()
+      else if(!active())lock()
       else if(Date.now()-lastChecked>4000)refresh()
     }
   })
   addEventListener('pagehide',()=>{if(room.open)stop()})
   addEventListener('pageshow',e=>{if(e.persisted&&room.open){leave();open()}})
-  route()
+  open()
 })()

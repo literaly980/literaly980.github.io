@@ -1,11 +1,11 @@
-/* The private entry only appears after owner verification. */
-#musicEntry[hidden],#musicRoom [hidden],#musicAccess[hidden]{display:none!important}
-#musicEntry{display:flex;align-items:center;gap:14px;padding:13px 20px 13px 14px;border:1px solid #ffffff24;border-radius:15px;margin:6px 0 25px;background:linear-gradient(107deg,#231815,#17181e 60%,#22202d);color:#fff;text-decoration:none}
-#musicEntry strong{font:700 21px Arial;letter-spacing:-.04em}
-#musicEntry span+strong+span{color:#c6c3c4;font:14px Arial}
-#musicEntry b{margin-left:auto;font:24px Arial;transition:transform .2s}
-#musicEntry:hover{border-color:#ff5636}
-#musicEntry:hover b{transform:translate(2px,-2px)}
+@font-face{font-family:Archive;src:url('./archive.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#faf8f6;font:16px Arial;background:#0b0b0e}
+button,input{font:inherit}
+#mLoading{max-width:740px;margin:10vh auto;padding:24px}
+#mLoading a{color:#fff}
+#mRetry{cursor:pointer;background:#ff5636;border:0;border-radius:12px;padding:12px 20px}
+[hidden]{display:none!important}
 #musicAccess{font:14px/1.5 Arial;color:#ff917b}
 .mSignal{background:#ff4a2d;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:40px}
 .mSignal i{background:#171315;width:2px;height:8px}
@@ -225,3 +225,34 @@ html:has(#musicRoom[open]){overflow:hidden}
 #musicRoom .mPreview svg.mWaves{position:absolute;width:84%;height:70%;fill:#ffffff9a;z-index:-1}
 #musicRoom .mPreview>b span{color:#ff5738}
 #musicRoom #mVideo .mPreview>span{box-shadow:0 6px 26px #0006}
+#musicRoom .mTop a,#musicRoom .mHead a,.mOwner a{font:700 14px/1.1 Arial;color:#f8f6f1;text-decoration:none;padding:13px 0}
+#musicRoom .mTop a:hover,#musicRoom .mOwner a:hover{color:#ff6445}
+#musicRoom .mTop a.mLogo{font:26px/1 Archive,Impact,sans-serif;position:absolute;left:50%;transform:translateX(-50%);color:white}
+#musicRoom .mLogo span{color:#ff4d31}
+#musicRoom .mFrequency{color:var(--accent);font:700 13px/1 monospace;letter-spacing:.08em}
+#musicRoom .mOwner{display:flex;align-items:center;justify-content:space-between;margin-top:-10px}
+#musicRoom .mOwner a{color:#cbc9d2;font-size:13px}
+#musicRoom #mShare{display:flex;gap:8px;align-items:center;min-height:44px;font:600 14px/1.2 Arial}
+#mShare i{width:37px;display:inline-block;background:#494950;border-radius:20px;padding:3px}
+#mShare i:before{content:'';display:block;width:16px;height:16px;background:white;border-radius:50%;transition:transform .23s}
+#mShare[aria-checked=true] i:before{transform:translateX(15px)}
+#mShare[aria-checked=true] i{background:#ff492a}
+#musicRoom .mInfo{font-size:14px;line-height:1.45;margin:3px 0 19px;color:#b9b8be}
+#musicRoom #mAir button{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:20px;background:#ff573511;border:1px solid #ff57354a;border-radius:14px;padding:12px 16px}
+#musicRoom #mAir button:hover{border-color:#ff5735}
+#musicRoom #mAir button>span{display:grid;min-width:0;font:14px/1.5 Arial;color:#ff765a}
+#musicRoom #mAir strong{font-size:17px;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicRoom #mAir svg{margin-left:auto;width:24px;flex-shrink:0}
+#musicRoom #mAir .mSignal{flex-shrink:0}
+@media(prefers-reduced-motion:no-preference){
+ .mSignal i{animation:equalize .76s alternate infinite ease-in-out}
+ .mSignal i:nth-child(even){animation-delay:-.47s}
+ .mSignal i:nth-child(3){animation-duration:.42s}
+ @keyframes equalize{0%{transform:scaleY(.28)}100%{transform:scaleY(1.15)}}
+}
+@media(max-width:500px){
+ #musicRoom .mOwner a,#musicRoom #mShare{font-size:12px}
+ #musicRoom .mInfo{font-size:12px}
+ #musicRoom .mFrequency{font-size:11px}
+ #musicRoom .mTop a.mLogo{font-size:21px}
+}

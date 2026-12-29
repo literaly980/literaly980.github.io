@@ -27,34 +27,40 @@
    document.addEventListener('visibilitychange',onAir)
    setInterval(onAir,10000)
  }
- let req,entry
+ let req,entry,confirmed
  function hide(){
   req?.abort()
   entry?.remove()
+  window.dispatchEvent(new CustomEvent('rf-office',{detail:null}))
+  confirmed=null
   entry=null
 
  }
  async function verify(){
-  hide()
+  req?.abort()
   try{
    const hex=localStorage.getItem(owner)
-   if(!/^[a-f0-9]{64}$/.test(hex||''))return
+   if(!/^[a-f0-9]{64}$/.test(hex||''))return hide()
+   if(confirmed!==hex)hide()
    const control=req=new AbortController()
    const bytes=Uint8Array.from(hex.match(/../g),v=>parseInt(v,16))
    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
    if(control.signal.aborted)return
    const authorization='Bearer '+Array.from(hash,v=>v.toString(16).padStart(2,'0')).join('')
    const timer=setTimeout(()=>control.abort(),12000)
-   let office
+   let office,workThread
    try{
     const res=await fetch('https://khpet27.ru/drop/diary',{method:'POST',body:'{"owner":true}',headers:{Authorization:authorization,'Content-Type':'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal})
-    if(!res.ok)return
-    office=(await res.json()).office
+    if(!res.ok){if(!control.signal.aborted)hide();return}
+    ;({office,workThread}=await res.json())
    }finally{clearTimeout(timer)}
    if(control.signal.aborted||hex!==localStorage.getItem(owner)||!/^https:\/\/khpet27\.ru\/workspace-[a-z0-9]+\/$/.test(office))return
+   confirmed=hex
+   window.dispatchEvent(new CustomEvent('rf-office',{detail:{office,workThread}}))
+   if(entry||document.getElementById('goWork'))return
    entry=document.createElement('a')
    entry.className='ownerLink'
-   entry.href=office+'#find'
+   entry.href=office+'#vacancies'
    entry.target='_blank'
    entry.rel='noreferrer noopener'
    entry.setAttribute('aria-label','Поиск работы · открыть личный кабинет')

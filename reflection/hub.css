@@ -1,0 +1,73 @@
+/* Моё: every destination within thumb reach, no extra portal for guests. */
+#hubResults[hidden],#hubBar [hidden],#workTabs[hidden],#hubRates[hidden],#hubLogin[hidden]{display:none!important}
+.hubHead{display:flex;align-items:center;gap:clamp(16px,4vw,48px);margin:18px 0 16px}
+.hubHead h1{font-size:clamp(62px,7vw,86px);line-height:1.04}
+.hubActions{display:flex;gap:9px;align-items:center}
+.hubHead #add,.hubHead #hubLogin{font-size:15px;min-height:44px;padding:12px 17px;border-radius:12px}
+#hubLogin{color:#f4eee8;background:#ffffff09}
+#hubSearch{position:relative;display:flex;align-items:center;flex:1;z-index:5;min-width:0}
+#hubSearch svg,#hubBar svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px;flex-shrink:0}
+#hubSearch svg{position:absolute;left:16px;color:#cccbd1;pointer-events:none}
+#hubSearch kbd{position:absolute;right:13px;border:1px solid #ffffff36;color:#c3bfc1;padding:2px 6px;border-radius:5px}
+#hubSearch:focus-within kbd,#hubSearch:has(input:not(:placeholder-shown)) kbd{display:none}
+#hubSearch #find{padding:0 40px 0 48px;min-width:0;height:50px;width:100%;background:#1b1d22;border:1px solid #ffffff21;border-radius:14px;color:#fff;font-size:16px}
+#hubSearch #find::placeholder{color:#aeabb5}
+#hubSearch #find:focus{outline:2px solid #ff5636;outline-offset:1px}
+#hubResults{position:absolute;top:calc(100% + 9px);left:0;right:0;background:#1a1b20;border:1px solid #ffffff26;box-shadow:0 12px 70px #000b;border-radius:15px;max-height:min(52dvh,460px);overflow:auto;padding:8px;overscroll-behavior:contain}
+#hubResults :is(button,a){display:flex;justify-content:space-between;width:100%;gap:12px;align-items:center;background:transparent;border:0;text-align:left;border-radius:9px;min-height:48px;padding:10px 12px;color:#fff}
+#hubResults :is(button,a):is(:hover,:focus-visible){background:#ffffff0e;color:#ff795c}
+#hubResults strong,#hubResults span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hubResults span{font-size:13px;color:#c2c0c5;max-width:49%;flex:none}
+#hubBar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+#hubBar :is(a,button){min-height:46px;display:inline-flex;align-items:center;gap:10px;color:#f6f6f8;font:600 15px/1.12 Arial;border:1px solid #ffffff20;background:#ffffff07;border-radius:24px;padding:0 19px;transition:background .16s,border .16s}
+#hubBar :is(a,button):hover,#hubBar button[aria-expanded=true]{border-color:#ff5636;background:#ff563617}
+#hubBar svg{color:#ff6445}
+#hubBar #musicEntry{background:linear-gradient(112deg,#30253f,#1d1b25);border-color:#baa0ff40}
+#hubBar #musicEntry svg{color:#caaaff;stroke-width:2.6}
+#hubBar #goWork{margin-left:auto;background:#fff8ee;color:#131317;border-color:#fff8ee}
+#hubBar #goWork[aria-expanded=true]{background:#ff5939;border-color:#ff5939}
+#goWork[aria-expanded=true] svg{color:black}
+#workTabs,#hubRates{display:flex;flex-wrap:wrap;gap:9px;background:linear-gradient(117deg,#291b19,#17181e 60%);border:1px solid #ffffff1f;border-radius:18px;padding:20px;margin:0 0 24px}
+#workTabs small{width:100%;color:#ff7555;margin-bottom:6px}
+#workTabs a,#rateRows button,#hubRates button{font:600 15px Arial;padding:12px 14px;border:1px solid #ffffff21;border-radius:10px;background:#ffffff07}
+#workTabs a:hover{background:#ffffff14}
+#tune{margin-bottom:20px;color:#c7a2ff}
+#tune a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 0}
+#hubRates>div:first-child,#rateRows>div{display:flex;align-items:center;width:100%;gap:14px;flex-wrap:wrap}
+#hubRates h2{margin:0 auto 0 0;font:700 23px/1 Arial}
+#rateRows{width:100%;max-height:46vh;overflow:auto}
+#rateRows>div{padding:12px 0;border-top:1px solid #ffffff20}
+#rateRows strong{margin-right:auto;overflow-wrap:anywhere}
+#rateRows span{color:#ffce71;font-size:14px}
+#rateRows p{margin:0;width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+#libraryTop,#rfNow{scroll-margin:20px}
+.tools #sort{margin-left:auto}
+#hubConnect{padding:28px}
+#hubConnect .hot{display:inline-flex;font-weight:bold;border-radius:12px}
+#hubConnect small{color:#ff7756}
+#hubConnect h2{font-size:32px}
+#closeLogin{float:right;padding:8px 13px}
+@media(max-width:850px){
+ .hubHead{gap:12px}
+ .hubHead h1{font-size:58px}
+ .hubHead #add,.hubHead #hubLogin{padding:10px;font-size:13px}
+ #hubBar :is(a,button){font-size:14px;padding:0 12px;gap:6px}
+}
+@media(max-width:720px){
+ .hubHead{margin:12px 0;justify-content:space-between}
+ #hubSearch{order:3;flex:1 0 100%}
+ #hubSearch #find{height:46px;padding-right:12px}
+ #hubSearch kbd{display:none}
+ #hubBar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:20px}
+ #hubBar :is(a,button){padding:9px 0;min-height:60px;flex-direction:column;justify-content:center;gap:6px;font-size:clamp(11px,3.3vw,14px);border-radius:14px}
+ #hubBar #goWork{grid-column:1/-1;width:100%;flex-direction:row;min-height:44px;gap:8px;font-size:14px}
+ #workTabs{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:7px}
+ #workTabs small,#workTabs a:last-child{grid-column:1/-1}
+ #workTabs a{font-size:14px;padding:13px 8px}
+ #hubRates{padding:14px}
+ #hubResults :is(button,a){gap:5px;padding:9px;font-size:14px}
+ #hubResults span{max-width:42%;font-size:12px}
+ .tools #sort{width:100%}
+ #hubConnect{padding:18px}
+}
+@media(max-width:370px){.hubHead h1{font-size:46px}.hubActions{gap:4px}.hubHead #add{font-size:12px;padding:8px 7px}}
