@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смена времени · Концертное расписание — Reflection</title>
+<meta name="description" content="Рабочее демо автоматизации расписания концерта. Меняйте время, проверяйте пересечения, выгружайте план и готовый текст для команды.">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" href="../mark-0.png"><link rel="stylesheet" href="catalog-fonts.css"><link rel="stylesheet" href="concert.css">
+<script src="concert-engine.js" defer></script><script src="concert.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="../projects.html" aria-label="Reflection">R<span>//</span>F</a><a href="../projects.html">← Все проекты</a><span>Автоматизация</span></header>
+<main>
+<section class="intro"><h1>Концерт перенесли<span>.</span></h1>
+<p>Измените время в одной строке. Проверьте расписание сцены и получите готовое сообщение для команды.</p></section>
+<div class="layout">
+<figure aria-label="Афиша концерта «Эхо»">
+<div class="tiny"><span>14 августа</span><span>Сцена 01</span></div>
+<strong>ЭХО</strong>
+<svg viewBox="0 -22 400 340" preserveAspectRatio="none" aria-hidden="true"><g id="sound"></g></svg>
+<div class="band"><div><b>Электроника</b><br>Зал «Орбита»</div><time id="poster">19:30</time></div>
+</figure>
+<div class="tool">
+<div class="meta"><span>Расписание · МСК</span><button id="reset">Сбросить ↺</button></div>
+<div class="form"><label for="start">Начало концерта</label><div><input id="start" type="time" required value="19:30" step="60" aria-describedby="hint"><button id="add">+30 мин</button></div></div>
+<div id="hint" role="status">Для примера сдвиньте начало на 30 минут.</div>
+<div class="line"><b>План сцены</b><span>14 августа</span></div>
+<div id="rows"></div>
+<div class="controls"><button id="apply">Обновить план →</button><button id="csv">Скачать CSV ↓</button></div>
+</div>
+<aside>
+<div class="meta">Сообщение команде</div>
+<div class="memo"><b id="state">Исходный план</b><p id="message"></p></div>
+<button id="copy">Скопировать текст</button>
+<p class="notice" role="status" id="notice"></p>
+<details><summary>Как устроена проверка</summary><p>На концерт отведён час, на смену оборудования ещё 15 минут. Следующий артист выходит в 21:30. Если сцена занята, предыдущий план сохранится.</p><p>Событие сверяется по коду E01. Повторный запуск с теми же данными не создаст новую запись.</p></details>
+</aside>
+</div>
+<section class="source"><div><h2>Для Google Таблиц</h2><p>Демо работает в браузере на вымышленных данных. Для проверки в пустой таблице скачайте код, откройте «Расширения → Apps Script», вставьте его и запустите <code>concertDemo</code>. Поменяйте время в B2 на листе «Эхо · вход» и повторите запуск.</p></div><a href="concert-engine.js" download="concert-demo.gs.txt">Скачать Apps Script ↓</a></section>
+</main><footer><span>Reflection / Богдан Медведев</span><a href="catalog.html?preview=1">Ещё пример · Каталог в Excel ↗</a></footer>
+</body></html>
