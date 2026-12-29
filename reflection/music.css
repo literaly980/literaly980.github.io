@@ -112,6 +112,7 @@ html:has(#musicRoom[open]){overflow:hidden}
  #musicRoom #mModes{gap:10px}
  #musicRoom .mMode{min-height:132px;padding:13px 10px}
  #musicRoom .mMode strong{font-size:clamp(21px,5.9vw,29px);width:92%;margin:8px 0 12px;max-width:152px}
+ #musicRoom .mMode[data-id=molly] strong{width:63%;max-width:130px}
  #musicRoom .mMode .mDisc{width:62%;right:-27%;top:30%}
  #musicRoom .mMode .mSky{right:-8%;width:62%;bottom:3px}
  #musicRoom .mMode[data-id=focus] strong{text-shadow:0 1px 5px #292577}
