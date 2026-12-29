@@ -122,7 +122,7 @@ window.RfDock = function(api){
     audioFocus(false)
     paint()
   }
-  window.rfSoundbar={attach,detach}
+  window.rfSoundbar={attach,detach,clip:active=>{if(!screen)audioFocus(active)}}
   function include(tag){
     return new Promise((ok,fail)=>{
       tag.onload=ok;tag.onerror=fail
@@ -162,7 +162,7 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','night2')
+    url.searchParams.set('ui','mine6')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
@@ -208,9 +208,11 @@ window.RfDock = function(api){
     if(!mountPromise&&!archiveRoot())mountPromise=mountArchive()
     return mountPromise||Promise.resolve()
   }
+  const inline=()=>location.pathname===archive.pathname&&isMusic()
   function showMusic(){
     if(!active())return
     const here=isMusic()
+    room.classList.toggle('mInline',inline())
     room.classList.toggle('mFold',!here)
     paint()
   }
@@ -222,7 +224,7 @@ window.RfDock = function(api){
         if(!isMusic())return
         scrolled=!hit.isIntersecting&&hit.boundingClientRect.bottom<12
         paint()
-      },{root:room})
+      },{root:inline()?null:room})
       deckWatcher.observe(transport)
     }
     showMusic()
@@ -230,10 +232,10 @@ window.RfDock = function(api){
   function reflect(url,pick=false,request=null){
     const here=isMusic()
     const root=archiveRoot()
-    if(root)root.hidden=here
+    if(root)root.hidden=here&&!inline()
     loading.hidden=!here||active()
-    document.title=(here?'Музыка':'Моё')+' — Reflection'
-    showMusic()
+    if(!inline()&&(here||!url.hash))document.title=(here?'Музыка':'Моё')+' — Reflection'
+    if(here&&active())ready();else showMusic()
     if(here){
       if(!active())api.open(request)
       else if(pick)api.pick(url.hash,!!request)
@@ -246,7 +248,12 @@ window.RfDock = function(api){
   }
   async function go(url,push=true,playSong=false){
     const mine=++navigation
-    const toMusic=url.pathname===music.pathname
+    if(push&&url.pathname===music.pathname&&location.pathname===archive.pathname&&!api.preview){
+      const params=url.hash.slice(1)
+      url=new URL(archive.href)
+      url.hash='music'+(params?'&'+params:'')
+    }
+    const toMusic=url.pathname===music.pathname||url.pathname===archive.pathname&&/^#music(&|$)/.test(url.hash)
     if(!toMusic&&(!archiveRoot()||mountPromise)){
       room.setAttribute('aria-busy','true')
       try{await ensureArchive()}catch{
@@ -284,11 +291,13 @@ window.RfDock = function(api){
     if(u.pathname===music.pathname){
       if(u.searchParams.has('public')!==api.preview)return
     }else if(u.pathname===archive.pathname){
-      if(!isMusic()||u.hash||u.search)return
+      if(u.search||u.hash&&!/^#music(&|$)/.test(u.hash))return
+      if(!isMusic()&&!u.hash)return
     }else return
     e.preventDefault()
     go(u,true,a.matches('.hubSong, #tune a'))
   })
+  addEventListener('rfhub',()=>go(new URL(location.href),false))
   addEventListener('popstate',()=>{
     if(isMusic()||location.pathname===archive.pathname)go(new URL(location.href),false)
   })

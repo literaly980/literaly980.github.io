@@ -27,13 +27,12 @@
    document.addEventListener('visibilitychange',onAir)
    setInterval(onAir,10000)
  }
- let req,entry,confirmed
+ if(!document.getElementById('goWork'))return
+ let req,confirmed
  function hide(){
   req?.abort()
-  entry?.remove()
   window.dispatchEvent(new CustomEvent('rf-office',{detail:null}))
   confirmed=null
-  entry=null
 
  }
  async function verify(){
@@ -57,17 +56,6 @@
    if(control.signal.aborted||hex!==localStorage.getItem(owner)||!/^https:\/\/khpet27\.ru\/workspace-[a-z0-9]+\/$/.test(office))return
    confirmed=hex
    window.dispatchEvent(new CustomEvent('rf-office',{detail:{office,workThread}}))
-   if(entry||document.getElementById('goWork'))return
-   entry=document.createElement('a')
-   entry.className='ownerLink'
-   entry.href=office+'#vacancies'
-   entry.target='_blank'
-   entry.rel='noreferrer noopener'
-   entry.setAttribute('aria-label','Поиск работы · открыть личный кабинет')
-   entry.title='Работа · личный кабинет'
-   entry.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 5 20 0M12 13v4"/></svg><span class="full46">Поиск работы ↗</span><span class="mini46">Работа ↗</span>'
-   nav.append(entry)
-   if(nav.closest('.overlay[hidden]'))window.rfHome?.openMenu?.()
   }catch{}
  }
  window.addEventListener('storage',e=>{if(!e.key||e.key===owner)verify()})

@@ -40,7 +40,7 @@
   const audioOrigin='https://khpet27.ru/drop/diary'
   let discovery=true, uploading=null, rotations={}, pendingRemove=''
   const yt = 'https://www.youtube.com'
-  const isMusic=()=>location.pathname.endsWith('/music.html')
+  const isMusic=()=>location.pathname.endsWith('/music.html')||location.pathname.endsWith('/larp.html')&&/^#music(&|$)/.test(location.hash)
   const active = () => room.open && (guest || (account && account===getKey()))
   const group = () => lib.modes.find(x=>x.id===mode)
   const notice = text => { access.textContent=text; access.hidden=!text }
@@ -56,7 +56,6 @@
     if(uploading)uploading.cancel=true
     generation++
     opening=null
-    if (location.hash==='#music') history.replaceState(null,'',location.pathname+location.search)
     room.open=false;room.hidden=true;room.removeAttribute('open')
     stop()
     sheet.clear()
@@ -1018,7 +1017,7 @@
     seek:val=>{if(player?.native)media.currentTime=val;else if(player?.ready)cmd(player,'seekTo',val,true)}
   })
   addEventListener('hashchange',e=>{
-    if(isMusic()&&new URL(e.oldURL).pathname===location.pathname&&location.hash)pick(location.hash)
+    if(location.pathname.endsWith('/music.html')&&new URL(e.oldURL).pathname===location.pathname&&location.hash)pick(location.hash)
   })
   retry.onclick=()=>open()
   addEventListener('storage',e=>{if((e.key===ownerKey||!e.key)&&room.open){leave();location.reload()}})

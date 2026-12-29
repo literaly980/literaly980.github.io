@@ -2,6 +2,14 @@
 ;(() => {
   const box=$('hubResults'), field=$('find'), work=$('workTabs'), ratings=$('hubRates')
   const goWork=$('goWork'), login=$('hubLogin')
+  const narrow=matchMedia('(max-width: 470px)')
+  function searchHint(){
+    field.placeholder=narrow.matches?'Сериал, игра, трек…':office?'Фильм, сериал, игра, трек или работа':'Фильм, сериал, игра, трек или раздел'
+  }
+  narrow.addEventListener('change',searchHint)
+  const root=$('rfArchive'), bar=$('hubBar'), clip=$('clipDialog'), movie=clip.querySelector('video')
+  const views={library:'Коллекция',watch:'Сериалы',movies:'Фильмы',games:'Игры',video:'Видео',ratings:'Оценки',work:'Работа',music:'Музыка'}
+  let rateKind='all'
   let office='', workRows=[], catalog, publicUntil=0, fetching=false, failed=false, profile=0, air, busy=false
   const fold=s=>String(s||'').trim().toLowerCase().replaceAll('ё','е')
   const shows=()=>Array.from(document.querySelectorAll('.tvShows a[data-series]'))
@@ -30,63 +38,108 @@
     const next=e.detail?.office||''
     if(office===next&&next)return
     office=next
+    searchHint()
     profile++;catalog=null;fetching=false;failed=false;workRows=[]
     login.hidden=!!office
     goWork.hidden=!office
     work.hidden=true
-    goWork.setAttribute('aria-expanded','false')
     work.replaceChildren()
     if(office){
       if($('hubConnect').open)$('hubConnect').close()
       const items=[
+        ['Поиск вакансий','vacancies','hh hh.ru хх работа поиск работы вакансии вакансия'],
         ['План на сегодня','find','задачи главная работа'],
-        ['Поиск вакансий','vacancies','hh работа поиск работы'],
-        ['Мои отклики','sent','отправленные'],
-        ['Переписка','inbox','письма сообщения'],
+        ['Мои отклики','sent','отправленные откликнулся'],
+        ['Переписка','inbox','письма сообщения чаты ответы'],
         ['Доход','income','деньги заработок'],
         ['Стажировки','internships','практика'],
-        ['Резюме','resumes','портфолио cv']
+        ['Резюме','resumes','портфолио cv'],
+        ['Заказы на Kwork','kwork','кворк фриланс биржи'],
+        ['Заказы на Lolz','lolz','лолз фриланс биржи']
       ]
       for(const [name,route,terms] of items)workRows.push({name,terms,url:office+'#'+route})
       if(/^[a-f0-9-]{36}$/.test(e.detail.workThread))
         workRows.push({name:'Чат «Работа и заработок»',terms:'codex сессия chatgpt чатжпт',url:'codex://threads/'+e.detail.workThread})
-      const heading=document.createElement('small')
-      heading.textContent='Только тебе · рабочая панель'
+      const heading=document.createElement('h2')
+      heading.textContent='Работа и заработок'
       work.append(heading)
-      for(const r of workRows)work.append(link(r.name+' ↗',r.url,r.url.startsWith('https:')))
+      for(const r of workRows){
+        const a=link(r.name,r.url,r.url.startsWith('https:'))
+        a.classList.toggle('vacancy',r.url.endsWith('#vacancies'))
+        work.append(a)
+      }
     }
     if(!box.hidden){suggest();loadCatalog()}
-    const mix=$('musicEntry')
-    mix.href=office?'./music.html#saved':'./music.html#mix=files'
-    mix.lastChild.textContent=office?'Любимое':'Волна'
-    mix.title=office?'Сохранённая музыка':'Слушать волну Reflection'
-    if(!ratings.hidden)renderRatings()
+    if(location.hash==='#work'||root.dataset.view==='work')showView()
   }
   window.addEventListener('rf-office',workState)
-  workState({detail:null})
   function clearSearch(resetSort=true){
     field.value='';hideResults();field.blur()
     if(resetSort)$('sort').selectedIndex=0
   }
-  function select(index){
-    filter=index
+  function showView(){
+    const hash=location.hash.slice(1).split('&')[0]
+    const section=Object.hasOwn(views,hash)&&!(hash==='work'&&!office)?hash:'library'
+    if(clip.open)clip.close()
+    root.dataset.view=section
+    for(const btn of bar.querySelectorAll('[data-go]')){
+      if(btn.dataset.go===section)btn.setAttribute('aria-current','page')
+      else btn.removeAttribute('aria-current')
+    }
+    work.hidden=section!=='work'
+    ratings.hidden=section!=='ratings'
+    $('hubVideo').hidden=section!=='video'
+    $('libraryShelf').hidden=!['library','watch','movies','games'].includes(section)
+    filter=({watch:1,movies:0,games:2})[section]??-1
+    stageFilter=-1
+    $('sort').options[2].hidden=filter===0||filter===1
+    if($('sort').options[2].hidden&&$('sort').selectedIndex===2)$('sort').selectedIndex=0
+    $('libraryTop').querySelector('h2').textContent=section==='watch'?'В дневнике':section==='library'?'Все записи':views[section]
+    $('rfNow').querySelector('h2').textContent=section==='library'?'Сейчас смотрю':'Сериалы'
+    if(!root.hidden)document.title=(section==='library'?'Моё':views[section]+' · Моё')+' — Reflection'
     draw()
   }
   function go(where){
-    clearSearch()
-    const openWork=where==='work'&&work.hidden&&!!office
-    const openRatings=where==='ratings'&&ratings.hidden
-    work.hidden=!openWork
-    goWork.setAttribute('aria-expanded',String(openWork))
-    ratings.hidden=!openRatings
-    $('hubBar').querySelector('[data-go=ratings]').setAttribute('aria-expanded',String(openRatings))
-    if(openWork){select(-1);return}
-    if(openRatings){select(-1);renderRatings();return}
-    if(where==='games'){select(2);jump($('libraryTop'));return}
-    if(where==='watch'){select(1);jump($('rfNow').hidden?$('libraryTop'):$('rfNow'));return}
-    select(-1)
+    if(where==='work'&&!office)return
+    clearSearch(false)
+    if(where==='ratings')rateKind='all'
+    const url=new URL('./larp.html',location.href)
+    if(where!=='library')url.hash=where
+    if(url.href!==location.href)history.pushState({rfView:where},'',url)
+    showView()
+    window.dispatchEvent(new Event('rfhub'))
+    if(bar.getBoundingClientRect().top<0)bar.scrollIntoView({block:'start'})
   }
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+  bar.querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+  const homeTab=root.querySelector('nav [data-section=archive]')
+  homeTab.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return
+    e.preventDefault();go('library');window.scrollTo(0,0)
+  })
+  window.addEventListener('popstate',()=>{clearSearch(false);showView()})
+  window.addEventListener('rfpage',()=>{
+    if(!root.hidden&&(/^#music(&|$)/.test(location.hash)!==(root.dataset.view==='music')))showView()
+  })
+  window.addEventListener('rf-kind',e=>go(['movies','watch','games'][e.detail]))
+  $('rateKinds').onclick=e=>{
+    const button=e.target.closest('button[data-rate]')
+    if(button){rateKind=button.dataset.rate;renderRatings()}
+  }
+  function playClip(tile){
+    const src=innerWidth<700?tile.dataset.mobile:tile.dataset.clip
+    $('clipTitle').textContent=tile.querySelector('span').textContent
+    movie.poster=tile.querySelector('img').src
+    movie.src='./'+src+'.mp4'
+    clip.showModal()
+    window.rfSoundbar?.clip(true)
+    movie.play().catch(()=>{})
+  }
+  $('hubVideo').querySelectorAll('[data-clip]').forEach(tile=>tile.onclick=()=>playClip(tile))
+  clip.querySelector('button').onclick=()=>clip.close()
+  clip.onclose=()=>{
+    movie.pause();movie.removeAttribute('src');movie.load()
+    window.rfSoundbar?.clip(false)
+  }
   const names={
     sop:['сопрано','клан сопрано','the sopranos'],
     dead:['ходячие мертвецы','the walking dead']
@@ -95,15 +148,24 @@
     if(ratings.hidden)return
     const rows=$('rateRows')
     rows.replaceChildren()
-    const used=new Set()
+    const used=new Set(), scores=[]
+    const term=fold(field.value)
+    for(const btn of $('rateKinds').children)btn.setAttribute('aria-pressed',btn.dataset.rate===rateKind)
     function addRow(name,rec,show){
+      const kind=rec?.kind??1
+      if(rateKind!=='all'&&Number(rateKind)!==kind)return
+      if(term&&!fold(name+' '+(rec?.review||'')).includes(term))return
       const pane=document.createElement('div')
+      const type=document.createElement('small')
+      type.textContent=['Фильм','Сериал','Игра'][kind]
+      pane.append(type)
+      if(rec?.score)scores.push(rec.score)
       const title=document.createElement('strong')
       title.textContent=name
       const mark=document.createElement('span')
       mark.textContent=rec?.score?'★ '+rec.score+'/10':'Без оценки'
       pane.append(title,mark)
-      if(office||document.body.classList.contains('editor')){
+      if((office||document.body.classList.contains('editor'))&&(!rec||list.includes(rec))){
         const action=document.createElement('button')
         action.textContent=rec?.score?'Изменить':'Оценить'
         action.onclick=()=>{
@@ -116,7 +178,7 @@
             const poster=show?.querySelector('img')?.src
             if(poster?.startsWith('https://'))selected=[poster,'']
           }
-          $('caption').textContent=rec?'Моя рецензия':'Оценить сериал'
+          $('caption').textContent=rec?'Моя оценка':'Оценить сериал'
           $('score').focus()
         }
         pane.append(action)
@@ -132,8 +194,9 @@
       if(rec)used.add(rec)
       addRow(name,rec,a)
     }
-    for(const rec of list.filter(x=>x.kind===1&&!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
-    if(!rows.childElementCount)rows.textContent='Сохранённых оценок пока нет.'
+    for(const rec of [...list,...guestTitles].filter(x=>!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
+    $('rateSummary').textContent=scores.length?'Средняя оценка '+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+' / 10':''
+    if(!rows.childElementCount)rows.textContent=term?'Совпадений нет':'В этой категории пока нет записей.'
   }
   // Only the recent public response may be reused by the guest player.
   RfTV.publicSearchCatalog=id=>{
@@ -208,24 +271,26 @@
     }
     if(!q){
       add('Сейчас смотрю','Сериалы',()=>go('watch'))
-      add('Оценки сериалов','Рецензии',()=>go('ratings'))
+      add('Оценки','Все рецензии',()=>go('ratings'))
       add('Музыка','Слушать', './music.html')
       if(office)add('Работа и заработок','Панель',()=>go('work'))
       else add('Войти','Для владельца',connect)
     }else{
-      for(const a of shows())add(a.querySelector('strong').textContent,a.querySelector('div span').textContent,()=>{clearSearch();select(-1);a.click()},'сериал смотрю '+(names[a.dataset.series]||[]).join(' '))
-      add('Оценки сериалов','Рецензии',()=>go('ratings'),'рейтинг оценить')
+      for(const a of shows())add(a.querySelector('strong').textContent,a.querySelector('div span').textContent,()=>{go('watch');a.click()},'сериал смотрю '+(names[a.dataset.series]||[]).join(' '))
+      add('Оценки','Рецензии',()=>go('ratings'),'сериалов фильмов игр рейтинг оценить')
+      for(const part of ['library','games','movies','video'])add(views[part],'Моё',()=>go(part))
+      for(const tile of $('hubVideo').querySelectorAll('[data-clip]'))add(tile.querySelector('span').textContent,'Видео',()=>{go('video');playClip(tile)},'ролик эдит')
       add('Сейчас смотрю','Сериалы',()=>go('watch'),'продолжить кино')
-      add('Пройденные игры','Steam',()=>{clearSearch();select(3);jump($('libraryTop'))},'прошел')
+      add('Пройденные игры','Steam',()=>{go('games');stageFilter=2;draw()},'прошел')
       add('Музыка','Подборки','./music.html','треки песни слушать волна')
       if(office)add('Сохранённая музыка','Избранное','./music.html#saved','плейлист')
       if(office)add('Работа и заработок','Панель',()=>go('work'),'поиск работы')
-      else add('Войти','Для владельца',connect,'подключить синхронизация работа заработок личный кабинет')
+      else add('Войти','Для владельца',connect,'подключить синхронизация работа поиск работы заработок личный кабинет вакансии отклики переписка стажировки резюме доход kwork lolz')
       for(const x of workRows)add(x.name,'Работа ↗',x.url,x.terms)
       for(const r of [...guestTitles,...list]){
         const type=['Фильм','Сериал','Игра'][r.kind]
         add(r.name,type+(r.score?' · ★ '+r.score+'/10':''),()=>{
-          clearSearch();field.value=r.name;select(r.kind);jump($('libraryTop'))
+          go(['movies','watch','games'][r.kind]);field.value=r.name;draw();jump($('libraryTop'))
         },r.review)
       }
       for(const m of catalog?.modes||[])add(m.title,'Подборка','./music.html#mix='+m.id)
@@ -316,6 +381,9 @@
     tune.hidden=!air;tune.replaceChildren()
     if(air)tune.append(link('Сейчас слушаю  ·  '+air.artist+' — '+air.title+'   ▶','./music.html#track='+encodeURIComponent(air.id)))
   }
+  workState({detail:null})
+  showView()
+  if(location.hash==='#work'&&!localStorage.getItem(ownerKey))connect()
   now();setInterval(now,15000)
   document.addEventListener('visibilitychange',now)
 })()
