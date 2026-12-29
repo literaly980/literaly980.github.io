@@ -46,5 +46,10 @@
    finally{clearTimeout(timer);busy=false;send.textContent='Отправить заявку →';Array.from(fields).forEach(f=>f.disabled=false)}
  }
  send.disabled=false
+ const request=new URLSearchParams(location.search).get('request')
+ if(['data','qa','bot'].includes(request)&&location.hash==='#services'){
+  const trigger=document.querySelector('[data-service="'+request+'"]')
+  if(trigger&&!box.open)trigger.click()
+ }
 })()
 document.querySelector('#request-form').addEventListener('input',()=>document.querySelector('#request-error').textContent='')
