@@ -458,7 +458,7 @@
       try{navigator.mediaSession.setPositionState({duration:media.duration,position:Math.min(sec,media.duration),playbackRate:media.playbackRate})}catch{}
     }
   }
-  function startNative(track,zero){
+  function startNative(track,zero,reveal){
     const p=player={id:current,seconds:zero?0:pos(current),native:true,ready:true,started:false,playing:false}
     find('mVideo').innerHTML=`<button data-action="toggle" class="mNativeArt" aria-label="Воспроизведение или пауза" style="--h:${parseInt(current.slice(1,5),16)%360}deg">
       <b>R<span>/</span>F</b>${waveArt(current)}<span class="mFileSource">${escape(track.credit||'МОЯ МУЗЫКА')}</span>
@@ -519,7 +519,7 @@
     }
     media.src=audioOrigin+track.audio
     playNative(p)
-    if(isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+    if(reveal&&isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
   }
   async function removeFile(id){
     if(!active()||!lib.tracks[id]?.audio)return
@@ -598,7 +598,7 @@
       if(alive()){uploading=null;find('mUpload').disabled=false}
     }
   }
-  function start(id, from, zero=false) {
+  function start(id, from, {zero=false,reveal=true}={}) {
     if(!active() || !lib.tracks[id] || dock.blocked())return
     sheet.manual()
     stop(current!==id)
@@ -607,7 +607,7 @@
     if(from?.includes(id))queue=[...from]
     if(!queue.includes(id))queue=[id]
     const track=lib.tracks[id]
-    if(track.audio)return startNative(track,zero)
+    if(track.audio)return startNative(track,zero,reveal)
     const frame=document.createElement('iframe')
     const seconds=zero?0:pos(id)
     frame.title='YouTube · '+lib.tracks[id].title
@@ -636,13 +636,13 @@
     const at=queue.indexOf(current)
     if((edited||discovery)&&dir>0){
       const id=nextFresh()
-      if(id)return start(id)
+      if(id)return start(id,undefined,{reveal:false})
       if(edited)return help('Очередь закончилась.')
       return help('Все новые треки в этой очереди закончились. Выбери другую подборку или открой «Все треки».')
     }
     if((edited||discovery)&&at===0&&dir<0)return toast('Это первый трек в очереди')
     if(discovery&&dir<0)edited=true
-    start(queue[(at+dir+queue.length)%queue.length])
+    start(queue[(at+dir+queue.length)%queue.length],undefined,{reveal:false})
   }
   function toggle(){
     if(dock.blocked())return
@@ -860,7 +860,7 @@
       case 'saved':showTab('saved');find('mTabs').scrollIntoView({block:'nearest'});break
       case 'rotate':batch+=6;list();break
       case 'toggle':toggle();break
-      case 'again':start(current,queue,true);break
+      case 'again':start(current,queue,{zero:true});break
       case 'next':move(1);break
       case 'prev':move(-1);break
       case 'shuffle':{
