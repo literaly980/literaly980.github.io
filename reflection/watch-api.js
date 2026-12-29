@@ -70,7 +70,7 @@
     else history.replaceState(null,'',location.pathname)
   }
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&panel.open&&panel.classList.contains('withSoundbar'))panel.oncancel(e)
+    if(e.key==='Escape'&&!document.getElementById('rfQueue')?.open&&panel.open&&panel.classList.contains('withSoundbar'))panel.oncancel(e)
   })
   panel.oncancel=e=>{
     e.preventDefault()

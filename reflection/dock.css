@@ -77,3 +77,10 @@ body:has(#rfArchive[hidden]){background:#0b0b0e}
  #rfMini .rfExpand{gap:6px}
  #rfMini .rfSleeve{width:36px}
 }
+#rfMini button{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#rfMini .rfExpand{overflow:hidden;position:relative}
+#rfMini.dragging .rfExpand :is(.rfSleeve,.rfByline){transform:translateX(var(--pull));opacity:.17}
+#rfMini.dragging .rfExpand::after{content:attr(data-hint);position:absolute;inset:0;display:grid;align-items:center;text-align:left;color:#ff805f;font:bold 13px/1.1 Arial}
+@media(prefers-reduced-motion:no-preference){
+ #rfMini:not(.dragging) .rfExpand :is(.rfSleeve,.rfByline){transition:transform .21s ease-out,opacity .18s ease-out}
+}

@@ -1,0 +1,91 @@
+/* Playback queue shares Reflection's type, signal colour and generated sleeve. */
+#musicRoom #mExtras{margin:0 16px;display:flex;border-top:1px solid #ffffff12;gap:8px;justify-content:space-between}
+#musicRoom #mExtras button{display:inline-flex;align-items:center;gap:7px;min-height:44px;font:600 13px/1.1 Arial;color:#e8e7ed;background:transparent;border:0;padding:0 3px;white-space:nowrap;cursor:pointer}
+#musicRoom #mExtras button:hover,#musicRoom #mExtras .qTimed,#rfMini .rfUpcoming.qTimed,#rfMini #rfClock{color:#ff714a}
+#musicRoom #mExtras svg{width:18px;height:18px;flex:none}
+#musicRoom #qTotal{color:#bab9c2;font:12px monospace}
+#musicRoom #mExternal{min-height:32px;font-size:12px;color:#b1b1bc}
+#musicRoom .mQueueAdd svg{width:18px;height:18px}
+#musicRoom #mExtras:has(#qTimer){font-variant-numeric:tabular-nums}
+#rfMini .rfUpcoming{width:40px}
+#rfMini .rfUpcoming svg{width:20px}
+#rfMini .rfByline.qTimed small:first-of-type{display:none}
+#rfMini #rfClock{font-variant-numeric:tabular-nums}
+#rfMini #rfClock[hidden]{display:none}
+html:has(#rfQueue[open]){overflow:hidden}
+#rfQueue{--hot:#ff6240;--muted:#a9a9b5;color-scheme:dark;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(486px,94vw);max-width:100%;height:auto;max-height:92vh;max-height:92dvh;background:#16171c;color:#f8f6f1;border:1px solid #ffffff21;border-radius:24px;box-shadow:0 20px 70px #000b;font:15px/1.25 Arial,sans-serif;overflow:auto;overscroll-behavior:contain}
+#rfQueue:not([open]),#rfQueue [hidden]{display:none!important}
+#rfQueue::backdrop{background:#020205a8;backdrop-filter:blur(6px)}
+#rfQueue *{box-sizing:border-box}
+#rfQueue .qInside{display:flex;flex-direction:column;max-height:min(80dvh,740px);padding:21px 22px 10px}
+#rfQueue .qInside>*{flex:none}
+#rfQueue :is(header,.qCap,.qTools,.qRow){display:flex;align-items:center;gap:9px}
+#rfQueue header{padding:0 0 15px;justify-content:space-between;touch-action:none;user-select:none;position:relative}
+#rfQueue h2{color:#f9f8f2;margin:0;font:800 36px/.96 Arial;letter-spacing:-.069em}
+#rfQueue h2 span{color:var(--hot)}
+#rfQueue button{appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;text-align:left;background:none;border:0;border-radius:12px;color:inherit;width:auto;min-width:0;min-height:42px;padding:0 9px;margin:0;gap:7px;cursor:pointer;font:600 14px/1.15 Arial,sans-serif;touch-action:manipulation}
+#rfQueue button:disabled{opacity:.28;cursor:default}
+#rfQueue button:focus-visible{outline:2px solid #ff8466;outline-offset:-2px}
+#rfQueue button svg{width:20px;height:20px;flex:none}
+#rfQueue header button{background:#ffffff0b;border-radius:50%;width:42px}
+#rfQueue .qNow{display:flex;position:relative;overflow:hidden;isolation:isolate;min-height:106px;justify-content:space-between;border-radius:15px;padding:14px 18px;gap:14px;background:linear-gradient(115deg,#090a0d 0%,hsl(var(--tone) 65% 12%) 54%,hsl(var(--tone) 74% 40%))}
+#rfQueue .qSound{position:absolute;inset:0 -4px 0 auto;z-index:-1;width:54%;mask-image:linear-gradient(90deg,transparent 0%,#0009 100%)}
+#rfQueue .qSound svg{width:100%;height:100%;fill:white}
+#rfQueue .qCopy{min-width:0;display:grid;gap:4px;text-shadow:0 1px 5px #0008}
+#rfQueue .qCopy small{color:#fffcf5;font:700 10px/1.15 monospace;text-transform:uppercase;letter-spacing:.09em;margin-bottom:3px}
+#rfQueue .qCopy span{color:#edebf2;font:14px Arial}
+#rfQueue :is(strong,small,.qCopy span){white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rfQueue .qCopy strong{font:700 23px/1.06 Arial;letter-spacing:-.045em}
+#rfQueue .qToggle{display:grid;flex:none;place-items:center;aspect-ratio:1;width:46px;color:#15161c;background:#fff;border-radius:50%}
+#rfQueue .qTools{padding:10px 0;justify-content:space-between;gap:4px}
+#rfQueue .qTools button{font-size:14px;padding:0 8px}
+#rfQueue .qTools svg{width:17px}
+#rfQueue #rfSleep{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 0 12px}
+#rfQueue #rfSleep button{background:#292a31;justify-content:center;padding:0 4px;font-size:13px;border-radius:9px}
+#rfQueue #rfSleep :nth-last-child(-n+2){grid-column:span 2}
+#rfQueue :is(.qTools .qTimed,.qTools button[aria-expanded=true],[data-q=undo]){color:var(--hot)}
+#rfQueue .qCap{border-top:1px solid #ffffff17;height:44px;color:var(--muted);font:13px Arial}
+#rfQueue .qCap b{font:700 17px/1 Arial;letter-spacing:-.03em;color:#fff}
+#rfQueue .qCap button{font-size:13px;margin-left:auto}
+#rfQueue .qInside .qList{flex:auto;min-height:88px;overflow:auto;scrollbar-color:#43454f transparent;scrollbar-width:thin;overscroll-behavior:contain;mask-image:linear-gradient(#000 97%,transparent)}
+#rfQueue .qRow{min-height:62px;gap:2px;border-top:1px solid #ffffff0f}
+#rfQueue .qRow button{color:var(--muted);display:flex;padding:0;width:42px}
+#rfQueue .qRow [data-q=jump]{flex:1;align-self:stretch;justify-content:flex-start;gap:12px;padding:7px 3px;color:#fff}
+#rfQueue .qRow i{font:12px monospace;color:#94949f}
+#rfQueue .qRow button span{display:grid;gap:3px;min-width:0}
+#rfQueue .qRow strong{font:700 15px/1.18 Arial;letter-spacing:-.015em}
+#rfQueue .qRow small{font:13px Arial;color:var(--muted)}
+#rfQueue .qEmpty{color:#b4b3bd;font:15px/1.45 Arial;margin:5px 0 16px}
+#rfQueue .qAnnounce{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(hover:hover){
+ #rfQueue button:not(:disabled,.qNow):hover{color:var(--hot);background-color:#ffffff09}
+ #rfQueue .qNow:hover .qToggle{background:var(--hot)}
+}
+@media(max-width:540px){
+ #rfMini .rfUpcoming{width:37px}
+ #rfQueue{border-radius:24px 24px 0 0;width:100%;max-height:95dvh;inset:auto 0 0}
+ #rfQueue .qInside{max-height:86dvh;padding:17px 16px max(12px,env(safe-area-inset-bottom))}
+ #rfQueue header::before{content:'';position:absolute;inset:-17px 0 auto;height:22px;background:linear-gradient(#ffffff45,#ffffff45) center/36px 4px no-repeat}
+ #rfQueue h2{font-size:32px}
+ #rfQueue header{padding-bottom:10px}
+ #rfQueue .qTools button{font-size:13px;padding:0 5px}
+ #rfQueue .qNow{min-height:96px;padding:13px}
+ #rfQueue .qCopy strong{font-size:21px}
+}
+@media(max-width:365px){
+ #rfMini .rfSleeve{width:32px}
+ #rfMini button:not(.rfExpand,.rfPlay){width:34px}
+ #musicRoom #mExtras{margin:0 8px}
+ #musicRoom #mExtras button{font-size:12px;gap:4px}
+ #musicRoom .mRow .mIcon{width:34px}
+ #rfQueue .qTools button{font-size:12px;gap:5px}
+ #rfQueue #rfSleep button{font-size:12px}
+}
+@media(max-height:520px){
+ #rfQueue .qInside{max-height:none}
+ #rfQueue .qInside .qList{max-height:45vh}
+}
+@media(prefers-reduced-motion:no-preference){
+ #rfQueue[open]{animation:qArrive .24s cubic-bezier(.16,1,.3,1)}
+ @keyframes qArrive{from{transform:translateY(30px);opacity:0}}
+}

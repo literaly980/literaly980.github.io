@@ -17,6 +17,9 @@
     more:'M5 12h14M12 5v14', hide:'M5 12h14', restore:'M5 9h10a5 5 0 0 1 0 10h-3M9 4 4 9l5 5',
     shuffle:'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 4-2h2m-3-3 3 3-3 3',
     arrow:'M5 19 19 5M6 5h13v13', retry:'M20 5v6h-6m6 0a8 8 0 1 0-2 7',
+    queue:'M3 5h18M3 11h18M3 17h9m4-2 5 3-5 3z',
+    moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+    close:'M6 6l12 12M18 6 6 18', up:'M6 12l6-6 6 6M12 6v14M5 3h14',
     check:'M4 13l5 5L20 6'
   }
   const icon = (k,fill=false) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
@@ -56,6 +59,9 @@
     if (location.hash==='#music') history.replaceState(null,'',location.pathname+location.search)
     room.open=false;room.hidden=true;room.removeAttribute('open')
     stop()
+    sheet.clear()
+    try{sessionStorage.removeItem(snapshotKey())}catch{}
+    journey=null
     account=lib=undo=current=null
     queue=[];ordered=[];pendingRemove='';rotations={};uploading=null
     room.replaceChildren()
@@ -96,6 +102,7 @@
           <div id="mSeek" hidden><time>0:00</time><input type="range" min="0" max="1" value="0" step="0.1" aria-label="Перемотка"><time>0:00</time></div>
           <div id="mNow"></div>
           <div id="mTransport"></div>
+          <div id="mExtras">${sheet.buttons}</div>
           <div id="mHelp" hidden role="status"></div>
           <div id="mExternal"></div>
         </section>
@@ -148,7 +155,75 @@
     const n=rotations[p.id]||0
     return rotate(ids,n)
   }
+  // Guests may pick up the queue after a reload in this same tab. No device key,
+  // playback URL or other account data is written to the queue snapshot.
+  const snapshotKey=()=>guest?'rf.radio.guest.1':'rf.radio.owner.1'
+  let journey=null,edited=false
+  function readJourney(){
+    try{
+      const data=JSON.parse(sessionStorage.getItem(snapshotKey()))
+      if(!data||typeof data.id!=='string'||!Object.hasOwn(lib.tracks,data.id))return null
+      if(!guest&&data.id!==lib.recent[0])return null
+      if(!Array.isArray(data.queue)||!Number.isFinite(data.sec)||data.sec<0)return null
+      return data
+    }catch{return null}
+  }
+  function remember(p=player,force=false){
+    if(!p?.started||p!==player||!lib?.tracks[p.id]||(!guest&&account!==getKey()))return
+    const sec=Math.floor(Math.max(0,p.seconds||0))
+    if(!force&&journey?.id===p.id&&Math.abs(sec-journey.sec)<5)return
+    journey={id:p.id,sec,queue:queue.slice(),edited,discovery}
+    try{sessionStorage.setItem(snapshotKey(),JSON.stringify(journey))}catch{}
+  }
+  function resumeTrack(){
+    const id=guest?journey?.id:lib.recent[0]
+    return id&&Object.hasOwn(lib.tracks,id)?id:null
+  }
+  function resumeQueue(){
+    const id=resumeTrack()
+    if(!id)return
+    mode=lib.tracks[id].mode
+    if(!guest)sessionStorage.setItem('rfMusicMode',mode)
+    showTab('radio')
+    if(id===journey?.id){
+      const ids=[...new Set(journey.queue.filter(x=>typeof x==='string'&&Object.hasOwn(lib.tracks,x)&&!lib.hidden.includes(x)))]
+      if(ids.includes(id)){
+        discovery=!!journey.discovery
+        edited=!!journey.edited
+        queue=ids
+        if(guest)lib.positions[id]=journey.sec
+        start(id)
+        return
+      }
+    }
+    discovery=true
+    start(id,[id,...freshOrder().filter(x=>x!==id)])
+  }
+  function nextTracks(){
+    const after=queue.slice(queue.indexOf(current)+1)
+    if(!discovery||edited)return after
+    const exclude=new Set([...lib.recent,...lib.hidden])
+    return after.filter(id=>lib.tracks[id]&&!exclude.has(id))
+  }
+  function replaceNext(ids){
+    const future=[...new Set(ids.filter(id=>Object.hasOwn(lib.tracks,id)&&id!==current))]
+    const before=queue.slice(0,Math.max(0,queue.indexOf(current))).filter(id=>!future.includes(id))
+    queue=[...before,current,...future]
+    edited=true
+    remember(player,true)
+    dock.paint()
+    sheet.draw()
+  }
+  function queueNext(id){
+    if(!lib.tracks[id]||id===current)return
+    if(!current||!queue.length){current=id;queue=[id];edited=true;modes();deck();list()}
+    else replaceNext([id,...nextTracks()])
+    toast('Дальше · '+lib.tracks[id].title.slice(0,48),'upcoming','Очередь')
+  }
+
+
   function prep(){
+    edited=false
     discovery=true
     queue=freshOrder()
     current=queue[0]||group().tracks[0]||null
@@ -164,10 +239,11 @@
         <span class="mLabel">${desc}</span><strong>${escape(p.title)}</strong>
         <span class="mBits"><b>${icon('play',true)}</b>${count?'Новых · '+count:'Всё прослушано'}</span></button>`
     }).join('')
-    const last=lib.recent[0]
+    const last=resumeTrack()
     const b=find('mResume')
-    b.hidden=guest||!last||!!player
-    if(!b.hidden)b.innerHTML=icon('play',true)+'<span>Продолжить · '+escape(lib.tracks[last].title)+'</span>'+(pos(last)?time(pos(last)):'')
+    b.hidden=!last||!!player
+    const saved=guest?Math.floor(journey?.sec||0):last?pos(last):0
+    if(!b.hidden)b.innerHTML=icon('play',true)+'<span>Продолжить · '+escape(lib.tracks[last].title)+'</span>'+(saved?time(saved):'')
   }
   const savedBtn = id => {
     if(guest)return ""
@@ -177,6 +253,8 @@
   const sizeOf=t=>(t.bytes/1048576).toFixed(1).replace('.',',')
   function deck(){
     dock.paint()
+    sheet.draw()
+    find('mExtras').hidden=!lib.tracks[current]
     const t=lib.tracks[current]
     find('mSeek').hidden=!player?.native
     if(!t){
@@ -232,7 +310,7 @@
           <span class="mText"><strong>${escape(t.title)}</strong><span>${detail}</span></span>
           <span class="mDuration">${t.durationSeconds?time(t.durationSeconds):''}</span>
         </button>
-        ${!guest&&view==='radio'?button('hide','Меньше похожих',icon('hide'),'mHide','data-id="'+id+'"'):''}${savedBtn(id)}</div>`
+        ${current!==id?button('nextUp','Слушать следующим',icon('more'),'mQueueAdd','data-id="'+id+'"'):''}${!guest&&view==='radio'?button('hide','Меньше похожих',icon('hide'),'mHide','data-id="'+id+'"'):''}${savedBtn(id)}</div>`
     }).join('')
     const empty=view==='recent'?'Здесь появятся треки, которые ты слушал в плеере.':view==='saved'?'Нажми на сердечко у трека, чтобы сохранить его здесь.':view==='radio'?'Ты всё послушал. Новые треки появятся здесь после пополнения.':'Добавь свои MP3 или M4A кнопкой «Загрузить».'
     const hidden=lib.hidden.filter(x=>lib.tracks[x].mode===mode)
@@ -245,6 +323,7 @@
     list(true)
   }
   function persistProgress(p=player) {
+    remember(p,true)
     if(guest||!p?.session || !p.started || !lib?.tracks[p.id] || account!==getKey())return
     const position=Math.max(0,Math.floor(p.seconds||0))
     if(p.sent===position || position>(lib.tracks[p.id].durationSeconds||86400))return
@@ -274,7 +353,7 @@
     else p.ticket.then(write)
   }
   function reorder(){
-    if(!discovery||!player||lib.tracks[current]?.mode!==mode)return
+    if(edited||!discovery||!player||lib.tracks[current]?.mode!==mode)return
     const before=queue.slice(0,queue.indexOf(current)+1)
     queue=[...before,...freshOrder().filter(x=>!before.includes(x))]
   }
@@ -309,7 +388,7 @@
   }
   function cmd(p,func,...args){post(p,{event:'command',func,args})}
   function playNative(p) {
-    if(dock.blocked())return
+    if(dock.blocked()||sheet.blocked())return
     media.play().catch(e=>{
       if(player===p && e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
     })
@@ -324,7 +403,9 @@
     seek.firstElementChild.textContent=time(Math.floor(sec))
     seek.lastElementChild.textContent=time(Math.floor(media.duration))
     player.seconds=sec;player.duration=media.duration;dock.time(sec,media.duration)
-    if(player.playing && Math.abs(sec-(player.sent||0))>=10)persistProgress()
+    sheet.check()
+    remember()
+    if(!guest&&player.playing && Math.abs(sec-(player.sent||0))>=10)persistProgress()
     if(navigator.mediaSession?.setPositionState){
       try{navigator.mediaSession.setPositionState({duration:media.duration,position:Math.min(sec,media.duration),playbackRate:media.playbackRate})}catch{}
     }
@@ -343,7 +424,7 @@
     const session=navigator.mediaSession
     if(session){
       if(window.MediaMetadata)session.metadata=new MediaMetadata({title:track.title,artist:track.artist,album:'Reflection · Моя волна'})
-      const actions={play:()=>playNative(p),pause:()=>media.pause(),nexttrack:()=>move(1),previoustrack:()=>move(-1),
+      const actions={play:()=>{sheet.manual();playNative(p)},pause:()=>media.pause(),nexttrack:()=>move(1),previoustrack:()=>move(-1),
         seekto:({seekTime})=>{if(Number.isFinite(seekTime))media.currentTime=seekTime}}
       for(const [name,fn] of Object.entries(actions))try{session.setActionHandler(name,fn)}catch{}
     }
@@ -462,7 +543,9 @@
   }
   function start(id, from, zero=false) {
     if(!active() || !lib.tracks[id] || dock.blocked())return
+    sheet.manual()
     stop(current!==id)
+    if(from&&from!==queue)edited=false
     current=id
     if(from?.includes(id))queue=[...from]
     if(!queue.includes(id))queue=[id]
@@ -489,21 +572,24 @@
     if(isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
   }
   function nextFresh(){
-    return queue.slice(queue.indexOf(current)+1).find(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x))
+    return nextTracks()[0]
   }
   function move(dir){
     if(!queue.length)return
     const at=queue.indexOf(current)
-    if(discovery&&dir>0){
+    if((edited||discovery)&&dir>0){
       const id=nextFresh()
       if(id)return start(id)
+      if(edited)return help('Очередь закончилась.')
       return help('Все новые треки в этой очереди закончились. Выбери другую подборку или открой «Все треки».')
     }
-    if(discovery&&at===0&&dir<0)return toast('Это первый трек в очереди')
+    if((edited||discovery)&&at===0&&dir<0)return toast('Это первый трек в очереди')
+    if(discovery&&dir<0)edited=true
     start(queue[(at+dir+queue.length)%queue.length])
   }
   function toggle(){
     if(dock.blocked())return
+    sheet.manual()
     if(!player&&discovery&&!queue.length){
       showTab('queue')
       return help('Ты всё послушал. Выбери трек из списка, чтобы повторить его.')
@@ -518,7 +604,7 @@
     cmd(player,player.playing?'pauseVideo':'playVideo')
   }
   function state(p,n){
-    if(n===1&&dock.blocked()){
+    if(n===1&&(dock.blocked()||sheet.blocked())){
       if(p.native)media.pause()
       else cmd(p,'pauseVideo')
       return
@@ -537,6 +623,7 @@
       p.failed=false
       if(!p.started){
         p.started=true
+        remember(p,true)
         change++
         lib.recent=[p.id,...lib.recent.filter(x=>x!==p.id)]
         modes()
@@ -551,8 +638,9 @@
       pulse(p,'finish')
       p.seconds=0
       persistProgress(p)
-      if(queue.indexOf(p.id)<queue.length-1)return move(1)
-      help(discovery?'Все новые треки в этой очереди закончились.':'Очередь закончилась.')
+      if(sheet.check(true)||sheet.blocked()){deck();list();return}
+      if(nextTracks().length)return move(1)
+      help(discovery&&!edited?'Все новые треки в этой очереди закончились.':'Очередь закончилась.')
     }
     deck();list()
   }
@@ -584,7 +672,9 @@
       if(Number.isFinite(m.info?.currentTime) && p.state!==0) {
         if(Number.isFinite(m.info.duration))p.duration=m.info.duration
         p.seconds=m.info.currentTime;dock.time(p.seconds,p.duration)
-        if(p.playing && Math.abs(p.seconds-(p.sent||0))>=15)persistProgress(p)
+        sheet.check()
+        remember(p)
+        if(!guest&&p.playing && Math.abs(p.seconds-(p.sent||0))>=15)persistProgress(p)
       }
       if(Number.isInteger(m.info?.playerState))state(p,m.info.playerState)
     }
@@ -607,8 +697,8 @@
         lib=data
         change++
         if(!player&&current===id&&action==='hide')prep()
-        reorder();modes();deck();list(true)
         if(action==='hide' && queue.includes(id) && current!==id) queue=queue.filter(k=>k!==id)
+        reorder();modes();deck();list(true)
         if(saved)toast('Сохранено в «Моё»','saved','Открыть')
         else if(action==='restore') toast('Трек снова в рекомендациях')
         else {
@@ -634,7 +724,7 @@
       lib=data
       if(current&&!lib.tracks[current]){stop();current=null}
       queue=queue.filter(x=>lib.tracks[x])
-      if(!player){
+      if(!player&&(!edited||!current)){
         const target=new URLSearchParams(location.hash.slice(1)).get('track')
         prep()
         if(target&&Object.hasOwn(lib.tracks,target)&&lib.tracks[target].mode===mode){
@@ -651,6 +741,9 @@
     const {action,id}=b.dataset
     find('mToast').hidden=true
     switch(action) {
+      case 'upcoming':sheet.show();break
+      case 'sleep':sheet.show(true);break
+      case 'nextUp':queueNext(id);break
       case 'sharing':{
         if(guest||b.disabled)return
         b.disabled=true
@@ -694,15 +787,7 @@
         start(ids[0],ids)
         break
       }
-      case 'resume':{
-        const k=lib.recent[0]
-        mode=lib.tracks[k].mode
-        discovery=true
-        if(!guest)sessionStorage.setItem('rfMusicMode',mode)
-        showTab('radio')
-        start(k,[k,...freshOrder().filter(x=>x!==k)])
-        break
-      }
+      case 'resume':resumeQueue();break
       case 'track':{
         if(player?.id===id){toggle();break}
         const ids=view==='radio'?ordered.filter(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x)):view==='queue'?group().tracks:lib[view]
@@ -712,7 +797,7 @@
       }
       case 'tab':
         showTab(id)
-        if(!player&&id==='radio'){prep();deck()}
+        if(!player&&!edited&&id==='radio'){prep();deck()}
         break
       case 'saved':showTab('saved');find('mTabs').scrollIntoView({block:'nearest'});break
       case 'rotate':batch+=6;list();break
@@ -775,6 +860,7 @@
       if(!data.modes?.length)throw Error()
       lib=data
       account=key
+      journey=readJourney()
       ensureTrack(lib.live)
       notice('')
       const hash=new URLSearchParams(location.hash.slice(1))
@@ -842,13 +928,27 @@
     }
     if(player||mix)find('mDeck').scrollIntoView({block:'start'})
   }
+  const sheet=window.RfQueue({
+    icon,escape,time,waveArt,toggle,media,
+    read:()=>({id:current,track:lib?.tracks[current],player,next:nextTracks(),tracks:lib?.tracks}),
+    jump:id=>{if(id&&nextTracks().includes(id))start(id)},
+    replace:replaceNext,
+    pauseForSleep:()=>{
+      dock.cancelResume()
+      if(!player)return
+      if(player.native)media.pause()
+      else cmd(player,'pauseVideo')
+      persistProgress()
+    }
+  })
   const dock=window.RfDock({
     room,media,icon,waveArt,time,open,pick,preview,active,isMusic,
     track:()=>lib?.tracks[current],id:()=>current,player:()=>player,
-    canStep:dir=>discovery?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1,
-    toggle,move,stop:()=>{stop();deck();list()},
+    upcoming:()=>sheet.show(),
+    canStep:dir=>discovery||edited?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1,
+    toggle,move,stop:()=>{sheet.clear();stop();modes();deck();list()},
     pause:p=>p.native?media.pause():cmd(p,'pauseVideo'),
-    resume:p=>p.native?playNative(p):cmd(p,'playVideo'),
+    resume:p=>{if(!sheet.blocked()){if(p.native)playNative(p);else cmd(p,'playVideo')}},
     seek:val=>{if(player?.native)media.currentTime=val;else if(player?.ready)cmd(player,'seekTo',val,true)}
   })
   addEventListener('hashchange',e=>{
@@ -868,7 +968,7 @@
       else if(Date.now()-lastChecked>4000)refresh()
     }
   })
-  addEventListener('pagehide',()=>{if(room.open)stop()})
-  addEventListener('pageshow',e=>{if(e.persisted&&room.open){deck();list();dock.ready()}})
+  addEventListener('pagehide',()=>{if(room.open){sheet.clear();stop()}})
+  addEventListener('pageshow',e=>{if(e.persisted&&room.open){modes();deck();list();dock.ready()}})
   if(isMusic())open()
 })()

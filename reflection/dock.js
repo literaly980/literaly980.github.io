@@ -13,11 +13,12 @@ window.RfDock = function(api){
   bar.setAttribute('aria-label','Мини-плеер')
   bar.innerHTML=`<button class="rfExpand" aria-label="Развернуть плеер" title="Открыть музыку">
     <span class="rfSleeve" aria-hidden="true"></span>
-    <span class="rfByline" aria-live="polite"><strong dir="auto"></strong><small dir="auto"></small></span>
+    <span class="rfByline" aria-live="polite"><strong dir="auto"></strong><small dir="auto"></small><small id="rfClock" hidden></small></span>
     </button>
     <button class="rfPrevious" aria-label="Предыдущий трек">${icon('prev')}</button>
     <button class="rfPlay"></button>
     <button class="rfNext" aria-label="Следующий трек">${icon('next')}</button>
+    <button class="rfUpcoming" aria-label="Очередь и таймер сна">${icon('queue')}</button>
     <button class="rfEnd" aria-label="Закрыть мини-плеер" title="Остановить и закрыть">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
@@ -265,10 +266,59 @@ window.RfDock = function(api){
     }else if(!isMusic())go(songURL())
     else get('mDeck').scrollIntoView({block:'start'})
   }
+  // A swipe must not become a second command on the button under the finger.
+  let drag, suppressClick=false
+  const byline=el('.rfExpand')
+  function releaseSwipe(){
+    if(!drag)return
+    drag=null
+    bar.classList.remove('dragging')
+    byline.style.removeProperty('--pull')
+    byline.removeAttribute('data-hint')
+  }
+  bar.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary){releaseSwipe();return}
+    suppressClick=false
+    if(e.button||e.target.closest('input')||!api.player())return
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId,player:api.player(),dir:0}
+  })
+  bar.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(!drag.moved){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<9)return
+      if(Math.abs(dx)<Math.abs(dy)*1.4){releaseSwipe();return}
+      drag.moved=suppressClick=true
+      bar.setPointerCapture(e.pointerId)
+      bar.classList.add('dragging')
+    }
+    const dir=dx<0?1:-1
+    const available=api.canStep(dir)
+    drag.dir=available&&Math.abs(dx)>=Math.min(62,bar.clientWidth*.15)?dir:0
+    byline.style.setProperty('--pull',Math.sign(dx)*Math.min(34,Math.abs(dx)*(available ? .32 : .08))+'px')
+    byline.dataset.hint=available?(dir>0?'Следующий':'Предыдущий'):(dir>0?'Конец очереди':'Первый трек')
+  })
+  bar.addEventListener('pointerup',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    const {dir,player}=drag
+    releaseSwipe()
+    if(dir&&player===api.player()&&api.canStep(dir))api.move(dir)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])bar.addEventListener(name,e=>{
+    if((e.pointerId===drag?.id&&e.target===bar)||e.type==='pointercancel')releaseSwipe()
+  })
+  bar.addEventListener('click',e=>{
+    if(suppressClick&&e.detail){
+      suppressClick=false
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+  },true)
   play.onclick=api.toggle
   el('.rfPrevious').onclick=()=>api.move(-1)
   el('.rfNext').onclick=()=>api.move(1)
+  el('.rfUpcoming').onclick=api.upcoming
   el('.rfEnd').onclick=()=>{interrupted=null;api.stop()}
   seek.oninput=()=>api.seek(seek.valueAsNumber)
-  return {ready,paint,time,blocked:()=>suspended}
+  return {ready,paint,time,blocked:()=>suspended,cancelResume:()=>{interrupted=null}}
 }
