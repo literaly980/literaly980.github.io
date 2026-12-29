@@ -1,0 +1,153 @@
+/* The private entry only appears after owner verification. */
+#musicEntry[hidden],#musicRoom [hidden],#musicAccess[hidden]{display:none!important}
+#musicEntry{display:flex;align-items:center;gap:14px;padding:13px 20px 13px 14px;border:1px solid #ffffff24;border-radius:15px;margin:6px 0 25px;background:linear-gradient(107deg,#231815,#17181e 60%,#22202d);color:#fff;text-decoration:none}
+#musicEntry strong{font:700 21px Arial;letter-spacing:-.04em}
+#musicEntry span+strong+span{color:#c6c3c4;font:14px Arial}
+#musicEntry b{margin-left:auto;font:24px Arial;transition:transform .2s}
+#musicEntry:hover{border-color:#ff5636}
+#musicEntry:hover b{transform:translate(2px,-2px)}
+#musicAccess{font:14px/1.5 Arial;color:#ff917b}
+.mSignal{background:#ff4a2d;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:40px}
+.mSignal i{background:#171315;width:2px;height:8px}
+.mSignal i:nth-child(2){height:16px}.mSignal i:nth-child(3){height:24px}.mSignal i:nth-child(4){height:12px}
+html:has(#musicRoom[open]){overflow:hidden}
+#musicRoom{--accent:#ff5639;--muted:#a19fa7;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;color:#f8f6f1;padding:0;border:0;border-radius:0;margin:0;font:16px/1.35 Arial,sans-serif;background:radial-gradient(ellipse 66% 40% at 20% 5%,#281b1b66,transparent),#0b0b0e;color-scheme:dark;scrollbar-color:#39393f #0b0b0e}
+#musicRoom[data-mode=focus]{--accent:#b0a7ff;background:radial-gradient(ellipse 60% 43% at 75% 4%,#30296a55,transparent),#0b0b0e}
+#musicRoom::backdrop{background:#0b0b0e}
+#musicRoom button{letter-spacing:normal;color:inherit;line-height:inherit;background:none;border:none;padding:0;border-radius:0;cursor:pointer;text-align:left;font-weight:600;touch-action:manipulation;transition:background .16s,color .16s,opacity .16s}
+#musicRoom :focus-visible,#musicEntry:focus-visible{outline:2px solid #ffc9b7;outline-offset:3px}
+#musicRoom button:focus:not(:focus-visible){outline:none}
+#musicRoom svg{width:20px;height:20px;flex-shrink:0}
+#musicRoom .mShell{width:min(92%,1130px);margin:auto;padding:calc(10px + env(safe-area-inset-top)) 0 calc(94px + env(safe-area-inset-bottom))}
+#musicRoom .mTop,#musicRoom .mHead,#musicRoom .mNow,#musicRoom #mNow,#musicRoom #mTransport,#musicRoom #mExternal,#musicRoom .mWhy,#musicRoom .mHidden div{display:flex;align-items:center;justify-content:space-between}
+#musicRoom .mTop{position:relative;min-height:54px;border-bottom:1px solid #ffffff1f;color:#c3bfc1}
+#musicRoom .mTop>span:first-of-type{position:absolute;left:50%;transform:translateX(-50%);font:25px Archive,Impact,sans-serif;letter-spacing:.015em;color:#fff}
+#musicRoom .mTop>span span,#musicRoom h2 span{color:#ff4327}
+#musicRoom .mTop button,#musicRoom #mResume,#musicRoom .mWhy button,#musicRoom #mExternal a{display:inline-flex;align-items:center;gap:8px;min-height:42px}
+#musicRoom .mPersonal,.mKicker,#musicRoom .mLabel{font:700 11px/1.2 'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em}
+#musicRoom .mHead{gap:12px;margin:21px 0 22px}
+#musicRoom h2{font:700 clamp(46px,6.8vw,82px)/1 Arial;letter-spacing:-.08em;margin:0}
+#musicRoom #mResume{max-width:49%;color:#e8e7ed;background:#ffffff0b;padding:6px 16px;border:1px solid #ffffff20;border-radius:32px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#musicRoom #mResume svg{width:15px;color:var(--accent)}
+#musicRoom #mResume span,#musicRoom .mText *{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#musicRoom #mModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#musicRoom .mMode,#musicRoom .mSleeve{position:relative;overflow:hidden;isolation:isolate;background:#ff532e;color:#17100e;border-radius:18px}
+#musicRoom .mMode{display:flex;flex-direction:column;justify-content:space-between;padding:20px 23px;min-height:158px;text-shadow:0 0 10px #ff532e25}
+#musicRoom .mMode[aria-pressed=true]{box-shadow:0 0 0 2px #0b0b0e,0 0 0 3px var(--accent)}
+#musicRoom .mMode[data-id=focus],#musicRoom[data-mode=focus] .mSleeve{background:linear-gradient(135deg,#292577,#6058eb);color:#fff;text-shadow:0 2px 6px #1d185866}
+#musicRoom .mMode strong{font:700 clamp(25px,2.7vw,37px)/1.01 Arial;letter-spacing:-.07em;width:74%;text-wrap:balance;margin:6px 0 14px}
+#musicRoom .mBits{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:-.02em}
+#musicRoom .mBits b,#musicRoom .mSleeve>span:not(.mDisc){display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#120f0e;color:#ff532e}
+#musicRoom .mMode[data-id=focus] b{background:#fff;color:#312b87}
+#musicRoom .mBits svg{width:15px}
+#musicRoom .mDisc{position:absolute;z-index:-1;display:grid;place-items:center;top:50%;right:-10%;width:48%;aspect-ratio:1;border-radius:50%;transform:translateY(-46%) rotate(-24deg);background:repeating-radial-gradient(circle,#1111 0 1.6%,#fff2 1.9%,#1113 2.4%),conic-gradient(#101015,#323134 15%,#101013 30%,#171717 48%,#373739 58%,#131315 72%,#151518 90%,#101015);box-shadow:-7px 7px 0 #ab240e80;transition:transform .6s}
+#musicRoom .mDisc i{display:grid;place-items:center;width:35%;aspect-ratio:1;border-radius:50%;background:linear-gradient(70deg,#ffdfb4 50%,#ff4126 50%)}
+#musicRoom .mDisc i::after{content:'';width:14%;aspect-ratio:1;background:#151419;border-radius:50%;box-shadow:0 0 0 3px #fff3}
+#musicRoom .mMode:hover .mDisc{transform:translateY(-46%) rotate(9deg)}
+#musicRoom svg.mSky{position:absolute;bottom:0;right:0;width:48%;height:auto;z-index:-1;transition:transform .4s}
+#musicRoom .mMode:hover .mSky{transform:scale(1.055)}
+#musicRoom .mBody{display:grid;grid-template-columns:minmax(342px, .82fr) minmax(0,1.18fr);gap:clamp(22px,3vw,48px);align-items:start;margin-top:32px}
+#musicRoom .mDeck{position:sticky;top:18px;min-width:0;scroll-margin-top:12px;background:#17171c;border-radius:18px;overflow:hidden;border:1px solid #ffffff14}
+#musicRoom #mVideo{min-height:200px;aspect-ratio:16/9;background:#080808;display:grid}
+#musicRoom #mVideo iframe,#musicRoom .mSleeve{grid-area:1/1;display:grid;width:100%;height:100%;border:0;min-height:200px;border-radius:0}
+#musicRoom .mSleeve{place-items:center;background:linear-gradient(35deg,#95230f,#ff512d 50%,#ff985e)}
+#musicRoom .mSleeve .mDisc{right:-2%;width:75%;transform:translateY(-51%) rotate(30deg)}
+#musicRoom .mSleeve .mSky{width:90%}
+#musicRoom .mSleeve>b{position:absolute;top:14px;left:20px;font:30px Archive,Impact}
+#musicRoom .mSleeve>span:not(.mDisc){color:#111;width:64px;height:64px;background:#fff;box-shadow:0 3px 20px #0003;transition:transform .2s}
+#musicRoom .mSleeve:hover>span:not(.mDisc){transform:scale(1.09)}
+#musicRoom .mSleeve>span svg{width:27px;height:27px;margin-left:3px}
+#musicRoom #mNow{padding:18px 14px 10px 21px;gap:10px}
+#musicRoom #mNow>div{min-width:0;color:#b1afb5;font-size:14px}
+#musicRoom #mNow strong{display:block;color:white;font:700 25px/1.1 Arial;letter-spacing:-.045em;overflow-wrap:anywhere;margin:5px 0}
+#musicRoom .mKicker{color:var(--accent)}
+#musicRoom .mIcon{width:42px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none;color:#b5b3bb}
+#musicRoom #mNow .mIcon svg{width:25px;height:25px}
+#musicRoom #mTransport{margin:4px auto 10px;width:min(90%,310px)}
+#musicRoom #mTransport .mIcon{color:#f4f4f5}
+#musicRoom #mTransport .mMain{background:#fff;color:#111;width:50px;height:50px}
+#musicRoom #mTransport .mMain svg{width:21px;height:21px}
+#musicRoom #mTransport .mIcon:is(:first-child,:last-child){color:#aaa9b1}
+#musicRoom .mIcon.mLiked,#musicRoom button:hover:not(.mMode,.mMain,.mSleeve),#musicRoom #mExternal a:hover{color:var(--accent)}
+#musicRoom #mHelp{margin:10px 16px 5px;font:14px/1.42 Arial;color:#e3dee4}
+#musicRoom #mExternal{margin:0 18px;border-top:1px solid #ffffff12;justify-content:center}
+#musicRoom #mExternal a{font-size:13px;color:#ceccd4}
+#musicRoom #mExternal svg{width:14px}
+#musicRoom #mExternal:has(a+a){justify-content:space-between;gap:8px;flex-wrap:wrap}
+#musicRoom #mExternal a+a{color:var(--accent)}
+#musicRoom #mExternal:has(a+a) a{font-size:clamp(11px,3vw,13px);gap:4px}
+#musicRoom #mTabs{display:flex;gap:clamp(12px,2vw,26px);border-bottom:1px solid #ffffff1f}
+#musicRoom #mTabs button{color:var(--muted);height:44px;white-space:nowrap;font-size:clamp(14px,1.28vw,17px);letter-spacing:-.03em;border-bottom:2px solid transparent}
+#musicRoom #mTabs button[aria-pressed=true]{color:white;border-color:var(--accent)}
+#musicRoom #mTabs sup{font-size:10px;color:var(--accent);margin-left:3px}
+#musicRoom .mWhy{color:#a7a5ad;font-size:13px;gap:5px;padding:3px 0}
+#musicRoom .mWhy button{color:var(--accent)}
+#musicRoom .mWhy svg{width:16px}
+#musicRoom .mRow{display:flex;align-items:center;border-bottom:1px solid #ffffff0f;min-height:68px}
+#musicRoom .mRow>button:first-child{display:flex;gap:13px;align-items:center;flex:1;min-width:0;padding:8px 0;align-self:stretch}
+#musicRoom .mText{flex:1;min-width:0;display:grid;gap:3px;font-size:16px;letter-spacing:-.02em}
+#musicRoom .mText span,#musicRoom .mNum,#musicRoom .mDuration{font:13px/1.3 Arial;color:#a19fa7}
+#musicRoom .mNum,#musicRoom .mDuration{font:12px monospace;letter-spacing:0}
+#musicRoom .mNum{width:20px;display:grid;place-items:center}
+#musicRoom .mDuration{padding-right:7px}
+#musicRoom .mThumb{width:48px;height:48px;border-radius:7px;overflow:hidden;background:repeating-radial-gradient(#382221,#4b221d 5px,#141416 6px)}
+#musicRoom .mThumb[data-cover=focus]{background:linear-gradient(35deg,#322984,#8881ff)}
+#musicRoom .mThumb img{width:100%;height:100%;object-fit:cover}
+#musicRoom .mActive .mNum,#musicRoom .mActive strong{color:var(--accent)}
+#musicRoom .mHide svg{width:16px}
+#musicRoom .mHidden{margin-top:20px;font:14px Arial;color:#acaab0}
+#musicRoom .mHidden summary{cursor:pointer;padding:12px 0}
+#musicRoom .mEmpty{padding:40px 10px;text-align:center;color:#bbb9be}
+#musicRoom .mEmpty button{display:block;color:var(--accent);margin:16px auto;padding:10px}
+#musicRoom #mToast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:5px 16px;background:#f6f3ef;color:#17171c;box-shadow:0 8px 30px #0006;border-radius:14px;font-size:14px;font-weight:700;width:max-content;max-width:94%;min-height:50px;z-index:3}
+#musicRoom #mToast button{min-height:44px;color:#b3260c}
+@media(max-width:789px){
+ #musicRoom .mShell{width:min(92%,560px)}
+ #musicRoom .mBody{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:18px}
+ #musicRoom .mDeck{position:relative;top:0}
+ #musicRoom .mTop{min-height:42px}
+ #musicRoom .mPersonal{display:none}
+ #musicRoom .mHead{margin:14px 0 18px}
+ #musicRoom #mResume{font-size:12px;gap:4px;padding:5px 10px}
+ #musicRoom #mModes{gap:10px}
+ #musicRoom .mMode{min-height:132px;padding:13px 10px}
+ #musicRoom .mMode strong{font-size:clamp(21px,5.9vw,29px);width:92%;margin:8px 0 12px;max-width:152px}
+ #musicRoom .mMode .mDisc{width:62%;right:-27%;top:30%}
+ #musicRoom .mMode .mSky{right:-8%;width:62%;bottom:3px}
+ #musicRoom .mMode[data-id=focus] strong{text-shadow:0 1px 5px #292577}
+ #musicRoom .mBits{gap:5px;font-size:11px}
+ #musicRoom .mBits b{width:24px;height:24px}
+ #musicRoom .mLabel{font-size:10px}
+ #musicRoom #mNow{padding:10px 9px 5px 15px}
+ #musicRoom #mNow strong{font-size:21px;margin:2px 0}
+ #musicRoom #mNow>div{font-size:13px}
+ #musicRoom #mTransport{margin:4px auto 7px}
+ #musicRoom #mTransport .mMain{width:44px;height:44px}
+ #musicRoom #mExternal a{min-height:36px}
+ #musicRoom #mTabs{gap:0;justify-content:space-between}
+ #musicRoom #mTabs button{font-size:clamp(12px,3.55vw,16px)}
+ #musicRoom .mRow{min-height:60px}
+ #musicRoom .mRow>button:first-child{gap:10px}
+ #musicRoom .mNum{display:none}
+ #musicRoom .mDuration{font-size:11px;padding:0}
+ #musicRoom .mText{font-size:15px}
+ #musicRoom .mThumb{width:42px;height:42px;flex:none}
+ #musicRoom .mWhy{font-size:12px}
+ #musicEntry{gap:10px;padding:10px 13px}
+ #musicEntry span+strong+span{display:none}
+}
+@media(max-width:365px){
+ #musicRoom .mMode strong{font-size:19px}
+ #musicRoom .mBits{font-size:10px}
+ #musicRoom .mMode{padding:10px 8px}
+ #musicRoom .mDuration{display:none}
+ #musicRoom .mIcon{width:38px}
+ #musicRoom .mWhy{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #musicRoom[open] .mShell{animation:mIn .25s ease-out}
+ #musicEntry:hover i{animation:mBars .7s ease infinite alternate}
+ #musicEntry:hover i:nth-child(even){animation-delay:-.4s}
+ @keyframes mBars{to{transform:scaleY(.4)}}
+ @keyframes mIn{from{opacity:0;transform:translateY(6px)}}
+}
