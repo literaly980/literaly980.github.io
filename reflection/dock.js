@@ -162,7 +162,7 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','mine6')
+    url.searchParams.set('ui','mine7')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
@@ -181,7 +181,12 @@ window.RfDock = function(api){
     return {content,style,files:scripts.map(name=>asset(name+'.js')),styles:styles.map(name=>asset(name+'.css'))}
   }
   async function mountArchive(){
-    const {content,style,files,styles}=await prepare()
+    // Retry a dropped layout request only before inserting any archive scripts.
+    const {content,style,files,styles}=await prepare().catch(async error=>{
+      if(!navigator.onLine)throw error
+      await new Promise(resolve=>setTimeout(resolve,350))
+      return prepare()
+    })
     // Fetch scripts alongside styles, then execute them once in document order.
     const links=styles.map(href=>['stylesheet',href])
     if(document.createElement('link').relList.supports?.('preload')){

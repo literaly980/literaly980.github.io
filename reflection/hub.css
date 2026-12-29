@@ -55,7 +55,7 @@
 }
 @media(max-width:370px){.hubHead h1{font-size:46px}.hubActions{gap:4px}.hubHead #add{font-size:12px;padding:8px 7px}}
 /* The library rail is shared by the player and the diary. */
-html:has(#rfArchive){min-height:100%;background:#090a0d}
+html:has(#rfArchive){min-height:100%}
 body:has(#rfArchive){min-height:100dvh;background-repeat:no-repeat}
 #hubBar{display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin:6px 0 26px;border-bottom:1px solid #ffffff20;scroll-margin-top:8px}
 #hubBar :is(button,a){position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:0 6px;border:0;border-radius:0;background:transparent;color:#b1b2bc;font:600 clamp(14px,1.26vw,17px)/1.15 Arial;letter-spacing:-.025em;white-space:nowrap;transition:color .18s}
