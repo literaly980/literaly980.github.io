@@ -251,6 +251,9 @@
     return button('save',on?'Убрать из сохранённых':'Сохранить в Моё',icon('save',on),on?'mLiked':'',`data-id="${id}" aria-pressed="${on}"`)
   }
   const sizeOf=t=>(t.bytes/1048576).toFixed(1).replace('.',',')
+  const buffering=p=>p?.native&&p.wantsPlay&&!p.playing&&!media.paused
+  const canPause=p=>p?.playing||p?.waitingForNetwork||buffering(p)
+  const transportStatus=p=>p?.waitingForNetwork?'Жду сеть':buffering(p)?'Загрузка…':''
   function deck(){
     dock.paint()
     sheet.draw()
@@ -262,14 +265,14 @@
       for(const k of ['mNow','mTransport','mExternal'])find(k).replaceChildren()
       return
     }
-    const playing=player?.playing
-    find('mDeck').classList.toggle('isPlaying',!!playing)
+    const playing=canPause(player)
+    find('mDeck').classList.toggle('isPlaying',!!player?.playing)
     if(!player) {
       find('mVideo').innerHTML=`<button data-action="toggle" class="mSleeve ${t.audio?'mPreview':''}" style="--h:${parseInt(current.slice(1,5),16)%360}deg"  aria-label="Включить ${escape(t.title)}">
         ${t.audio?waveArt(current):art(t.mode==='focus')}<span>${icon('play',true)}</span><b>R<span>/</span>F</b></button>`
     }
     const p=lib.modes.find(m=>m.id===t.mode)
-    find('mNow').innerHTML=`<div><span class="mKicker">${playing?'Сейчас играет':player?'Выбрано':escape(p.title)}</span>
+    find('mNow').innerHTML=`<div><span class="mKicker">${transportStatus(player)||(playing?'Сейчас играет':player?'Выбрано':escape(p.title))}</span>
        <strong>${escape(t.title)}</strong><span>${escape(t.artist)}${!player&&pos(current)?' · с '+time(pos(current)):''}</span></div>${savedBtn(current)}`
     find('mTransport').innerHTML=button('shuffle','Перемешать очередь',icon('shuffle'))+
       button('prev','Предыдущий трек',icon('prev'))+
@@ -364,6 +367,7 @@
     clearInterval(player.handshake)
     clearTimeout(player.timeout)
     if(player.native){
+      forgetRetry(player)
       media.pause()
       media.removeAttribute('src')
       media.load()
@@ -387,10 +391,55 @@
     p.frame.contentWindow?.postMessage(JSON.stringify({...event,id:1,channel:'widget'}),yt)
   }
   function cmd(p,func,...args){post(p,{event:'command',func,args})}
+  // A dropped request may outlive the next song, an episode or a timer. Only
+  // retry the same audio element while the listener still wants it to play.
+  function forgetRetry(p){
+    clearTimeout(p.retryTimer)
+    p.waitingForNetwork=false
+  }
+  function pauseNative(p){
+    p.wantsPlay=false
+    const pending=p.waitingForNetwork
+    forgetRetry(p)
+    media.pause()
+    if(pending){
+      p.failed=false
+      help('')
+      deck()
+    }
+  }
+  function reconnect(p){
+    if(!p?.waitingForNetwork||player!==p||!active())return
+    if(!p.wantsPlay||Date.now()>=p.retryUntil||dock.blocked()||sheet.blocked()){
+      pauseNative(p)
+      return
+    }
+    if(!navigator.onLine)return
+    forgetRetry(p)
+    p.retried=true
+    p.failed=false
+    playNative(p)
+    help('')
+    deck()
+  }
+  function networkWait(p){
+    if(!p.wantsPlay||p!==player||!active())return false
+    if(p.waitingForNetwork)return true
+    if(navigator.onLine&&(p.retried||media.error?.code!==2))return false
+    p.waitingForNetwork=true
+    p.retryUntil=Date.now()+180000
+    p.retryTimer=setTimeout(()=>navigator.onLine?reconnect(p):pauseNative(p),navigator.onLine?1600:180000)
+    help('Жду соединения. Нажми паузу, чтобы отменить продолжение.')
+    deck()
+    return true
+  }
+
   function playNative(p) {
     if(dock.blocked()||sheet.blocked())return
+    p.wantsPlay=true
+    if(media.error)media.load()
     media.play().catch(e=>{
-      if(player===p && e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
+      if(player===p&&!p.waitingForNetwork&&!media.error&&e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
     })
   }
   function syncSeek(){
@@ -424,7 +473,7 @@
     const session=navigator.mediaSession
     if(session){
       if(window.MediaMetadata)session.metadata=new MediaMetadata({title:track.title,artist:track.artist,album:'Reflection · Моя волна'})
-      const actions={play:()=>{sheet.manual();playNative(p)},pause:()=>media.pause(),nexttrack:()=>move(1),previoustrack:()=>move(-1),
+      const actions={play:()=>{sheet.manual();playNative(p)},pause:()=>pauseNative(p),nexttrack:()=>move(1),previoustrack:()=>move(-1),
         seekto:({seekTime})=>{if(Number.isFinite(seekTime))media.currentTime=seekTime}}
       for(const [name,fn] of Object.entries(actions))try{session.setActionHandler(name,fn)}catch{}
     }
@@ -436,12 +485,20 @@
     }
     media.onplaying=()=>{
       if(!here())return
+      if(!p.wantsPlay){media.pause();return}
+      forgetRetry(p)
+      p.retried=false
       state(p,1)
       if(session)session.playbackState='playing'
     }
-    media.onwaiting=()=>{if(here()&&p.playing)state(p,3)}
+    media.onwaiting=()=>{
+      if(!here()||media.paused)return
+      if(p.playing)state(p,3)
+      if(!navigator.onLine)networkWait(p)
+    }
     media.onpause=()=>{
       if(!here()||media.ended||!p.started||!media.paused)return
+      if(!media.error&&!p.waitingForNetwork)p.wantsPlay=false
       syncSeek();state(p,2)
       if(session)session.playbackState='paused'
     }
@@ -455,6 +512,7 @@
     media.onerror=async()=>{
       if(!here())return
       if(p.playing)state(p,2)
+      if(networkWait(p))return
       p.failed=true;p.playing=false
       help('Аудиофайл не загрузился. Повтори запуск или выбери другой трек.')
       deck()
@@ -594,10 +652,11 @@
       showTab('queue')
       return help('Ты всё послушал. Выбери трек из списка, чтобы повторить его.')
     }
+    if(player?.waitingForNetwork){pauseNative(player);return}
     if(!player||player.failed)return start(current)
     if(player.native){
       if(media.paused)playNative(player)
-      else media.pause()
+      else pauseNative(player)
       return
     }
     if(!player.ready)return start(current)
@@ -929,25 +988,25 @@
     if(player||mix)find('mDeck').scrollIntoView({block:'start'})
   }
   const sheet=window.RfQueue({
-    icon,escape,time,waveArt,toggle,media,
+    icon,escape,time,waveArt,toggle,media,canPause,transportStatus,
     read:()=>({id:current,track:lib?.tracks[current],player,next:nextTracks(),tracks:lib?.tracks}),
     jump:id=>{if(id&&nextTracks().includes(id))start(id)},
     replace:replaceNext,
     pauseForSleep:()=>{
       dock.cancelResume()
       if(!player)return
-      if(player.native)media.pause()
+      if(player.native)pauseNative(player)
       else cmd(player,'pauseVideo')
       persistProgress()
     }
   })
   const dock=window.RfDock({
-    room,media,icon,waveArt,time,open,pick,preview,active,isMusic,
+    room,media,icon,waveArt,time,open,pick,preview,active,isMusic,canPause,transportStatus,
     track:()=>lib?.tracks[current],id:()=>current,player:()=>player,
     upcoming:()=>sheet.show(),
     canStep:dir=>discovery||edited?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1,
     toggle,move,stop:()=>{sheet.clear();stop();modes();deck();list()},
-    pause:p=>p.native?media.pause():cmd(p,'pauseVideo'),
+    pause:p=>p.native?pauseNative(p):cmd(p,'pauseVideo'),
     resume:p=>{if(!sheet.blocked()){if(p.native)playNative(p);else cmd(p,'playVideo')}},
     seek:val=>{if(player?.native)media.currentTime=val;else if(player?.ready)cmd(player,'seekTo',val,true)}
   })
@@ -958,11 +1017,16 @@
   addEventListener('storage',e=>{if((e.key===ownerKey||!e.key)&&room.open){leave();location.reload()}})
   setInterval(()=>{if(player?.playing&&active())pulse(player,'beat')},11000)
   setInterval(onAir,12000)
-  addEventListener('online',()=>refresh(true))
+  addEventListener('online',()=>{
+    reconnect(player)
+    if(!active()&&isMusic()&&!opening)open()
+    else refresh(true)
+  })
   setInterval(()=>{if(active()&&!document.hidden)refresh(true)}, 4*60*60*1000)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)persistProgress()
     else if(room.open){
+      reconnect(player)
       if(guest)onAir()
       else if(!active())lock()
       else if(Date.now()-lastChecked>4000)refresh()

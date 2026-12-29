@@ -114,10 +114,10 @@ window.RfQueue = function(api){
     if(count)count.textContent=next.length||''
     if(!sheet.open)return
     if(!track){sheet.close();return}
-    const playing=!!player?.playing
+    const playing=api.canPause(player)
     const action=playing?'Пауза':'Включить'
     now.setAttribute('aria-label',action+' · '+track.title)
-    el('.qCopy small').textContent=playing?'Сейчас играет':player?'На паузе':'Первый трек'
+    el('.qCopy small').textContent=api.transportStatus(player)||(playing?'Сейчас играет':player?'На паузе':'Первый трек')
     el('.qToggle').innerHTML=icon(playing?'pause':'play',true)
     if(now.dataset.id!==id){
       previous=null

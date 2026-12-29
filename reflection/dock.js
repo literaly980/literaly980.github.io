@@ -43,6 +43,7 @@ window.RfDock = function(api){
   function paint(){
     const t=api.track(),p=api.player()
     const folded=!isMusic()
+    if(!folded&&p?.playing&&!archiveRoot())warmArchive()
     const small=!!(p&&t&&!suspended&&(folded||scrolled&&p.native))
     const video=!!(small&&!p.native&&folded)
     bar.hidden=!small
@@ -60,11 +61,11 @@ window.RfDock = function(api){
       el('strong').textContent=t.title
       el('.rfExpand').title=t.artist+' — '+t.title
     }
-    const artist=p.failed?'Ошибка · открыть плеер':t.artist
+    const artist=api.transportStatus(p)||(p.failed?'Ошибка · открыть плеер':t.artist)
     if(el('small').textContent!==artist)el('small').textContent=artist
-    const on=!!p.playing
-    bar.classList.toggle('playing',on)
-    const label=on?'Пауза':'Включить'
+    const on=api.canPause(p)
+    bar.classList.toggle('playing',!!p.playing)
+    const label=p.waitingForNetwork?'Отменить продолжение':on?'Пауза':'Включить'
     if(label!==play.title){
       play.title=label
       play.setAttribute('aria-label',label)
@@ -80,7 +81,7 @@ window.RfDock = function(api){
     const p=api.player()
     if(film){
       interrupted=p&&(p.playing||p.native&&!api.media.paused)?p:null
-      if(interrupted)api.pause(p)
+      if(interrupted||p?.waitingForNetwork)api.pause(p)
     }else{
       const resume=interrupted
       interrupted=null
@@ -128,18 +129,46 @@ window.RfDock = function(api){
       document.head.append(tag)
     })
   }
-  // A direct visit to /music.html should not fetch the journal, posters or owner data.
-  // Import the same archive markup once, on demand, without recreating the music player.
-  async function mountArchive(){
+  // Only warm static, public layout assets once audio is playing. Never run
+  // archive scripts, request the journal or initialise the office until navigation.
+  let prepared, warmPending=false
+  function warmArchive(){
+    const net=navigator.connection
+    if(warmPending||prepared||mountPromise||net?.saveData||net?.effectiveType?.endsWith('2g'))return
+    warmPending=true
+    setTimeout(async()=>{
+      warmPending=false
+      if(document.hidden||!isMusic()||!api.player()?.playing||archiveRoot()||mountPromise)return
+      if(net?.effectiveType==='3g'){
+        const {buffered,currentTime}=api.media
+        if(!api.player().native||!buffered.length||buffered.end(buffered.length-1)-currentTime<15)return
+      }
+      try{
+        const {files,styles}=await prepare()
+        if(mountPromise)return
+        for(const href of [...styles,...files]){
+          const link=document.createElement('link')
+          link.rel='prefetch'
+          link.href=href
+          link.fetchPriority='low'
+          document.head.append(link)
+        }
+      }catch{} // Normal navigation can retry a failed speculative request.
+    },1400)
+  }
+  function prepare(){
+    if(!prepared)prepared=archiveAssets().catch(error=>{prepared=null;throw error})
+    return prepared
+  }
+  async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','dock1')
+    url.searchParams.set('ui','night2')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
     const content=doc.getElementById('rfArchive')
     if(!content)throw Error('archive')
     const style=doc.querySelector('style')
-    if(style)document.head.append(document.importNode(style,true))
     const scripts=['diary','sync','watch-api','hub','office','visits']
     const styles=['watch','library','owner','hub']
     const assets=Array.from(doc.querySelectorAll('script[src],link[rel=stylesheet]'),tag=>
@@ -149,9 +178,12 @@ window.RfDock = function(api){
       if(!url)throw Error('Missing asset: '+name)
       return url.href
     }
-    const files=scripts.map(name=>asset(name+'.js'))
+    return {content,style,files:scripts.map(name=>asset(name+'.js')),styles:styles.map(name=>asset(name+'.css'))}
+  }
+  async function mountArchive(){
+    const {content,style,files,styles}=await prepare()
     // Fetch scripts alongside styles, then execute them once in document order.
-    const links=styles.map(name=>['stylesheet',asset(name+'.css')])
+    const links=styles.map(href=>['stylesheet',href])
     if(document.createElement('link').relList.supports?.('preload')){
       for(const src of files)links.push(['preload',src])
     }
@@ -162,6 +194,7 @@ window.RfDock = function(api){
       tag.href=href
       return include(tag)
     }))
+    if(style)document.head.append(document.importNode(style,true))
     content.hidden=isMusic()
     document.body.prepend(document.importNode(content,true))
     await Promise.all(files.map(src=>{
