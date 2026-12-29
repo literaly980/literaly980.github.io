@@ -42,6 +42,9 @@
     profile++;catalog=null;fetching=false;failed=false;workRows=[]
     login.hidden=!!office
     goWork.hidden=!office
+    document.querySelector('[data-rate="3"]').hidden=!office
+    if(!office&&rateKind==='3')rateKind='all'
+    renderRatings()
     work.hidden=true
     work.replaceChildren()
     if(office){
@@ -60,14 +63,7 @@
       for(const [name,route,terms] of items)workRows.push({name,terms,url:office+'#'+route})
       if(/^[a-f0-9-]{36}$/.test(e.detail.workThread))
         workRows.push({name:'Чат «Работа и заработок»',terms:'codex сессия chatgpt чатжпт',url:'codex://threads/'+e.detail.workThread})
-      const heading=document.createElement('h2')
-      heading.textContent='Работа и заработок'
-      work.append(heading)
-      for(const r of workRows){
-        const a=link(r.name,r.url,r.url.startsWith('https:'))
-        a.classList.toggle('vacancy',r.url.endsWith('#vacancies'))
-        work.append(a)
-      }
+      RfPortals.work(work,workRows,link)
     }
     if(!box.hidden){suggest();loadCatalog()}
     if(location.hash==='#work'||root.dataset.view==='work')showView()
@@ -78,21 +74,7 @@
     if(resetSort)$('sort').selectedIndex=0
   }
   const tiles=[...bar.querySelectorAll('.portal')]
-  // Keep the local still in place until the entire remote poster is ready.
-  let loadingArt=false
-  function loadArt(){
-    if(loadingArt)return
-    loadingArt=true
-    const covers={
-      shows:'https://static.tvmaze.com/uploads/images/original_untouched/194/486526.jpg',
-      games:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/960990/library_600x900.jpg'
-    }
-    for(const [name,url] of Object.entries(covers)){
-      const img=new Image()
-      img.src=url
-      img.decode().then(()=>root.style.setProperty('--'+name,'url("'+url+'")')).catch(()=>{})
-    }
-  }
+  const covers=RfPortals.mount(root,tiles)
   const selectedTile=()=>tiles.find(tile=>tile.dataset.go===root.dataset.pick)||tiles[0]
   function pick(tile){
     if(!tile||tile.classList.contains('picked'))return
@@ -119,16 +101,19 @@
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return
     const all=[...bar.children].filter(b=>b.offsetWidth)
     const index=all.indexOf(active)
-    const cols=matchMedia('(max-width:720px)').matches?2:4
-    let dest=index
-    switch(e.key){
-      case 'Home':dest=0;break
-      case 'End':dest=all.length-1;break
-      case 'ArrowLeft':dest=index-1;break
-      case 'ArrowRight':dest=index+1;break
-      case 'ArrowUp':dest=index<4?index-cols:4-cols+Math.min(index-4,cols-1);break
-      case 'ArrowDown':dest=index<4?Math.min(index+cols,all.length-1):index;break
+    const rows=[]
+    for(const b of all){
+      if(!rows.length||b.offsetTop!==rows.at(-1)[0].offsetTop)rows.push([])
+      rows.at(-1).push(b)
     }
+    const row=rows.findIndex(r=>r.includes(active))
+    if(row<0)return
+    const vertical=delta=>{
+      const next=rows[(row+delta+rows.length)%rows.length]
+      return all.indexOf(next[Math.min(rows[row].indexOf(active),next.length-1)])
+    }
+    const dest={Home:0,End:all.length-1,ArrowLeft:index-1,ArrowRight:index+1,
+      ArrowUp:vertical(-1),ArrowDown:vertical(1)}[e.key]
     e.preventDefault()
     all[(dest+all.length)%all.length].focus()
   }
@@ -139,7 +124,6 @@
     bio(false)
     pick(tiles.find(tile=>tile.dataset.go===section))
     root.dataset.view=section
-    if(section==='library')loadArt()
     for(const btn of bar.querySelectorAll('[data-go]')){
       if(btn.dataset.go===section)btn.setAttribute('aria-current','page')
       else btn.removeAttribute('aria-current')
@@ -153,7 +137,6 @@
     $('sort').options[2].hidden=filter===0||filter===1
     if($('sort').options[2].hidden&&$('sort').selectedIndex===2)$('sort').selectedIndex=0
     $('libraryTop').querySelector('h2').textContent=section==='watch'?'В дневнике':views[section]
-    $('rfNow').querySelector('h2').textContent='Сериалы'
     if(!root.hidden)document.title=(section==='library'?'Моё':views[section]+' · Моё')+' — Reflection'
     draw()
   }
@@ -215,7 +198,7 @@
       if(term&&!fold(name+' '+(rec?.review||'')).includes(term))return
       const pane=document.createElement('div')
       const type=document.createElement('small')
-      type.textContent=['Фильм','Сериал','Игра'][kind]
+      type.textContent=['Фильм','Сериал','Игра','Музыка'][kind]
       pane.append(type)
       if(rec?.score)scores.push(rec.score)
       const title=document.createElement('strong')
@@ -223,6 +206,10 @@
       const mark=document.createElement('span')
       mark.textContent=rec?.score?'★ '+rec.score+'/10':'Без оценки'
       pane.append(title,mark)
+      if(kind===3){
+        const open=link('К треку ↗','./music.html#track='+encodeURIComponent(rec.id))
+        pane.append(open)
+      }
       if((office||document.body.classList.contains('editor'))&&(!rec||list.includes(rec))){
         const action=document.createElement('button')
         action.textContent=rec?.score?'Изменить':'Оценить'
@@ -252,9 +239,10 @@
       if(rec)used.add(rec)
       addRow(name,rec,a)
     }
-    for(const rec of [...list,...guestTitles].filter(x=>!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
+    const scoresHere=office?window.RfTrackScores?.()||[]:[]
+    for(const rec of [...list,...guestTitles,...scoresHere].filter(x=>!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
     $('rateSummary').textContent=scores.length?'Средняя оценка '+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+' / 10':''
-    if(!rows.childElementCount)rows.textContent=term?'Совпадений нет':'В этой категории пока нет записей.'
+    if(!rows.childElementCount)rows.textContent=term?'Совпадений нет':rateKind==='3'?'Оцени трек в плеере. Оценки музыки видны на этом устройстве.':'В этой категории пока нет записей.'
   }
   // Only the recent public response may be reused by the guest player.
   RfTV.publicSearchCatalog=id=>{
@@ -417,6 +405,7 @@
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||$('rfArchive')?.hidden)return
     if(root.dataset.view==='library')tileKeys(e)
+    else if(root.dataset.view==='work'&&work.contains(e.target))RfPortals.workKeys(work,e)
     if(e.key==='Escape'&&!e.target.closest('input,textarea,select,[contenteditable],#hubSearch')&&!e.defaultPrevented){
       if(root.dataset.view!=='library'){
         e.preventDefault();go('library');selectedTile().focus()
@@ -442,13 +431,13 @@
     if(document.hidden||busy)return
     busy=true
     try{air=(await publicRadio('air')).live}catch{air=null}finally{busy=false}
-    const tune=$('tune')
-    tune.hidden=!air;tune.replaceChildren()
-    if(air)tune.append(link('Сейчас слушаю  ·  '+air.artist+' — '+air.title+'   ▶','./music.html#track='+encodeURIComponent(air.id)))
+    covers.radio(air)
   }
   workState({detail:null})
   showView()
   if(location.hash==='#work'&&!localStorage.getItem(ownerKey))connect()
-  now();setInterval(now,15000)
+  now();setInterval(now,10000)
+  addEventListener('online',now)
+  addEventListener('offline',()=>covers.radio(null))
   document.addEventListener('visibilitychange',now)
 })()

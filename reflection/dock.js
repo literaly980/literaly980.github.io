@@ -40,8 +40,20 @@ window.RfDock = function(api){
     seek.style.setProperty('--pos',n/d*100+'%')
     seek.setAttribute('aria-valuetext',api.time(Math.floor(n))+' из '+api.time(Math.round(d)))
   }
+  let musicKey=''
+  function nowPlaying(){
+    const t=api.track(),p=api.player()
+    if(suspended||!t||!p||p.failed||(!p.playing&&!p.seconds))return null
+    return {id:api.id(),title:t.title,artist:t.artist,playing:!!p.playing,mode:t.mode}
+  }
   function paint(){
     const t=api.track(),p=api.player()
+    const playing=nowPlaying()
+    const signature=playing?playing.id+':'+playing.playing:''
+    if(signature!==musicKey){
+      musicKey=signature
+      window.dispatchEvent(new Event('rf-track'))
+    }
     const folded=!isMusic()
     if(!folded&&p?.playing&&!archiveRoot())warmArchive()
     const small=!!(p&&t&&!suspended&&(folded||controlsOffscreen&&p.native))
@@ -122,7 +134,7 @@ window.RfDock = function(api){
     audioFocus(false)
     paint()
   }
-  window.rfSoundbar={attach,detach,clip:active=>{if(!screen)audioFocus(active)}}
+  window.rfSoundbar={attach,detach,nowPlaying,clip:active=>{if(!screen)audioFocus(active)}}
   function include(tag){
     return new Promise((ok,fail)=>{
       tag.onload=ok;tag.onerror=fail
@@ -162,14 +174,14 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','tiles8')
+    url.searchParams.set('ui','live9')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
     const content=doc.getElementById('rfArchive')
     if(!content)throw Error('archive')
     const style=doc.querySelector('style')
-    const scripts=['diary','sync','watch-api','hub','office','visits']
+    const scripts=['diary','sync','watch-api','portals','download','hub','office','visits']
     const styles=['watch','library','owner','hub']
     const assets=Array.from(doc.querySelectorAll('script[src],link[rel=stylesheet]'),tag=>
       new URL(tag.getAttribute('src')||tag.getAttribute('href'),base))
@@ -303,7 +315,7 @@ window.RfDock = function(api){
       if(!isMusic()&&!u.hash)return
     }else return
     e.preventDefault()
-    go(u,true,a.matches('.hubSong, #tune a'))
+    go(u,true,a.matches('.hubSong'))
   })
   addEventListener('rfhub',()=>go(new URL(location.href),false))
   addEventListener('popstate',()=>{

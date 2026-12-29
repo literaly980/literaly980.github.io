@@ -391,3 +391,6 @@ body.rfScreen{--gutter:5vw}
  .rfScreen .introAction{min-height:44px;bottom:24%;gap:7px;padding:0 13px;font-size:14px;border-radius:7px}
 }
 @media(prefers-reduced-motion:reduce){.rfScreen .introAction{animation:none;transition:none}.introAction i{display:none}}
+
+.rfScreen #saveEpisode{display:inline-flex;align-items:center;font:700 14px Arial;min-height:42px;padding:0 15px;border:1px solid #ffffff50;background:#0a0c12a3;color:white;border-radius:12px}
+.rfScreen #saveEpisode:is(:focus-visible,:hover){background:white;color:#101114}

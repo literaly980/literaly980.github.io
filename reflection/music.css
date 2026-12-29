@@ -256,3 +256,5 @@ html:has(#musicRoom[open]:not(.mFold)){overflow:hidden}
  #musicRoom .mFrequency{font-size:11px}
  #musicRoom .mTop a.mLogo{font-size:21px}
 }
+
+#musicRoom #mNow .trackScore{display:block;color:#ffde84;background:#23252b;border:1px solid #ffffff24;font:600 14px Arial;padding:7px 10px;margin-top:8px;min-height:38px;cursor:pointer;border-radius:10px}

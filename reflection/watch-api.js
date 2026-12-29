@@ -52,7 +52,7 @@
     frame.title='Сериал · Reflection'
     frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
     frame.allowFullscreen=true
-    frame.src='./watch.html?v=intro1'+(show==='now'?'':'&show='+show)
+    frame.src='./watch.html?v=live9'+(show==='now'?'':'&show='+show)
     panel.replaceChildren(frame)
     if(window.rfSoundbar?.attach(panel,frame))panel.show()
     else panel.showModal()
@@ -137,10 +137,17 @@
     }
     card.append(b)
   }
+  // Expose only what the tiles need, never bookmarks or media addresses.
+  let currentShow=null,currentGame=null
+  window.RfTV.activity=()=>({show:currentShow,game:currentGame})
+  const signal=()=>window.dispatchEvent(new Event('rf-activity'))
   function drawShows(items,owner){
-    const hash=JSON.stringify([owner,items.map(x=>[x.id,x.visible,x.season,x.episode,!!x.live])])
+    const hash=JSON.stringify([owner,items.map(x=>[x.id,x.visible,x.season,x.episode,!!x.live,x.title,x.art,x.updated])])
     if(hash===fingerprint)return
     fingerprint=hash
+    const latest=items.find(x=>x.live)||(owner?[...items].sort((a,b)=>b.updated-a.updated)[0]:items.find(x=>x.id===currentShow?.id))||items[0]
+    currentShow=latest?{id:latest.id,title:latest.title,season:latest.season,episode:latest.episode,
+      art:latest.art,live:!!latest.live,hidden:latest.visible===false}:null
     strip.hidden=!items.length
     const ids=new Set()
     for(const x of items){
@@ -166,9 +173,11 @@
       }
       el.querySelector('strong').textContent=x.title
       el.querySelector('div span').textContent=x.season+' сезон · '+x.episode+' серия'+(x.visible===false?' · Скрыто':'')
+      el.classList.toggle('recentEpisode',x===latest)
       liveMark(el,!!x.live)
     }
     for(const el of [...row.children])if(!ids.has(el.dataset.series))el.remove()
+    signal()
   }
   // No profile identifier, launch time or other Steam account data is rendered.
   const gameSpot=document.getElementById('steamSpot')
@@ -185,10 +194,13 @@
       const art=gameSpot.querySelector('img')
       art.onerror=art.onload=null;art.removeAttribute('src')
       gameKey=''
+      if(currentGame){currentGame=null;signal()}
       return
     }
     staleGame=setTimeout(()=>displayGame(null),18000)
-    if(gameKey===game.id)return
+    if(gameKey===game.id&&currentGame?.title===game.title)return
+    currentGame={id:String(game.id),title:game.title}
+    signal()
     gameKey=game.id
     const name=game.title
     const title=document.getElementById('steamTitle')
@@ -231,7 +243,13 @@
       gameNote.textContent='Не удалось изменить видимость. Повтори попытку.'
     }finally{shareSteam.disabled=false;pendingSwitch=false;toggleVersion++}
   }
-  addEventListener('offline',()=>displayGame(null))
+  function clearActivity(){
+    displayGame(null)
+    for(const el of row.children)liveMark(el,false)
+    if(currentShow?.live){currentShow.live=false;signal()}
+    fingerprint=''
+  }
+  addEventListener('offline',clearActivity)
   addEventListener('pagehide',()=>displayGame(null))
   async function showNow(){
     if(document.hidden||busy)return
@@ -252,9 +270,7 @@
         if(games.length!==publicGames.length)await publish(games)
       }
     }catch{
-      displayGame(null)
-      for(const el of row.children)liveMark(el,false)
-      fingerprint=''
+      clearActivity()
     }finally{busy=false}
   }
   showNow()

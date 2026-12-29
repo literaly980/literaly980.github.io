@@ -34,6 +34,10 @@
    $,clock,mark,isGuest:()=>guest,show:()=>screening||active,choose:chooseShow,startEpisode,record:data=>store(data,true),warn:note,
    locked:()=>block||!active||$('desk').hidden||(!guest&&authSession!==localStorage.getItem(ownerKey))
  })
+ $('saveEpisode').onclick=()=>{
+   const row=screening||active
+   if(row)parent.postMessage({type:'rfPanel',action:'download',id:row.id,season:row.season,episode:row.episode},location.origin)
+ }
  const pathId=new URLSearchParams(location.search).get('show')
  const pair=location.hash.match(/^#join=([a-f0-9]{64})$/)?.[1]
  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
