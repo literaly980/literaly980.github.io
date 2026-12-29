@@ -52,7 +52,7 @@
     frame.title='Сериал · Reflection'
     frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
     frame.allowFullscreen=true
-    frame.src='./watch.html?v=serial2'+(show==='now'?'':'&show='+show)
+    frame.src='./watch.html?v=intro1'+(show==='now'?'':'&show='+show)
     panel.replaceChildren(frame)
     panel.showModal()
   }

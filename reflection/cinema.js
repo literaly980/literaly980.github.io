@@ -144,6 +144,113 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    record({seconds:last.seconds,duration:last.duration})
  }
 
+ // Intro timing is episode-specific. Don't count from page load or playerReady:
+ // connecting, pre-roll and buffering can all take longer than the opening.
+ let openings={},openingTask=null,openingTarget=0,openingTimeout=0,openingStart=0,seekPending=false
+ const opening=$('skipIntro'),fileOpening=$('skipFileIntro'),fileVideo=$('film')
+ function loadOpenings(){
+   if(!openingTask)openingTask=fetch('./intro-marks.json?v=intro1',{credentials:'omit'})
+     .then(r=>r.ok?r.json():Promise.reject())
+     .then(data=>{openings=data;updateFileOpening()})
+     .catch(()=>{openingTask=null})
+ }
+ function introRange(x,duration,source){
+   const parts=openings[x?.id]?.[x?.season+'.'+x?.episode]
+   if(!Array.isArray(parts)||!Number.isFinite(duration)||duration<60)return null
+   const [start,end,seconds,refStart,refEnd,refSeconds]=parts
+   let from=start,to=end
+   const dist=Math.abs(duration-seconds)
+   // PAL versions and alternate cuts may have a different cold open.
+   if(dist>3&&refSeconds>0&&Math.abs(duration-refSeconds)<=3){
+     from=refStart;to=refEnd
+   }else if(dist>3&&Math.abs(duration-seconds*24/25.025)<=3){
+     from*=duration/seconds;to*=duration/seconds
+   }else if(dist>3&&(source==='file'||source==='original')){
+     // Unknown edits should never jump past the first scene.
+     return null
+   }
+   if(!Number.isFinite(from)||!Number.isFinite(to)||from<0||to-from<8||to>duration-1)return null
+   return [from,Math.floor(to)]
+ }
+ function hideOpening(){
+   clearTimeout(openingTimeout)
+   opening.hidden=true;openingTarget=0
+ }
+ function paintOpening(button,from,to,time,running){
+   const remaining=to-time
+   button.hidden=false
+   const bar=button.querySelector('i')
+   if(bar.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     for(const a of bar.getAnimations())a.cancel()
+     bar.animate([{transform:'scaleX('+remaining/(to-from)+')'},{transform:'scaleX(0)'}],
+       {duration:remaining*1000,fill:'forwards'}).playbackRate=running?1:0
+   }
+ }
+ function updateOpening(t,event,duration){
+   if(event==='ended'||finished||!frame?.isConnected||!dialog.open||document.hidden){hideOpening();return}
+   const bounds=introRange(show(),duration,voice)
+   if(!bounds||t>=bounds[1]||(!last&&resumeAt>=bounds[1]&&t+.5<resumeAt)){
+     hideOpening();return
+   }
+   const [from,to]=bounds
+   if(t<from){
+     hideOpening()
+     // This embed only reports about once a minute. Bridge a short gap
+     // from a real progress event if the whole opening could be missed.
+     // A newer report, a hidden tab or a new frame invalidates this timer.
+     const gap=from-t
+     if(voice==='ru'&&event==='timeupdate'&&t>0&&gap<=36&&to-t<=66){
+       const player=frame,anchor=performance.now()
+       openingTimeout=setTimeout(()=>{
+         if(player!==frame||document.hidden||locked()||finished||!frame?.isConnected)return
+         const estimate=t+(performance.now()-anchor)/1000
+         if(estimate>=from&&estimate<to)updateOpening(estimate,'estimated',duration)
+       },(gap+.35)*1000)
+     }
+     return
+   }
+   const paused=event==='pause'
+   const same=!opening.hidden&&openingTarget===to
+   openingTarget=to
+   clearTimeout(openingTimeout)
+   const now=performance.now()
+   if(!same||now-openingStart>800||paused){
+     openingStart=now
+     paintOpening(opening,from,to,t,!paused)
+   }
+   if(!paused)openingTimeout=setTimeout(hideOpening,(to-t)*1000)
+ }
+ opening.onclick=()=>{
+   const to=openingTarget
+   if(!to||opening.hidden||launching||locked()||finished||!frame?.isConnected||!dialog.open)return
+   hideOpening()
+   save(true)
+   mount(to,true)
+   message('После заставки · '+clock(to))
+ }
+ function updateFileOpening(){
+   const range=introRange(show(),fileVideo.duration,'file'),t=fileVideo.currentTime
+   if(!range||fileVideo.seeking||fileVideo.ended||fileVideo.error||!fileVideo.hasAttribute('src')||
+      t<range[0]||t>=range[1]){
+     fileOpening.hidden=true;return
+   }
+   paintOpening(fileOpening,range[0],range[1],t,!fileVideo.paused)
+ }
+ for(const evt of ['timeupdate','playing','pause','seeked','loadedmetadata','durationchange'])
+   fileVideo.addEventListener(evt,updateFileOpening)
+ for(const evt of ['seeking','emptied','ended','error'])
+   fileVideo.addEventListener(evt,()=>{fileOpening.hidden=true})
+ fileOpening.onclick=()=>{
+   const range=introRange(show(),fileVideo.duration,'file'),t=fileVideo.currentTime
+   if(!range||fileOpening.hidden||fileVideo.seeking||t<range[0]||t>=range[1])return
+   fileOpening.hidden=true;fileVideo.currentTime=range[1]
+ }
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden)hideOpening()
+   else updateFileOpening()
+ })
+
+
  // A single deadline per finished episode, even when the embed echoes "ended".
  const ending=$('endCard')
  let tick=0,deadline=0,finished=false
@@ -177,6 +284,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    skip(next)
  }
  function showEnding(x){
+   hideOpening()
    if(finished)return
    finished=true
    clearTimeout(warningTimer)
@@ -310,7 +418,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
      nativeId=data.id
      if(!isGuest())signalPlay(resumeAt,true)
    }
-   if(name==='endedSoon'){soon=true;return}
+   if(['pause','waiting','seeking','adStart'].includes(name))hideOpening()
+   if(name==='endedSoon'){hideOpening();soon=true;return}
    const changed=name===(goblin?'episodeChanged':'changeEpisode')
    const progress=goblin?data.payload:data
    if(name===(goblin?'timeProgressChanged':'viewProgress')){
@@ -355,6 +464,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  }
 
  function clear(){
+   hideOpening()
    clearInterval(subtitleTimer)
    hideOffer()
    resetNext()
@@ -397,7 +507,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    if(dialog.open)dialog.close()
  }
  function close(){save(true);dismiss()}
- function mount(startAt){
+ function mount(startAt,fromIntro=false){
    clear()
    const x=show()
    $('playingTitle').textContent=x.title
@@ -405,7 +515,12 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    updateButtons(x)
    if(!dialog.open)dialog.showModal()
    $('endCard').hidden=true
-   const url=playbackURL(x,startAt)
+   seekPending=fromIntro
+   let url=playbackURL(x,startAt)
+   if(voice==='goblin'&&fromIntro){
+     url=new URL('https://khpet27.ru/drop/intro')
+     url.search=new URLSearchParams({s:x.season,e:x.episode,t:startAt})
+   }
    frame=document.createElement('iframe')
    frame.allow=voice==='goblin'
      ? ['autoplay','fullscreen','encrypted-media','picture-in-picture'].map(p=>p+' '+dubFrame).join('; ')
@@ -466,6 +581,8 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
      if(d.event!=='play'||time>duration-2)return
      resetNext()
    }
+   if(time>=resumeAt-1)seekPending=false
+   updateOpening(time,d.event,d.duration)
    syncCaptions(time,d.event,d.duration)
    if(voice==='goblin'&&!last&&time+15<resumeAt&&d.event!=='ended'){
      message('Пучков · Сохранено '+clock(resumeAt)+' · Перемотай до этой отметки')
@@ -488,7 +605,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  $('closePlayer').onclick=close
  dialog.oncancel=e=>{e.preventDefault();if(deadline)cancelNext();else close()}
  $('restart').onclick=()=>mount(0)
- $('retry').onclick=()=>mount(last?.seconds??mark(show()).seconds)
+ $('retry').onclick=()=>seekPending?mount(resumeAt,true):mount(last?.seconds??resumeAt)
  function updateButtons(x){
    for(const id of ['epMenu','ccMenu','voiceMenu','retry','restart','wide'])$(id).disabled=false
    for(const [id,target,boundary] of [['playPrev',previous(x),'Первая серия'],['playNext',next(x),'Последняя серия']]){
@@ -558,6 +675,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
  $('profile').onclick=()=>{$('userMenu').hidden=!$('userMenu').hidden;$('profile').setAttribute('aria-expanded',String(!$('userMenu').hidden))}
  document.addEventListener('click',e=>{if(!e.target.closest('#account')){$('userMenu').hidden=true;$('profile').setAttribute('aria-expanded','false')}})
  async function init(){
+   loadOpenings()
    try{
      const r=await fetch('./episodes.json?v=2',{credentials:'omit'})
      if(r.ok)catalog=await r.json()
