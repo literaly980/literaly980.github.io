@@ -33,7 +33,7 @@
   const find = id => room.querySelector('#'+id)
   const tabs = {radio:'Только новое', queue:'Все треки', saved:'Сохранено', recent:'История'}
   let lib, account, mode, current, view, player, queue=[], batch=0, ordered=[], generation=0
-  let toastTimer, lastChecked=0, change=0, opening=false, undo, writes=Promise.resolve()
+  let toastTimer, lastChecked=0, change=0, opening=null, undo, writes=Promise.resolve()
   const media=new Audio()
   media.crossOrigin='anonymous'
   media.preload='metadata'
@@ -55,7 +55,7 @@
   function leave() {
     if(uploading)uploading.cancel=true
     generation++
-    opening=false
+    opening=null
     if (location.hash==='#music') history.replaceState(null,'',location.pathname+location.search)
     room.open=false;room.hidden=true;room.removeAttribute('open')
     stop()
@@ -901,20 +901,25 @@
     if(!active()||!guest||document.hidden)return
     try{broadcast((await channel('air')).live)}catch{broadcast(null)}
   }
-  async function open(){
-    if(room.open||opening)return
+  async function open(request=null){
+    if(room.open)return
+    // Reuse a slow in-flight catalogue, but honour only the latest selection.
+    if(opening){opening.request=request;return}
     guest=preview||!getKey()
     retry.hidden=true
     const g=++generation
     const key=getKey()
-    opening=true
+    opening={request}
     notice('Открываю музыку…')
     try{
       let data
       if(!guest){
         try{data=await send({music:'state'})}catch(e){if(e.status===403)guest=true;else throw e}
       }
-      if(guest)data=await channel('public')
+      if(guest){
+        if(!key&&request?.track)data=window.RfTV.publicSearchCatalog?.(request.track)
+        if(!data)data=await channel('public')
+      }
       if(g!==generation||key!==getKey())return
       if(!data.modes?.length)throw Error()
       lib=data
@@ -954,6 +959,8 @@
       document.getElementById('mLoading').hidden=true
       room.scrollTop=0
       broadcast(lib.live)
+      const play=opening.request
+      if(chosen&&play?.track===chosen&&play.current()&&!document.hidden)start(chosen)
       if(isMusic()&&(chosen||hash.has('mix')))find('mDeck').scrollIntoView({block:'start'})
       else if(isMusic()&&hash.has('saved')&&lib.saved.length)find('mTabs').scrollIntoView({block:'start'})
       refresh(true)
@@ -962,9 +969,9 @@
       retry.hidden=false
       if(e.status===403)lock()
       else notice('Музыка временно недоступна. Проверь соединение и открой раздел ещё раз.')
-    }finally{if(g===generation)opening=false}
+    }finally{if(g===generation)opening=null}
   }
-  function pick(hash){
+  function pick(hash,playSong=false){
     if(!active())return
     const params=new URLSearchParams(hash.slice(1))
     if(params.has('saved')&&!guest){
@@ -979,7 +986,7 @@
         discovery=true
         showTab('radio')
         start(id,[id,...freshOrder().filter(x=>x!==id)])
-      }
+      }else if(playSong&&!canPause(player))toggle()
     }else if(mix&&lib.modes.some(m=>m.id===mix)){
       mode=mix
       if(!player)prep()
@@ -1013,7 +1020,7 @@
   addEventListener('hashchange',e=>{
     if(isMusic()&&new URL(e.oldURL).pathname===location.pathname&&location.hash)pick(location.hash)
   })
-  retry.onclick=open
+  retry.onclick=()=>open()
   addEventListener('storage',e=>{if((e.key===ownerKey||!e.key)&&room.open){leave();location.reload()}})
   setInterval(()=>{if(player?.playing&&active())pulse(player,'beat')},11000)
   setInterval(onAir,12000)

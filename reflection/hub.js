@@ -2,7 +2,7 @@
 ;(() => {
   const box=$('hubResults'), field=$('find'), work=$('workTabs'), ratings=$('hubRates')
   const goWork=$('goWork'), login=$('hubLogin')
-  let office='', workRows=[], catalog, fetching=false, failed=false, profile=0, air, busy=false
+  let office='', workRows=[], catalog, publicUntil=0, fetching=false, failed=false, profile=0, air, busy=false
   const fold=s=>String(s||'').trim().toLowerCase().replaceAll('ё','е')
   const shows=()=>Array.from(document.querySelectorAll('.tvShows a[data-series]'))
   const jump=el=>el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
@@ -135,6 +135,11 @@
     for(const rec of list.filter(x=>x.kind===1&&!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
     if(!rows.childElementCount)rows.textContent='Сохранённых оценок пока нет.'
   }
+  // Only the recent public response may be reused by the guest player.
+  RfTV.publicSearchCatalog=id=>{
+    if(office||!catalog?.tracks||performance.now()>=publicUntil||!Object.hasOwn(catalog.tracks,id))return
+    return window.structuredClone?.(catalog)
+  }
   async function loadCatalog(retry=false){
     if(catalog||fetching||failed&&!retry)return
     const version=profile
@@ -143,6 +148,7 @@
       const data=await (office?RfTV.send({music:'state'}):publicRadio('public'))
       if(profile!==version)return
       catalog=data
+      publicUntil=office?0:performance.now()+30000
     }catch{
       if(profile===version)failed=true
     }finally{

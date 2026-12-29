@@ -227,7 +227,7 @@ window.RfDock = function(api){
     }
     showMusic()
   }
-  function reflect(url,pick=false){
+  function reflect(url,pick=false,request=null){
     const here=isMusic()
     const root=archiveRoot()
     if(root)root.hidden=here
@@ -235,8 +235,8 @@ window.RfDock = function(api){
     document.title=(here?'Музыка':'Моё')+' — Reflection'
     showMusic()
     if(here){
-      if(!active())api.open()
-      else if(pick)api.pick(url.hash)
+      if(!active())api.open(request)
+      else if(pick)api.pick(url.hash,!!request)
     }
     if(lastMusic!==here){
       lastMusic=here
@@ -244,7 +244,7 @@ window.RfDock = function(api){
       window.dispatchEvent(new Event('rfpage'))
     }
   }
-  async function go(url,push=true){
+  async function go(url,push=true,playSong=false){
     const mine=++navigation
     const toMusic=url.pathname===music.pathname
     if(!toMusic&&(!archiveRoot()||mountPromise)){
@@ -271,7 +271,9 @@ window.RfDock = function(api){
       }
       history.pushState({rfAudio:true},'',url)
     }
-    reflect(url,push&&toMusic)
+    // A track link is a play action only for this navigation, never for history.
+    const track=playSong&&toMusic&&new URLSearchParams(url.hash.slice(1)).get('track')
+    reflect(url,push&&toMusic,track?{track,current:()=>mine===navigation&&url.href===location.href}:null)
   }
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
@@ -285,7 +287,7 @@ window.RfDock = function(api){
       if(!isMusic()||u.hash||u.search)return
     }else return
     e.preventDefault()
-    go(u)
+    go(u,true,a.matches('.hubSong, #tune a'))
   })
   addEventListener('popstate',()=>{
     if(isMusic()||location.pathname===archive.pathname)go(new URL(location.href),false)
