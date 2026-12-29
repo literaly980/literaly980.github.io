@@ -66,8 +66,8 @@ body:has(#rfArchive){min-height:100dvh;background-repeat:no-repeat}
 #hubBar [aria-current]::after{content:'';position:absolute;inset:auto 0 -1px;background:#ff4e31;height:3px}
 #rfArchive :is(a,button,select):focus-visible{outline:2px solid #ff795f;outline-offset:2px}
 #rfArchive :is(#hubVideo,#libraryShelf,#workTabs,#hubRates)[hidden],
-#rfArchive:not([data-view=library],[data-view=games]) :is(#steamSpot,#steamOptions),
-#rfArchive:not([data-view=library],[data-view=watch]) #rfNow,
+#rfArchive:not([data-view=games]) :is(#steamSpot,#steamOptions),
+#rfArchive:not([data-view=watch]) #rfNow,
 #rfArchive:not([data-view=library]) :is(#about,#tune),
 #rfArchive[data-view=music] footer,#rfArchive[data-view=work] #add,
 #rfArchive[data-view=watch] #rfNow:not([hidden])~.noSeries{display:none!important}
@@ -158,4 +158,144 @@ html:has(#musicRoom[open].mInline:not(.mFold)){overflow:auto}
  @keyframes sectionIn{from{opacity:0;transform:translateY(5px)}}
  .cuts img{transition:transform .32s ease-out}
  .cuts button:hover img{transform:scale(1.035)}
+}
+
+/* Console home. The same four controls collapse to the section rail after entry. */
+#hubBar .tileArt{display:none}
+#rfArchive[data-view=library]{
+ --shows:url("./night.jpg");
+ --films:url("./window.jpg");
+ --games:url("./club.jpg");
+ --tone:#685048;--space:clamp(16px,1.8vw,26px)
+}
+#rfArchive[data-view=library][data-pick=movies]{--tone:#9b6640}
+#rfArchive[data-view=library][data-pick=music]{--tone:#ad2c20}
+#rfArchive[data-view=library][data-pick=games]{--tone:#316e90}
+#hubSearch>svg{z-index:1}
+#hubBar #bioToggle,.tileScene{display:none}
+#rfArchive[data-view=library] .tileScene{
+ display:block;position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:#0a0b0e
+}
+.tileScene i,.tileScene::after{position:absolute;inset:0}
+.tileScene i{
+ opacity:0;filter:blur(16px);transform:scale(1.09);
+ background:var(--backdrop) center 30% /cover no-repeat
+}
+.tileScene i:nth-child(1){--backdrop:var(--shows)}
+.tileScene i:nth-child(2){--backdrop:var(--films);filter:blur(16px) sepia(.75)}
+.tileScene i:nth-child(3){--backdrop:radial-gradient(circle at 60% 48%,#ba2c1c 0 15%,#231920 16% 43%,#c42a1d 44%)}
+.tileScene i:nth-child(4){--backdrop:var(--games)}
+[data-pick=watch] .tileScene i:nth-child(1),[data-pick=movies] .tileScene i:nth-child(2),
+[data-pick=music] .tileScene i:nth-child(3),[data-pick=games] .tileScene i:nth-child(4){opacity:1}
+.tileScene::after{
+ content:"";background:linear-gradient(180deg,#07080bbe,#06070b94 33%,#090a0d 90%),
+ radial-gradient(ellipse at 63% 20%,transparent 5%,#090a0da8 92%)
+}
+#rfArchive[data-view=library] #hubBar #bioToggle{display:flex}
+#rfArchive[data-view=library] #hubBar #bioToggle[aria-expanded=true]{color:white}
+#rfArchive[data-view=library] #hubBar #bioToggle[aria-expanded=true] svg{color:#ff6043}
+#rfArchive[data-view=library] .hubHead{margin:clamp(15px,4vh,58px) 0 clamp(25px,5vh,60px)}
+#rfArchive[data-view=library] .hubHead h1{font-size:clamp(56px,6.6vw,84px)}
+#rfArchive[data-view=library] :is(#find,#hubLogin){background-color:#16171dc7;backdrop-filter:blur(12px);border-color:#ffffff30}
+#rfArchive[data-view=library] #hubBar{
+ display:flex;flex-flow:row wrap;gap:clamp(22px,4.5vh,48px) var(--space);justify-content:flex-start;
+ margin:0 0 14px;padding:0 0 17px;border-bottom:1px solid #ffffff1a
+}
+#rfArchive[data-view=library] #hubBar [data-go=library]{display:none}
+#rfArchive[data-view=library] #hubBar .portal{
+ --corner:clamp(17px,1.6vw,25px);
+ display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+ flex:0 0 calc((100% - var(--space) * 3)/4);min-width:0;height:clamp(274px,min(31vw,45svh),396px);
+ padding:clamp(15px,1.6vw,23px);border-radius:var(--corner);isolation:isolate;
+ color:#fff;font:700 clamp(26px,3vw,42px)/1 Arial,sans-serif;letter-spacing:-.06em;
+ box-shadow:0 12px 30px #0005;text-shadow:0 2px 12px #0008;outline:none;
+ -webkit-tap-highlight-color:transparent
+}
+#hubBar .portal[data-go=watch]{--photo:var(--shows);--shade:#342421}
+#hubBar .portal[data-go=movies]{--photo:var(--films);--shade:#412913}
+#hubBar .portal[data-go=music]{--photo:linear-gradient(140deg,#ff633b,#e72218 51%,#60080b);--shade:#c62d18}
+#hubBar .portal[data-go=games]{--photo:var(--games);--shade:#19344f}
+#rfArchive[data-view=library] #hubBar .tileArt{
+ display:block;position:absolute;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;
+ background:linear-gradient(139deg,#ffffff22,transparent 55%),var(--shade)
+}
+#rfArchive[data-view=library] .tileArt::before{
+ content:"";position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;background-image:var(--photo)
+}
+#rfArchive[data-view=library] [data-go=watch] .tileArt::before{background-position:49% 20%}
+#rfArchive[data-view=library] [data-go=movies] .tileArt::before{filter:sepia(.67) saturate(1.55);background-position:50% 50%}
+#rfArchive[data-view=library] [data-go=games] .tileArt::before{background-size:auto 155%;background-position:54% top}
+#rfArchive[data-view=library] .tileArt::after{
+ content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff25;border-radius:inherit;
+ background:radial-gradient(ellipse at top left,#040407ae,transparent 35%),linear-gradient(0deg,#070608fa 0%,#09090cc9 14%,transparent 56%)
+}
+#rfArchive[data-view=library] #hubBar .portal svg{color:white;width:clamp(24px,2.1vw,30px);height:auto;filter:drop-shadow(0 1px 5px #0008)}
+#rfArchive[data-view=library] #hubBar .portal::after{
+ content:"";display:block;position:absolute;inset:-6px;background:none;border:2px solid #fff;
+ border-radius:calc(var(--corner) + 6px);opacity:0;pointer-events:none
+}
+#rfArchive[data-view=library] #hubBar .portal:is(.picked,:focus-visible){transform:translateY(-4px) scale(1.015);box-shadow:0 14px 40px #0007,0 0 52px color-mix(in srgb,var(--tone) 56%,transparent)}
+#rfArchive[data-view=library] #hubBar .portal:is(.picked,:focus-visible)::after{opacity:1}
+#rfArchive[data-view=library] #hubBar .portal:active{transform:scale(.982)}
+.record{
+ display:block;position:absolute;height:auto;aspect-ratio:1;width:123%;left:0;top:3%;
+ border-radius:50%;background:
+ radial-gradient(circle,#080605 1.4%,#e0cba6 1.7% 2%,transparent 2.4%),
+ radial-gradient(circle,#ed4226 0 12%,#fa4e2c 12.5% 14%,#ed4121 14.5% 19%,#191a20 19.3% 20%,transparent 20.2%),
+ repeating-radial-gradient(circle,transparent 0 1px,#09090acc 1.5px 2px,transparent 2.6px 3px),
+ conic-gradient(from 25deg,#161419,#605f6b 8%,#121216 18%,#050505 25%,#201d1d 37%,#080709 47%,#83808a 58%,#120f13 68%,#000 73%,#2c2223 86%,#161419);
+ box-shadow:inset 0 0 0 4px #0f0f10,inset 0 0 0 5px #ffffff42,0 18px 24px #340000bd
+}
+#rfArchive[data-view=library] #hubBar :is([data-go],#bioToggle):not(.portal){
+ flex-direction:row;gap:10px;font:600 18px/1.2 Arial,sans-serif;min-height:44px;padding:0 8px;letter-spacing:-.025em
+}
+#rfArchive[data-view=library] #hubBar :is([data-go],#bioToggle):not(.portal) svg{width:22px;height:22px}
+#rfArchive[data-view=library] #about{color:#abaeb7;font-size:15px}
+#rfArchive[data-view=library] #about p{max-width:60ch;line-height:1.55}
+#rfArchive[data-view=library] #hubBar :is([data-go],#bioToggle):not(.portal):hover{color:white}
+#rfArchive[data-view=library]:has(#steamSpot:not([hidden])) [data-go=games] .tileName::after,
+#rfArchive[data-view=library]:has(#rfNow .hasAir) [data-go=watch] .tileName::after,
+#rfArchive[data-view=library]:has(#tune:not([hidden])) [data-go=music] .tileName::after{
+ content:"";display:inline-block;width:.27em;aspect-ratio:1;border-radius:50%;background:#ff492a;vertical-align:top;margin:.14em 0 0 .22em;animation:rfBeacon 1.65s ease-out infinite
+}
+body:not(.editor) #rfArchive[data-view=library] footer:has(#disconnect[hidden]){display:none}
+@media(max-width:850px){
+ #rfArchive[data-view=library]{--space:16px}
+ #rfArchive[data-view=library] #hubBar .portal{height:clamp(222px,30vw,266px);padding:14px;font-size:clamp(21px,3.55vw,28px)}
+}
+@media(max-width:720px){
+ #rfArchive[data-view=library]{--space:clamp(13px,4.4vw,20px)}
+ #rfArchive[data-view=library] .hubHead{margin:6px 0 23px}
+ #rfArchive[data-view=library] .hubHead h1{font-size:clamp(44px,12.7vw,62px)}
+ #rfArchive[data-view=library] #hubBar{row-gap:var(--space);padding-bottom:10px}
+ #rfArchive[data-view=library] #hubBar .portal{
+  flex:0 0 calc((100% - var(--space))/2);height:clamp(127px,min(53vw,26svh),262px);
+  padding:clamp(13px,3.6vw,18px);font-size:clamp(23px,6.8vw,32px);--corner:16px
+ }
+ #rfArchive[data-view=library] #hubBar .portal::after{inset:-4px;border-radius:calc(var(--corner) + 4px)}
+ #rfArchive[data-view=library] #hubBar .portal.picked{transform:none}
+ #rfArchive[data-view=library] #hubBar .portal svg{width:21px}
+ #rfArchive[data-view=library] #hubBar:has(#goWork:not([hidden])) :is([data-go],#bioToggle):not(.portal){font-size:clamp(12px,3.55vw,15px);flex-direction:column;gap:5px}
+ #rfArchive[data-view=library] #hubBar:has(#goWork[hidden]) :is([data-go],#bioToggle):not(.portal){font-size:clamp(12px,3.8vw,15px)}
+ #rfArchive[data-view=library] #hubBar :is([data-go],#bioToggle):not(.portal){font-size:15px;padding-inline:0;gap:6px;flex:1}
+ #rfArchive[data-view=library] #hubBar :is([data-go],#bioToggle):not(.portal) svg{width:18px;height:18px}
+}
+@media(max-width:720px) and (max-height:680px){
+ #rfArchive[data-view=library] nav{padding-block:12px}
+ #rfArchive[data-view=library] .hubHead{margin:2px 0 16px;gap:8px}
+ #rfArchive[data-view=library] #hubBar{row-gap:12px}
+}
+@media(min-width:721px) and (max-height:660px){
+ #rfArchive[data-view=library] .hubHead{margin:8px 0 20px}
+ #rfArchive[data-view=library] nav{padding-block:14px}
+}
+@media(prefers-reduced-motion:reduce){#rfArchive .tileName::after{animation:none!important}}
+@media(prefers-reduced-motion:no-preference){
+ .tileScene i{transition:opacity .55s ease}
+ #rfArchive[data-view=library] #hubBar .portal{transition:transform .28s cubic-bezier(.18,.75,.22,1),box-shadow .3s}
+ #rfArchive[data-view=library] .portal::after{transition:opacity .2s}
+ #rfArchive[data-view=library] .tileArt{transition:filter .25s}
+ #rfArchive[data-view=library] .portal:not(.picked) .tileArt{filter:brightness(.91)}
+ #rfArchive[data-view=library] .portal.picked .record{animation:spinRecord 16s linear infinite}
+ @keyframes spinRecord{to{transform:rotate(1turn)}}
 }

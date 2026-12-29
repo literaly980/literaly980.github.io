@@ -8,7 +8,7 @@
   }
   narrow.addEventListener('change',searchHint)
   const root=$('rfArchive'), bar=$('hubBar'), clip=$('clipDialog'), movie=clip.querySelector('video')
-  const views={library:'Коллекция',watch:'Сериалы',movies:'Фильмы',games:'Игры',video:'Видео',ratings:'Оценки',work:'Работа',music:'Музыка'}
+  const views={library:'Разделы',watch:'Сериалы',movies:'Фильмы',games:'Игры',video:'Видео',ratings:'Оценки',work:'Работа',music:'Музыка'}
   let rateKind='all'
   let office='', workRows=[], catalog, publicUntil=0, fetching=false, failed=false, profile=0, air, busy=false
   const fold=s=>String(s||'').trim().toLowerCase().replaceAll('ё','е')
@@ -77,11 +77,69 @@
     field.value='';hideResults();field.blur()
     if(resetSort)$('sort').selectedIndex=0
   }
+  const tiles=[...bar.querySelectorAll('.portal')]
+  // Keep the local still in place until the entire remote poster is ready.
+  let loadingArt=false
+  function loadArt(){
+    if(loadingArt)return
+    loadingArt=true
+    const covers={
+      shows:'https://static.tvmaze.com/uploads/images/original_untouched/194/486526.jpg',
+      games:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/960990/library_600x900.jpg'
+    }
+    for(const [name,url] of Object.entries(covers)){
+      const img=new Image()
+      img.src=url
+      img.decode().then(()=>root.style.setProperty('--'+name,'url("'+url+'")')).catch(()=>{})
+    }
+  }
+  const selectedTile=()=>tiles.find(tile=>tile.dataset.go===root.dataset.pick)||tiles[0]
+  function pick(tile){
+    if(!tile||tile.classList.contains('picked'))return
+    root.dataset.pick=tile.dataset.go
+    for(const entry of tiles)entry.classList.toggle('picked',entry===tile)
+  }
+  for(const tile of tiles){
+    tile.addEventListener('focus',()=>pick(tile))
+    tile.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(tile)})
+  }
+  pick(selectedTile())
+  function bio(open){
+    $('about').hidden=!open
+    $('bioToggle').setAttribute('aria-expanded',String(open))
+    if(open)$('about').scrollIntoView({block:'nearest'})
+  }
+  $('bioToggle').onclick=()=>bio($('about').hidden)
+  function tileKeys(e){
+    if(e.target!==document.body&&!bar.contains(e.target))return
+    const active=bar.contains(e.target)?e.target:selectedTile()
+    if((e.key==='Enter'&&e.target===document.body)||(e.key===' '&&active.tagName==='A')){
+      e.preventDefault();active.click();return
+    }
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+    const all=[...bar.children].filter(b=>b.offsetWidth)
+    const index=all.indexOf(active)
+    const cols=matchMedia('(max-width:720px)').matches?2:4
+    let dest=index
+    switch(e.key){
+      case 'Home':dest=0;break
+      case 'End':dest=all.length-1;break
+      case 'ArrowLeft':dest=index-1;break
+      case 'ArrowRight':dest=index+1;break
+      case 'ArrowUp':dest=index<4?index-cols:4-cols+Math.min(index-4,cols-1);break
+      case 'ArrowDown':dest=index<4?Math.min(index+cols,all.length-1):index;break
+    }
+    e.preventDefault()
+    all[(dest+all.length)%all.length].focus()
+  }
   function showView(){
     const hash=location.hash.slice(1).split('&')[0]
     const section=Object.hasOwn(views,hash)&&!(hash==='work'&&!office)?hash:'library'
     if(clip.open)clip.close()
+    bio(false)
+    pick(tiles.find(tile=>tile.dataset.go===section))
     root.dataset.view=section
+    if(section==='library')loadArt()
     for(const btn of bar.querySelectorAll('[data-go]')){
       if(btn.dataset.go===section)btn.setAttribute('aria-current','page')
       else btn.removeAttribute('aria-current')
@@ -89,13 +147,13 @@
     work.hidden=section!=='work'
     ratings.hidden=section!=='ratings'
     $('hubVideo').hidden=section!=='video'
-    $('libraryShelf').hidden=!['library','watch','movies','games'].includes(section)
+    $('libraryShelf').hidden=!['watch','movies','games'].includes(section)
     filter=({watch:1,movies:0,games:2})[section]??-1
     stageFilter=-1
     $('sort').options[2].hidden=filter===0||filter===1
     if($('sort').options[2].hidden&&$('sort').selectedIndex===2)$('sort').selectedIndex=0
-    $('libraryTop').querySelector('h2').textContent=section==='watch'?'В дневнике':section==='library'?'Все записи':views[section]
-    $('rfNow').querySelector('h2').textContent=section==='library'?'Сейчас смотрю':'Сериалы'
+    $('libraryTop').querySelector('h2').textContent=section==='watch'?'В дневнике':views[section]
+    $('rfNow').querySelector('h2').textContent='Сериалы'
     if(!root.hidden)document.title=(section==='library'?'Моё':views[section]+' · Моё')+' — Reflection'
     draw()
   }
@@ -358,6 +416,13 @@
   document.addEventListener('focusin',e=>{if(!e.target.closest('#hubSearch'))hideResults()})
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||$('rfArchive')?.hidden)return
+    if(root.dataset.view==='library')tileKeys(e)
+    if(e.key==='Escape'&&!e.target.closest('input,textarea,select,[contenteditable],#hubSearch')&&!e.defaultPrevented){
+      if(root.dataset.view!=='library'){
+        e.preventDefault();go('library');selectedTile().focus()
+      }else if(!$('about').hidden){bio(false);$('bioToggle').focus()}
+      return
+    }
     if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();field.focus();return}
     if(!e.target.closest('#hubSearch'))return
     if(e.key==='Escape'){e.preventDefault();clearSearch(false);draw();return}

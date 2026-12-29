@@ -162,7 +162,7 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','mine7')
+    url.searchParams.set('ui','tiles8')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')

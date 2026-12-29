@@ -76,7 +76,7 @@ document.querySelector('form').onsubmit=e=>{
  if(r.kind!==2||r.name!==list[editing]?.name){delete r.minutes;delete r.steam}
  if(!r.name){$('err').textContent='Введи название';return}
  stageFilter=-1
- try{save([r,...list.filter((x,i)=>i!==editing)]);if(filter!==-1&&filter!==r.kind)window.dispatchEvent(new CustomEvent('rf-kind',{detail:r.kind}));fillPoster(r)}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
+ try{save([r,...list.filter((x,i)=>i!==editing)]);if((filter!==-1||$('rfArchive').dataset.view==='library')&&filter!==r.kind)window.dispatchEvent(new CustomEvent('rf-kind',{detail:r.kind}));fillPoster(r)}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
 }
 $('remove').onclick=()=>{if(confirm('Удалить запись?'))try{save(list.filter((x,i)=>i!==editing))}catch{$('err').textContent='Не удалось удалить'}}
 $('sort').onchange=$('find').oninput=draw
