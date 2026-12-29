@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Из каталога в Excel — Reflection</title>
+<meta name="theme-color" content="#0c0d0e">
+<meta name="description" content="Попробуйте выгрузку каталога из двух страниц в Excel. Выберите поля, проверьте дубли и скачайте готовый XLSX.">
+<meta property="og:title" content="Из каталога в Excel · демо парсера"><meta property="og:description" content="Шесть товаров, две страницы, один файл. Соберите свою таблицу прямо в браузере.">
+<link rel="icon" href="../mark-0.png"><link rel="stylesheet" href="catalog-fonts.css"><link rel="stylesheet" href="catalog.css">
+<script src="catalog-xlsx.js" defer></script><script src="catalog.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="../projects.html#catalog" aria-label="Reflection, все проекты">R<span>//</span>F</a><a href="../projects.html#catalog" class="back">← Проекты</a><a class="order" href="https://kwork.ru/script-programming/54562140/napishu-parser-saytov-na-python-s-vygruzkoy-v-excel-ili-google-tablitsy" rel="noreferrer" target="_blank">Заказать на Kwork ↗</a></header>
+<main>
+<div class="intro"><h1>Из каталога в Excel<span>.</span></h1>
+<p>Выберите нужные столбцы и скачайте готовый прайс. Пример работает на двух страницах витрины керамики.</p></div>
+<div class="workshop">
+<aside>
+ <figure><img src="ceramics.svg" width="760" height="470" alt="Кружка A-108 и кофейник B-243 из демонстрационного каталога"></figure>
+ <div class="summary"><strong>Керамика</strong><small>Демо-магазин</small></div>
+ <div id="origin"><details><summary>Посмотреть исходные карточки</summary>
+  <div id="samples">
+   <section aria-label="Страница 1"><h3>Первая страница</h3>
+   <article id="a108"><code>A-108</code><b>Кружка</b><data value="490">490 ₽</data><small>В наличии</small></article>
+   <article id="b243"><code>B-243</code><b>Кофейник</b><data value="1890">1 890 ₽</data><small>В наличии</small></article>
+   <article id="c094"><code>C-094</code><b>Чашка</b><data value="760">760 ₽</data><small>Нет в наличии</small></article>
+   <article id="d176"><code>D-176</code><b>Блюдце</b><data value="350">350 ₽</data><small>В наличии</small></article></section>
+   <section aria-label="Страница 2"><h3>Вторая страница</h3>
+   <article><code>D-176</code><b>Блюдце</b><data value="350">350 ₽</data><small>В наличии</small></article>
+   <article id="e312"><code>E-312</code><b>Салатник</b><data value="1250">1 250 ₽</data><small>В наличии</small></article>
+   <article id="f062"><code>F-062</code><b>Соусник</b><data value="">По запросу</data><small>В наличии</small></article>
+   </section>
+  </div>
+ </details></div>
+</aside>
+<section class="sheet" aria-label="Настройка выгрузки">
+ <div class="actions"><h2>Поля выгрузки</h2><button class="reset" id="reset" type="button">Сбросить</button></div>
+ <fieldset id="fields"><legend>Столбцы файла</legend></fieldset>
+ <div class="sub"><span id="rows" role="status"></span><label><input id="stock" type="checkbox">Только в наличии</label></div>
+ <div tabindex="0" role="region" aria-label="Предпросмотр таблицы с прокруткой" id="preview"></div>
+ <p class="note" id="note">Здесь появится результат обработки.</p>
+ <div class="downloads"><button id="xlsx" disabled>Скачать Excel <span aria-hidden="true">↓</span></button><button id="csv" disabled>CSV ↓</button><small id="status" role="status"></small></div>
+ <noscript>Для обработки карточек и скачивания файла включите JavaScript.</noscript>
+</section>
+</div>
+<section class="purchase" id="order">
+ <div><h2>Нужен ваш каталог?</h2>
+ <p>Один открытый сайт, один раздел со всеми страницами, до пяти полей. Передам таблицу, парсер на Python и инструкцию по запуску. Исправление ошибок по задаче — 30 дней.</p></div>
+ <div class="brief"><b>500 ₽ за 2 дня</b><p>Пришлите в чат Kwork ссылку на раздел и пример товара. Сначала проверю доступность полей.</p>
+ <div class="links"><a class="order" href="https://kwork.ru/script-programming/54562140/napishu-parser-saytov-na-python-s-vygruzkoy-v-excel-ili-google-tablitsy" target="_blank" rel="noreferrer">К услуге на Kwork ↗</a><button type="button" class="reset" id="copy">Скопировать задание</button></div>
+ <textarea readonly aria-label="Текст задания" hidden></textarea><small role="status" id="copied"></small></div>
+</section>
+</main><footer><span>Богдан Медведев · Reflection</span><a href="../projects.html">Все проекты ↗</a></footer>
+</body></html>

@@ -1,0 +1,85 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0c0d0e;--ink:#fcfcfa;--muted:#b7bbb8;--line:#373b3a;--mint:#b5e5c4;--red:#ff532b}
+body{max-width:1460px;margin:auto;padding:0 clamp(20px,5.5vw,86px);background:var(--base);color:var(--ink);font:16px/1.5 Onest,Arial,sans-serif}
+a,button,summary,label,input{cursor:pointer}a,button{font:inherit;color:inherit;text-decoration:none;font-weight:600}
+button{border:0;background:none;padding:0}button:disabled{opacity:.42;cursor:default}
+a:hover,button:not(:disabled):hover,summary:hover{color:var(--mint)}
+:is(a,button,input,summary,[tabindex],textarea):focus-visible{outline:3px solid #fe7f51;outline-offset:4px}
+header,footer,.summary,.actions,.sub,.downloads,.links{display:flex;align-items:center;gap:20px;justify-content:space-between}
+header,footer{font-size:14px;padding:22px 0}
+header{border-bottom:1px solid var(--line);justify-content:flex-start;gap:34px}
+header .order{margin-left:auto}
+.brand{font:bold 26px/1 Arial;letter-spacing:-.08em}
+.brand span,h1 span{color:var(--red)}
+.intro{display:grid;grid-template-columns:1.68fr 1fr;gap:4vw;align-items:end;margin:clamp(26px,3vw,53px) 0}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1,.purchase h2{text-transform:uppercase;font:550 clamp(45px,6vw,88px)/1.07 Oswald,'Arial Narrow',Arial;letter-spacing:-.05em}
+h2,.summary strong,.brief b{font-size:clamp(21px,1.8vw,28px);font-weight:650;line-height:1.18;letter-spacing:-.04em}
+.intro p,.purchase p{line-height:1.55;color:#d0d2cf;max-width:52ch}
+.workshop{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.25fr);gap:clamp(32px,5vw,90px);align-items:start}
+figure{background:var(--mint)}img{width:100%;height:auto;display:block}
+.summary{padding:18px 0;border-bottom:1px solid var(--line)}
+small,.note,.sub,.reset,footer{color:var(--muted);font-size:14px}
+summary{padding:16px 0;font-weight:500;list-style:none}summary::after{content:'+';float:right}details[open] summary::after{content:'−'}summary::-webkit-details-marker{display:none}
+#samples{color:var(--muted);font-size:14px}#samples h3{margin:10px 0;color:var(--mint);font-size:14px}
+article{display:grid;grid-template-columns:57px 1.1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+article small{grid-column:2/4;font-size:12px}article data{text-align:right}article b{color:var(--ink);font-weight:550}
+article:target{background:#193627}
+fieldset{padding:0;border:0;display:flex;flex-wrap:wrap;gap:7px;min-width:0;margin:18px 0 24px}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+label{display:inline-flex;align-items:center;gap:7px;font-size:14px}
+input{accent-color:var(--mint);width:17px;height:17px;margin:0}
+fieldset label{border:1px solid #505553;min-height:40px;padding:7px 12px;border-radius:4px;font-weight:500}
+fieldset label:has(input:checked){color:var(--mint);border-color:#639c7c;background:#14291e}
+fieldset label:has(input:disabled){cursor:default}
+.sub{margin-bottom:10px;gap:10px}
+.sheet{min-width:0;display:flex;flex-direction:column}
+#preview{max-height:430px;overflow:auto;background:#f8f6ee;color:#192f27;scrollbar-color:#819989 #eee}
+table{width:100%;border-spacing:0;font:500 15px/1.25 Onest,Arial;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:left;padding:10px 14px;border:0;border-bottom:1px solid #d6ddd4}
+th{background:#c9e6d3;font-weight:650}td:first-child{font-weight:630}tr:last-child td{border:none}
+td a{text-decoration:underline}td a:hover{color:#246644}
+tr:hover td{background:#e2eddf}
+[data-k=price]{text-align:right}
+.empty{color:#98522a;font-weight:500}
+.note{font-size:13px;margin:12px 0 16px;line-height:1.4}
+.downloads,.links{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.downloads button,.links a{min-height:50px;border-radius:3px;padding:13px 22px;display:inline-flex;align-items:center;gap:26px;justify-content:center}
+#xlsx{background:var(--mint);color:#0a2517}#xlsx:enabled:hover{background:#ceffd8}#xlsx span{font-size:23px;line-height:20px}
+#csv{border:1px solid #686d6b}
+#status:empty,#copied:empty{display:none}
+.purchase{margin-top:5vw;padding:4vw 0;border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+.purchase h2{font-size:clamp(36px,4.6vw,72px);line-height:1.15}
+.purchase p{margin:16px 0}.links{gap:20px}.links a{background:var(--red);color:#140c06}.links a:hover{background:#ff9677}
+textarea{width:100%;height:130px;margin:16px 0;padding:12px;font:inherit}
+@media(max-width:970px){
+.workshop{grid-template-columns:minmax(0, .64fr) minmax(0,1.1fr);gap:24px}
+.intro{grid-template-columns:1fr;gap:14px}.intro p{max-width:70ch}
+.summary{align-items:flex-start;flex-direction:column;gap:4px}.purchase{grid-template-columns:1fr 1fr;gap:4vw}
+}
+@media(max-width:760px){
+body{padding:0 18px}.workshop,.purchase{display:flex;flex-direction:column;align-items:stretch}
+header{gap:14px;font-size:13px}.brand{font-size:23px}
+.intro{margin:26px 0 22px;gap:12px}.intro p,.purchase p{font-size:15px}
+h1{font-size:clamp(35px,10.7vw,68px);line-height:1.13}
+aside{display:grid;grid-template-columns:36% 1fr;align-items:center;background:var(--mint);color:#103428}
+.summary{border:0;padding:11px 12px 11px 4px;gap:1px}.summary small{color:#32604c;font-size:13px}
+#origin{grid-column:1/-1;background:var(--base);color:var(--ink);border-bottom:1px solid var(--line)}
+summary{font-size:14px;padding:11px 0}
+fieldset{gap:6px;margin:13px 0 15px}fieldset label{font-size:13px;min-height:39px;padding:6px 9px;gap:5px}
+th,td{font-size:13px;padding:9px 8px}#preview{max-height:320px}
+.actions{order:-4}fieldset{order:-3}.sub{order:-2}.downloads{order:-1;margin:4px 0 16px}#status{width:100%;margin-top:-6px}
+.sub,.sub label{font-size:12px}.note{margin:10px 0 16px}
+#xlsx{flex:1;gap:15px}.downloads button{font-size:15px;padding-inline:14px;min-height:48px}
+.purchase{margin:32px 0 0;padding:26px 0;gap:12px}
+footer{font-size:12px;flex-wrap:wrap;gap:8px}
+}
+@media(max-width:380px){.back{display:none}header{font-size:14px}.sub{gap:4px}.sub label{gap:4px}th,td{font-size:12px;padding:9px 6px}}
+
+@media(min-width:761px) and (max-width:1120px){
+ fieldset{margin:12px 0 16px;gap:6px}fieldset label{font-size:13px;padding:5px 8px;gap:5px;min-height:37px}
+ th,td{font-size:14px;padding:8px 10px}.intro p{font-size:15px}
+}
+@media(min-width:761px) and (max-height:740px){
+ header{padding:14px 0}.intro{margin:22px 0}th,td{padding:8px 10px}
+}
