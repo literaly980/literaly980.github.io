@@ -27,7 +27,7 @@ window.RfDock = function(api){
   const el=s=>bar.querySelector(s)
   const play=el('.rfPlay'),seek=el('input')
   let suspended=false,interrupted=null,screen=null,frame=null,observeFilm
-  let mountPromise, deckWatcher, scrolled=false, navigation=0, lastMusic=isMusic()
+  let mountPromise, deckWatcher, controlsOffscreen=false, navigation=0, lastMusic=isMusic()
   const songURL=()=>new URL(music.href)
   const archiveRoot=()=>get('rfArchive')
   function time(t,d){
@@ -44,7 +44,7 @@ window.RfDock = function(api){
     const t=api.track(),p=api.player()
     const folded=!isMusic()
     if(!folded&&p?.playing&&!archiveRoot())warmArchive()
-    const small=!!(p&&t&&!suspended&&(folded||scrolled&&p.native))
+    const small=!!(p&&t&&!suspended&&(folded||controlsOffscreen&&p.native))
     const video=!!(small&&!p.native&&folded)
     bar.hidden=!small
     document.documentElement.classList.toggle('hasRfMini',small)
@@ -225,11 +225,14 @@ window.RfDock = function(api){
     deckWatcher?.disconnect()
     const transport=get('mTransport')
     if(transport&&window.IntersectionObserver){
-      deckWatcher=new IntersectionObserver(([hit])=>{
+      // The play button can be below the archive tabs or above the queue.
+      const visibleRatio=0.6
+      deckWatcher=new IntersectionObserver(entries=>{
         if(!isMusic())return
-        scrolled=!hit.isIntersecting&&hit.boundingClientRect.bottom<12
+        const hit=entries[entries.length-1]
+        controlsOffscreen=hit.intersectionRatio<visibleRatio
         paint()
-      },{root:inline()?null:room})
+      },{root:inline()?null:room,threshold:visibleRatio})
       deckWatcher.observe(transport)
     }
     showMusic()
