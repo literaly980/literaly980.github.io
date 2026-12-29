@@ -1,18 +1,19 @@
 body nav[aria-label="Разделы Reflection"]{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:min(610px,100%);align-items:center;margin-inline:auto;position:relative}
-body nav a.ownerLink{position:absolute;left:calc(50% + min(45vw,870px));top:50%;translate:-100% -50%;width:max-content;height:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.025em;line-height:1;font-size:12px;padding:0 15px;border-radius:22px;border:1px solid #fff4;color:#fff;background:#101014db;pointer-events:auto}
-body nav a.ownerLink:after{display:none}
-body nav a.ownerLink svg{color:#ff5736}
-body nav a.ownerLink:is(:hover,:focus-visible){background:#29292f;border-color:#ff5736}
-@media(max-width:890px){
- body nav a.ownerLink{width:40px;padding:0;left:calc(50% + 47vw)}
- body nav a.ownerLink span{display:none}
-}
+body nav[aria-label="Разделы Reflection"]:has(.ownerLink){width:min(820px,94vw);max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:clamp(6px,2.1vw,25px)}
+body nav[aria-label="Разделы Reflection"] a.ownerLink{position:static;inset:auto;translate:none;transform:none;width:auto;height:42px;min-height:42px;padding:0 16px;border:1px solid #ff795c80;border-radius:22px;display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:8px;line-height:1;font:700 14px/1 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#fff4ec;background:#321f1d;pointer-events:auto;white-space:nowrap;opacity:1;mix-blend-mode:normal}
+body nav a.ownerLink:after,body nav a.ownerLink .mini46{display:none}
+body nav a.ownerLink svg{color:#ff7356}
+body nav[aria-label="Разделы Reflection"] a.ownerLink:is(:hover,:focus-visible){background:#50261e;border-color:#ff7356}
 @media(max-width:700px){
- body nav[aria-label="Разделы Reflection"]:has(.ownerLink){max-width:calc(100vw - 106px)}
- body nav[aria-label="Разделы Reflection"] a[data-section]{font-size:clamp(10px,3.15vw,13px);padding-inline:0;letter-spacing:0}
+ body nav[aria-label="Разделы Reflection"]:has(.ownerLink) a[data-section]{font-size:clamp(11px,3.2vw,14px);padding-inline:0;letter-spacing:0}
+ body nav[aria-label="Разделы Reflection"] a.ownerLink{height:38px;min-height:38px;font-size:13px;padding:0 12px;gap:5px}
+ body nav a.ownerLink .full46{display:none}
+ body nav a.ownerLink .mini46{display:inline}
 }
-@media(max-width:365px){
+@media(max-width:430px){
  body nav[aria-label="Разделы Reflection"]:has(.ownerLink) .monogram span{display:none}
+ body nav[aria-label="Разделы Reflection"] a.ownerLink{padding:0 10px}
+ body nav a.ownerLink svg{display:none}
 }
 body nav a[data-section].onAir{position:relative}
 body nav a[data-section].onAir:before{content:'';position:absolute;top:calc(50% - 3px);right:-13px;width:7px;height:7px;border-radius:50%;background:#ff4028;animation:rfBeacon 1.65s ease-out infinite}
