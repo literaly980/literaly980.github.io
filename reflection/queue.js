@@ -19,14 +19,66 @@ window.RfQueue = function(api){
       ${[15,30,45,60].map(n=>`<button data-min="${n}">${n} мин</button>`).join('')}
       <button data-min="end">До конца трека</button><button data-min="0">Выключить таймер</button>
     </div>
-    <div class="qCap"><b>Дальше</b><span></span><button data-q="undo" hidden>Вернуть</button></div>
-    <div class="qList" role="list" aria-label="Следующие треки"></div>
+    <div class="qCap">
+      <b>Дальше</b><span></span>
+      <input type="search" id="qFind" aria-label="Поиск по названию или исполнителю" placeholder="Трек или артист" aria-controls="qTracks" autocomplete="off" spellcheck="false" enterkeyhint="search" hidden>
+      <output for="qFind" hidden></output>
+      <button data-q="undo" hidden>Вернуть</button>
+      <button data-q="search" title="Поиск в очереди (/)" aria-label="Поиск в очереди" aria-controls="qFind" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+        ${icon('close')}
+      </button>
+    </div>
+    <div id="qTracks" class="qList" role="list" aria-label="Следующие треки"></div>
     <span class="qAnnounce" role="status"></span>
   </div>`
   document.body.append(sheet)
   const el=sel=>sheet.querySelector(sel)
   const list=el('.qList'),opts=el('#rfSleep'),undo=el('[data-q=undo]')
   const now=el('.qNow')
+  const field=el('#qFind'),search=el('[data-q=search]'),matches=el('.qCap output')
+  const folded=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+  function filter(){
+    const words=folded(field.value).split(' ')
+    let count=0
+    // Keep original positions for jump, remove, undo and "play next".
+    for(const row of list.querySelectorAll('.qRow')){
+      row.hidden=!words.every(word=>row.dataset.words.includes(word))
+      if(!row.hidden)count++
+    }
+    matches.textContent=count+'/'+rows.length
+    const empty=list.querySelector('.qMiss')
+    if(empty)empty.hidden=!!count
+  }
+  function fitKeyboard(){
+    const v=window.visualViewport
+    const gap=v&&v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0
+    sheet.style.setProperty('--q-gap',gap+'px')
+    sheet.classList.toggle('qCompact',!!v&&(v.height<280||v.height<485&&(v.width<660||innerHeight>520)))
+  }
+  function searching(open,focus=true){
+    sheet.classList.toggle('qSearching',open)
+    field.hidden=matches.hidden=!open
+    search.disabled=!rows.length&&!open
+    field.value=''
+    search.setAttribute('aria-expanded',String(open))
+    search.title=open?'Закрыть поиск':'Поиск в очереди (/)'
+    search.setAttribute('aria-label',open?'Закрыть поиск':'Поиск в очереди')
+    if(open){
+      options(false)
+      fitKeyboard()
+      window.visualViewport?.addEventListener('resize',fitKeyboard)
+    }else{
+      window.visualViewport?.removeEventListener('resize',fitKeyboard)
+      sheet.style.removeProperty('--q-gap')
+      sheet.classList.remove('qCompact')
+    }
+    if(!sheet.open)return
+    filter()
+    list.scrollTop=0
+    if(focus)(open?field:search.disabled?undo:search).focus({preventScroll:true})
+  }
+  field.addEventListener('input',()=>{filter();list.scrollTop=0})
   let rows=[],previous,deadline=0,alarm,ticker,pausedBySleep=false
   let baseVolume=null,fade
   const buttons=`<button data-action="upcoming">${icon('queue')}Очередь <span id="qTotal"></span></button>
@@ -131,6 +183,7 @@ window.RfQueue = function(api){
     undo.hidden=!previous
     if(next.length===rows.length&&next.every((v,i)=>rows[i]===v)&&list.childElementCount)return
     rows=next
+    search.disabled=!rows.length&&field.hidden
     el('[data-q=mix]').disabled=rows.length<2
     const duration=rows.reduce((n,k)=>n+(tracks[k].durationSeconds||0),0)
     const length=duration>0?' · '+Math.ceil(duration/60)+' мин':''
@@ -138,13 +191,15 @@ window.RfQueue = function(api){
     list.innerHTML=rows.map((k,i)=>{
       const t=tracks[k]
       const title=escape(t.title)
-      return `<div class="qRow" role="listitem" data-i="${i}">
+      return `<div class="qRow" role="listitem" data-i="${i}" data-words="${escape(folded(t.title+' '+t.artist))}">
         <button data-q="jump" aria-label="Включить · ${title}"><i>${String(i+1).padStart(2,'0')}</i>
           <span><strong dir="auto">${title}</strong><small>${escape(t.artist)}${t.durationSeconds?' · '+time(t.durationSeconds):''}</small></span></button>
         <button data-q="first" title="Слушать следующим" aria-label="Поставить следующим · ${title}" ${i?'':'disabled'}>${icon('up')}</button>
         <button data-q="drop" title="Убрать из очереди" aria-label="Убрать из очереди · ${title}">${icon('close')}</button>
       </div>`
     }).join('')||'<p class="qEmpty">Дальше пока тишина. Нажми «+» у трека в списке, чтобы он сыграл следующим.</p>'
+    if(rows.length)list.insertAdjacentHTML('beforeend','<p class="qEmpty qMiss" hidden>В очереди нет совпадений. Попробуй другое название или имя исполнителя.</p>')
+    filter()
   }
   function show(sleep=false){
     if(!api.read().track)return
@@ -154,7 +209,19 @@ window.RfQueue = function(api){
     showTimer()
     options(sleep)
   }
-  sheet.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()})
+  sheet.addEventListener('keydown',e=>{
+    if(e.isComposing)return
+    if(e.key==='Escape'){
+      e.stopPropagation()
+      if(!field.hidden){e.preventDefault();searching(false)}
+    }else if(e.key==='/'&&field.hidden&&!search.disabled&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault()
+      searching(true)
+    }else if(e.key==='Enter'&&e.target===field){
+      e.preventDefault()
+      list.querySelector('.qRow:not([hidden]) button')?.focus()
+    }
+  })
   const grip=el('header')
   let dragY
   grip.addEventListener('pointerdown',e=>{
@@ -180,10 +247,15 @@ window.RfQueue = function(api){
     const {q,min}=button.dataset
     if(min!==undefined){choose(min);return}
     if(q==='close'){sheet.close();return}
+    if(q==='search'){searching(field.hidden);return}
     if(q==='toggle'){api.toggle();return}
     if(q==='sleep'){options(opts.hidden);return}
     const i=Number(button.closest('[data-i]')?.dataset.i)
-    if(q==='jump'){api.jump(rows[i]);return}
+    if(q==='jump'){
+      if(!field.hidden)searching(false,false)
+      api.jump(rows[i])
+      return
+    }
     let updated=[...rows]
     if(q==='undo'){
       if(!previous)return
@@ -203,11 +275,12 @@ window.RfQueue = function(api){
     }
     api.replace(updated)
     if(q!=='drop')list.scrollTop=0
-    const focus=q==='drop'?list.querySelector(`[data-i="${Math.min(i,updated.length-1)}"] [data-q=drop]`):list.querySelector('button')
-    if(q!=='mix')(focus||undo).focus({preventScroll:true})
+    const focus=q==='drop'?list.querySelector(`.qRow:not([hidden])[data-i="${Math.min(i,updated.length-1)}"] [data-q=drop]`):list.querySelector('.qRow:not([hidden]) button')
+    if(q!=='mix')(focus||(!undo.hidden?undo:field.hidden?search:field)).focus({preventScroll:true})
     el('.qAnnounce').textContent=rows[0]?'Дальше · '+api.read().tracks[rows[0]].title:'Очередь пуста'
   })
   sheet.addEventListener('close',()=>{
+    searching(false,false)
     rows=[];previous=null
     list.replaceChildren()
     now.removeAttribute('data-id')
