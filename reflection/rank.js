@@ -11,7 +11,8 @@
   const byName=(kind,name)=>kind+'-'+clean(name)
   const artist=t=>clean(t.artist.split(/, | & | feat\.? /i)[0])
   const sameSong=t=>clean(t.artist+' '+t.title)
-  const posterId=r=>r.pickId||r.steam||r.poster?.join(' ').match(/\/(tt\d{5,12})\/|\/apps\/(\d+)\//)?.slice(1).find(Boolean)
+  // The diary also stores an empty string when an entry has no artwork.
+  const posterId=r=>r.pickId||r.steam||String(r.poster||'').match(/\/(tt\d{5,12})\/|\/apps\/(\d+)\//)?.slice(1).find(Boolean)
   const traits={триллер:'thriller',ужас:'horror',хоррор:'horror',комеди:'comedy',мистик:'mystery',драм:'drama',детектив:'mystery',криминал:'crime',выжива:'survival',фантаст:'scifi',шутер:'shooter',сюжет:'story',стратег:'strategy',головолом:'puzzle',психолог:'psychological'}
   function rank({catalog,library,entries,ratings,shows,blocked,day}){
     const cards=new Map(),index=new Map(),avoid=new Set(),knownNames=new Set()
