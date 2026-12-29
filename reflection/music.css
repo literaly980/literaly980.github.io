@@ -152,3 +152,76 @@ html:has(#musicRoom[open]){overflow:hidden}
  @keyframes mBars{to{transform:scaleY(.4)}}
  @keyframes mIn{from{opacity:0;transform:translateY(6px)}}
 }
+/* Audio hosted in the private library. */
+#musicRoom #mModes{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#musicRoom #mModes .mMode{padding:18px 20px;min-height:150px}
+#musicRoom #mModes .mMode strong{font-size:clamp(23px,2.4vw,31px);width:71%}
+#musicRoom #mModes .mMode[data-id=files]{color:#150f15;background:#ff5639}
+#musicRoom #mModes .mMode[data-id=molly]{background:linear-gradient(120deg,#fbd7ac,#ffa171)}
+#musicRoom #mModes .mMode[data-id=molly] strong{width:63%}
+#musicRoom #mModes .mMode[data-id=files] strong{max-width:65%}
+#musicRoom #mModes svg.mWaves{position:absolute;height:106%;width:58%;right:-18%;top:0;transform:rotate(-60deg) scale(1.16);fill:#231214;z-index:-1}
+#musicRoom #mUpload,#musicRoom #mTransfer button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;font-size:15px;background:#ff5639;color:#130b0c;border-radius:26px}
+#musicRoom #mUpload:hover{background:#ff8268;color:#161010}
+#musicRoom #mUpload:disabled{opacity:.55}
+#musicRoom #mTransfer{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:12px 16px;gap:12px;margin-bottom:20px;background:#19191e;border-radius:14px}
+#musicRoom #mTransfer>div{flex:1;min-width:0}
+#musicRoom #mTransfer strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicRoom #mTransfer progress{width:100%;height:8px;accent-color:#ff5639}
+#musicRoom #mTransfer button{color:#ff8268;background:none;padding:0 4px;min-height:38px}
+#musicRoom .mHead{margin-bottom:20px}
+#musicRoom #mResume{max-width:100%;margin:0 0 18px}
+#musicRoom #mTabs button{font-size:clamp(13px,1.15vw,17px)}
+#musicRoom #mTabs{gap:0;justify-content:space-between}
+#musicRoom .mNativeArt{position:relative;width:100%;height:100%;min-height:200px;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 68% 100%,hsl(var(--h) 88% 56%),transparent 76%),linear-gradient(117deg,#110d19,hsl(calc(var(--h) + 32deg) 56% 27%));color:white!important}
+#musicRoom .mNativeArt:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24px,#ffffff0c 24px 25px),repeating-linear-gradient(0deg,transparent 0 24px,#ffffff0c 24px 25px)}
+#musicRoom .mNativeArt b{font:30px Archive,Impact;position:absolute;left:18px;top:14px}
+#musicRoom .mNativeArt b span{color:#ff6247}
+#musicRoom .mNativeArt .mFileSource{position:absolute;left:18px;bottom:15px;font:bold 11px monospace;letter-spacing:.11em;text-transform:uppercase}
+#musicRoom .mNativeArt svg.mWaves{width:74%;height:60%;fill:#fff}
+#musicRoom .mNativeArt .mWaves rect{transform-origin:center}
+#musicRoom .isPlaying .mNativeArt .mWaves rect{animation:audioWaves .87s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes audioWaves{from{transform:scaleY(.28)}to{transform:scaleY(1.12)}}
+@media(prefers-reduced-motion:reduce){#musicRoom .isPlaying .mNativeArt .mWaves rect{animation:none}}
+#musicRoom #mSeek{display:flex;align-items:center;gap:10px;padding:4px 18px 0;font:12px monospace;color:#dedbe1}
+#musicRoom #mSeek input{display:block;flex:1;min-width:0;appearance:none;-webkit-appearance:none;padding:0;border:none;border-radius:0;height:36px;margin:0;cursor:pointer;background:linear-gradient(to right,#ff5639 var(--pos,0%),#514e55 var(--pos,0%)) 0 center/100% 4px no-repeat}
+#musicRoom #mSeek input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+#musicRoom #mSeek input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+#musicRoom #mSeek:not([hidden])+#mNow{padding-top:2px}
+#musicRoom #mExternal:has([data-action=remove]){justify-content:space-between;font-size:13px;color:#adaab0}
+#musicRoom .mMiniRecord{width:100%;height:100%;background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 2px 3px),radial-gradient(circle,#191315 5%,hsl(var(--h) 88% 68%) 6% 23%,#141116 24% 60%,transparent 61%),linear-gradient(45deg,hsl(var(--h) 80% 47%),hsl(calc(var(--h) + 56deg) 95% 78%));display:block}
+#musicRoom #mModes .mMode:focus-visible{outline-offset:4px}
+#musicRoom #mToast{overflow-wrap:anywhere}
+@media(max-width:940px) and (min-width:790px){
+ #musicRoom #mModes .mMode{padding:16px 13px}
+ #musicRoom #mTabs button{font-size:12px}
+ #musicRoom .mRow>button:first-child{gap:7px}
+}
+@media(max-width:789px){
+ #musicRoom #mModes{grid-template-columns:1fr 1fr;gap:11px}
+ #musicRoom #mModes .mMode{min-height:114px;padding:10px 12px}
+ #musicRoom #mModes .mMode strong{font-size:clamp(19px,5.4vw,26px);margin:5px 0 8px;width:94%;line-height:1}
+ #musicRoom #mModes .mMode[data-id=files]{min-height:83px;grid-column:1/-1}
+ #musicRoom #mModes .mMode[data-id=files] strong{font-size:28px;max-width:76%;margin:1px 0 5px}
+ #musicRoom #mModes svg.mWaves{width:44%;right:0;transform:rotate(-34deg) scale(1.24)}
+ #musicRoom #mTabs button{font-size:clamp(11px,3.35vw,15px)}
+ #musicRoom #mUpload{min-height:42px;padding:0 14px;font-size:14px}
+ #musicRoom .mHead{margin:12px 0 16px}
+ #musicRoom #mSeek{padding:0 14px}
+ #musicRoom #mModes .mMode .mBits{font-size:12px}
+ #musicRoom #mModes .mMode .mLabel{font-size:10px;letter-spacing:.05em}
+ #musicRoom .mBody{margin-top:14px}
+ #musicRoom .mDeck{scroll-margin:8px}
+}
+@media(max-width:355px){
+ #musicRoom #mModes .mMode{padding:10px 8px}
+ #musicRoom #mUpload{padding:0 12px;font-size:13px}
+ #musicRoom #mModes .mMode .mLabel{font-size:9px}
+ #musicRoom .mHead h2{font-size:39px}
+ #musicRoom #mTabs button{font-size:11px}
+}
+
+#musicRoom #mVideo .mPreview{background:radial-gradient(ellipse at 68% 100%,hsl(var(--h) 88% 56%),transparent 76%),linear-gradient(117deg,#110d19,hsl(calc(var(--h) + 32deg) 56% 27%));color:#fff}
+#musicRoom .mPreview svg.mWaves{position:absolute;width:84%;height:70%;fill:#ffffff9a;z-index:-1}
+#musicRoom .mPreview>b span{color:#ff5738}
+#musicRoom #mVideo .mPreview>span{box-shadow:0 6px 26px #0006}

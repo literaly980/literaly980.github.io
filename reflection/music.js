@@ -26,9 +26,14 @@
   room.setAttribute('aria-label','Моя музыка')
   document.body.append(room)
   const find = id => room.querySelector('#'+id)
-  const tabs = {radio:'Для тебя', queue:'Очередь', saved:'Сохранено', recent:'История'}
+  const tabs = {radio:'Только новое', queue:'Все треки', saved:'Сохранено', recent:'История'}
   let lib, account, mode, current, view, player, queue=[], batch=0, ordered=[], generation=0
   let toastTimer, lastChecked=0, change=0, opening=false, undo, writes=Promise.resolve()
+  const media=new Audio()
+  media.crossOrigin='anonymous'
+  media.preload='metadata'
+  const audioOrigin='https://khpet27.ru/drop/diary'
+  let discovery=true, uploading=null, rotations={}, pendingRemove=''
   const yt = 'https://www.youtube.com'
   const active = () => room.open && account && account===getKey()
   const group = () => lib.modes.find(x=>x.id===mode)
@@ -42,13 +47,14 @@
     toastTimer=setTimeout(()=>{box.hidden=true},5200)
   }
   function leave() {
+    if(uploading)uploading.cancel=true
     generation++
     opening=false
     if (location.hash==='#music') history.replaceState(null,'',location.pathname+location.search)
     if(room.open) room.close()
     stop()
     account=lib=undo=current=null
-    queue=[];ordered=[]
+    queue=[];ordered=[];pendingRemove='';rotations={};uploading=null
     room.replaceChildren()
     clearTimeout(toastTimer)
     notice('')
@@ -63,11 +69,17 @@
       <div class="mTop"><button data-action="back">${icon('back')}Моё</button>
        <span>REFLECTION<span>.</span></span><span class="mPersonal">Личная коллекция</span>
       </div>
-      <div class="mHead"><h2>Музыка<span>.</span></h2><button id="mResume" hidden data-action="resume"></button></div>
+      <div class="mHead"><h2>Музыка<span>.</span></h2>
+        <button id="mUpload" data-action="upload">${icon('more')} Загрузить</button>
+        <input id="mInput" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" multiple hidden>
+      </div>
+      <div id="mTransfer" hidden aria-live="polite"></div>
+      <button id="mResume" hidden data-action="resume"></button>
       <div id="mModes"></div>
       <div class="mBody">
         <section class="mDeck" id="mDeck" aria-label="Плеер">
           <div id="mVideo"></div>
+          <div id="mSeek" hidden><time>0:00</time><input type="range" min="0" max="1" value="0" step="0.1" aria-label="Перемотка"><time>0:00</time></div>
           <div id="mNow"></div>
           <div id="mTransport"></div>
           <div id="mHelp" hidden role="status"></div>
@@ -98,14 +110,45 @@
     const n=lib.positions[id]||0, d=lib.tracks[id].durationSeconds
     return n>=5 && (!d||n<d-8) ? n : 0
   }
+  function waveArt(id='f0a6') {
+    const seed=parseInt(id.slice(-3),16)||40
+    const bars=Array.from({length:42},(_,i)=>{
+      const h=7+Math.round(79*Math.abs(Math.sin(i*.27+seed)*Math.sin(i*.11))+
+                         12*Math.abs(Math.sin(i+seed)))
+      return `<rect x="${i*6}" y="${(100-h)/2}" width="3.6" height="${h}" rx="1.8" style="--delay:${-(i%13)*.14}s"/>`
+    }).join('')
+    return `<svg aria-hidden="true" class="mWaves" viewBox="0 0 250 100">${bars}</svg>`
+  }
+  function unheard(p=group()) {
+    const exclude=new Set([...lib.hidden,...lib.recent])
+    const ids=[...new Set([...p.recommendations,...(p.unheard||[])])]
+    return ids.filter(id=>!exclude.has(id)&&lib.tracks[id])
+  }
+  function rotate(array,n) {
+    if(!array.length)return []
+    const k=(n%array.length+array.length)%array.length
+    return array.slice(k).concat(array.slice(0,k))
+  }
+  function freshOrder(p=group()){
+    const ids=unheard(p)
+    const n=rotations[p.id]||0
+    return rotate(ids,n)
+  }
+  function prep(){
+    discovery=true
+    queue=freshOrder()
+    current=queue[0]||group().tracks[0]||null
+  }
   function modes(){
     room.dataset.mode=mode
-    find('mModes').innerHTML=lib.modes.map((p,i)=>{
-      const total=p.tracks.reduce((acc,id)=>acc+lib.tracks[id].durationSeconds,0)
-      const length= total<3600?time(total):Math.floor(total/3600)+' ч '+Math.floor(total/60)%60+' мин'
-      return `<button class="mMode" data-action="mode" data-id="${p.id}" aria-pressed="${mode===p.id}" aria-label="Включить подборку ${escape(p.title)}">${art(i)}
-        <span class="mLabel">${i?'02 / LO-FI':'01 / ПОП-ПАНК'}</span><strong>${escape(p.title)}</strong>
-        <span class="mBits"><b>${icon('play',true)}</b>${p.tracks.length} ${i?'микса':'треков'} · ${length}</span></button>`
+    const options=[...lib.modes].sort((a,b)=>Number(b.id==='files')-Number(a.id==='files'))
+    find('mModes').innerHTML=options.map(p=>{
+      const local=p.id==='files',night=p.id==='focus',count=unheard(p).length
+      const artWork=local?waveArt():art(night)
+      const desc=local?'01 / АУДИО':night?'03 / LO-FI':'02 / ПОП-ПАНК'
+      return `<button class="mMode" data-action="mode" data-id="${p.id}" aria-pressed="${mode===p.id}" aria-label="Включить подборку ${escape(p.title)}">${artWork}
+        <span class="mLabel">${desc}</span><strong>${escape(p.title)}</strong>
+        <span class="mBits"><b>${icon('play',true)}</b>${count?'Новых · '+count:'Всё прослушано'}</span></button>`
     }).join('')
     const last=lib.recent[0]
     const b=find('mResume')
@@ -118,11 +161,17 @@
   }
   function deck(){
     const t=lib.tracks[current]
+    find('mSeek').hidden=!player?.native
+    if(!t){
+      find('mVideo').innerHTML=`<button data-action="upload" class="mSleeve">${waveArt()}Загрузить музыку</button>`
+      for(const k of ['mNow','mTransport','mExternal'])find(k).replaceChildren()
+      return
+    }
     const playing=player?.playing
     find('mDeck').classList.toggle('isPlaying',!!playing)
     if(!player) {
-      find('mVideo').innerHTML=`<button data-action="toggle" class="mSleeve" aria-label="Включить ${escape(t.title)}">
-        ${art(t.mode==='focus')}<span>${icon('play',true)}</span><b>R<span>/</span>F</b></button>`
+      find('mVideo').innerHTML=`<button data-action="toggle" class="mSleeve ${t.audio?'mPreview':''}" style="--h:${parseInt(current.slice(1,5),16)%360}deg"  aria-label="Включить ${escape(t.title)}">
+        ${t.audio?waveArt(current):art(t.mode==='focus')}<span>${icon('play',true)}</span><b>R<span>/</span>F</b></button>`
     }
     const p=lib.modes.find(m=>m.id===t.mode)
     find('mNow').innerHTML=`<div><span class="mKicker">${playing?'Сейчас играет':player?'Выбрано':escape(p.title)}</span>
@@ -132,22 +181,28 @@
       button('toggle',playing?'Пауза':'Включить',icon(playing?'pause':'play',true),'mMain')+
       button('next','Следующий трек',icon('next'))+
       button('again','С начала',icon('retry'))
+    if(t.audio){
+      const size=(t.bytes/1048576).toFixed(1).replace('.',',')
+      const detail=`<span>Личная библиотека · ${size} МБ</span>`
+      find('mExternal').innerHTML=detail+button('remove','Удалить файл из библиотеки','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/></svg>','',`data-id="${current}"`)
+      return
+    }
     const link=yt+'/watch?v='+current+(pos(current)?'&t='+pos(current):'')
-    const fullQueue = player?.failed && p.tracks.includes(current) && queue.length > 1 && queue.length<=20 && queue.every(id=>p.tracks.includes(id))
+    const fullQueue = player?.failed && queue.length > 1 && queue.every(id=>lib.tracks[id]?.youtubeId)
       ? '<a href="'+yt+'/watch_videos?video_ids='+[...queue.slice(queue.indexOf(current)),...queue.slice(0,queue.indexOf(current))].slice(0,20).join(',')+'" target="_blank" rel="noopener noreferrer">Вся очередь '+icon('arrow')+'</a>' : ''
     find('mExternal').innerHTML=`<a href="${link}" target="_blank" rel="noopener noreferrer">Открыть на YouTube ${icon('arrow')}</a>`+fullQueue
   }
   function list(renew=false){
     if(renew) {
-      ordered=[...group().recommendations]
+      ordered=freshOrder()
       batch=0
     }
-    const ids=view==='queue'?group().tracks:view==='radio'?ordered.filter(x=>!lib.saved.includes(x)&&!lib.hidden.includes(x)):lib[view]
+    const ids=view==='queue'?group().tracks:view==='radio'?ordered.filter(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x)):lib[view]
     const pageSize=6
     if(batch>=ids.length)batch=0
     const rows=view==='radio'?ids.slice(batch,batch+pageSize):ids
     find('mTabs').innerHTML=Object.entries(tabs).map(([v,name])=>`<button data-action="tab" data-id="${v}" aria-pressed="${view===v}">${name}${v==='saved'&&lib.saved.length?`<sup>${lib.saved.length}</sup>`:''}</button>`).join('')
-    const hint=view==='radio'?`<div class="mWhy"><span>По подборке «${escape(group().title)}»</span>${ids.length>pageSize?'<button data-action="rotate">'+icon('retry')+' Другие</button>':''}</div>`:''
+    const hint=view==='radio'?`<div class="mWhy"><span>${mode==='files'?'Без повторов · '+ids.length:'Из «'+escape(group().title)+'»'}</span>${ids.length>pageSize?'<button data-action="rotate">'+icon('retry')+' Другие</button>':''}</div>`:''
     const html=rows.map((id,i)=>{
       const t=lib.tracks[id], on=current===id && player, tick=pos(id)
       const label=escape(t.artist)+' — '+escape(t.title)
@@ -155,15 +210,15 @@
       return `<div class="mRow ${on?'mActive':''}" data-track="${id}">
         <button data-action="track" data-id="${id}" aria-label="${on&&player.playing?'Пауза':'Включить'} · ${label}">
           <span class="mNum">${on?icon(player.playing?'pause':'play',true):String(i+1+batch).padStart(2,'0')}</span>
-          <span class="mThumb" data-cover="${t.mode}"><img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"></span>
+          <span class="mThumb" data-cover="${t.mode}">${t.audio?`<span class="mMiniRecord" style="--h:${parseInt(id.slice(1,5),16)%360}deg"></span>`:`<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg">`}</span>
           <span class="mText"><strong>${escape(t.title)}</strong><span>${detail}</span></span>
           <span class="mDuration">${t.durationSeconds?time(t.durationSeconds):''}</span>
         </button>
         ${view==='radio'?button('hide','Меньше похожих',icon('hide'),'mHide','data-id="'+id+'"'):''}${savedBtn(id)}</div>`
     }).join('')
-    const empty=view==='recent'?'Здесь появятся треки, которые ты слушал в плеере.':view==='saved'?'Нажми на сердечко у трека, чтобы сохранить его здесь.':'В этой подборке больше нет новых треков.'
+    const empty=view==='recent'?'Здесь появятся треки, которые ты слушал в плеере.':view==='saved'?'Нажми на сердечко у трека, чтобы сохранить его здесь.':view==='radio'?'Ты всё послушал. Новые треки появятся здесь после пополнения.':'Добавь свои MP3 или M4A кнопкой «Загрузить».'
     const hidden=lib.hidden.filter(x=>lib.tracks[x].mode===mode)
-    find('mList').innerHTML=hint+(html||`<div class="mEmpty">${empty}<button data-action="tab" data-id="${view==='radio'?'queue':'radio'}">${view==='radio'?'К трекам':'К рекомендациям'}</button></div>`)+
+    find('mList').innerHTML=hint+(html||`<div class="mEmpty">${empty}<button data-action="tab" data-id="${view==='radio'?'queue':'radio'}">${view==='radio'?'Все треки':'К новому'}</button></div>`)+
       (view==='radio'&&hidden.length?`<details class="mHidden"><summary>Скрытые · ${hidden.length}</summary>${hidden.map(id=>`<div>${escape(lib.tracks[id].title)}${button('restore','Вернуть в подборку',icon('restore'),'','data-id="'+id+'"')}</div>`).join('')}</details>`:'')
   }
   function showTab(next) {
@@ -172,7 +227,7 @@
     list(true)
   }
   function persistProgress(p=player) {
-    if(!p?.session || !p.started || account!==getKey())return
+    if(!p?.session || !p.started || !lib?.tracks[p.id] || account!==getKey())return
     const position=Math.max(0,Math.floor(p.seconds||0))
     if(p.sent===position || position>(lib.tracks[p.id].durationSeconds||86400))return
     p.sent=position
@@ -187,7 +242,18 @@
     persistProgress()
     clearInterval(player.handshake)
     clearTimeout(player.timeout)
-    player.frame.remove()
+    if(player.native){
+      media.pause()
+      media.removeAttribute('src')
+      media.load()
+      if(navigator.mediaSession){
+        navigator.mediaSession.metadata=null
+        navigator.mediaSession.playbackState='none'
+        for(const a of ['play','pause','nexttrack','previoustrack','seekto']){
+          try{navigator.mediaSession.setActionHandler(a,null)}catch{}
+        }
+      }
+    }else player.frame.remove()
     player=null
   }
   function help(text) {
@@ -199,12 +265,163 @@
     p.frame.contentWindow?.postMessage(JSON.stringify({...event,id:1,channel:'widget'}),yt)
   }
   function cmd(p,func,...args){post(p,{event:'command',func,args})}
+  function playNative(p) {
+    media.play().catch(e=>{
+      if(player===p && e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
+    })
+  }
+  function syncSeek(){
+    if(!player?.native||!active()||!Number.isFinite(media.duration)||media.duration<=0)return
+    const seek=find('mSeek'), slider=seek.querySelector('input')
+    const sec=media.currentTime
+    slider.max=media.duration
+    slider.value=sec
+    slider.style.setProperty('--pos',(sec/media.duration*100)+'%')
+    seek.firstElementChild.textContent=time(Math.floor(sec))
+    seek.lastElementChild.textContent=time(Math.floor(media.duration))
+    player.seconds=sec
+    if(player.playing && Math.abs(sec-(player.sent||0))>=10)persistProgress()
+    if(navigator.mediaSession?.setPositionState){
+      try{navigator.mediaSession.setPositionState({duration:media.duration,position:Math.min(sec,media.duration),playbackRate:media.playbackRate})}catch{}
+    }
+  }
+  function startNative(track,zero){
+    const p=player={id:current,seconds:zero?0:pos(current),native:true,ready:true,started:false,playing:false}
+    find('mVideo').innerHTML=`<button data-action="toggle" class="mNativeArt" aria-label="Воспроизведение или пауза" style="--h:${parseInt(current.slice(1,5),16)%360}deg">
+      <b>R<span>/</span>F</b>${waveArt(current)}<span class="mFileSource">${escape(track.credit||'МОЯ МУЗЫКА')}</span>
+    </button>`
+    help('')
+    modes();deck();list()
+    const seek=find('mSeek')
+    seek.querySelector('input').value=0
+    seek.firstElementChild.textContent=time(p.seconds)
+    seek.lastElementChild.textContent=time(track.durationSeconds)
+    const session=navigator.mediaSession
+    if(session){
+      if(window.MediaMetadata)session.metadata=new MediaMetadata({title:track.title,artist:track.artist,album:'Reflection · Моя волна'})
+      const actions={play:()=>playNative(p),pause:()=>media.pause(),nexttrack:()=>move(1),previoustrack:()=>move(-1),
+        seekto:({seekTime})=>{if(Number.isFinite(seekTime))media.currentTime=seekTime}}
+      for(const [name,fn] of Object.entries(actions))try{session.setActionHandler(name,fn)}catch{}
+    }
+    const here=()=>player===p&&active()
+    media.onloadedmetadata=()=>{
+      if(!here())return
+      if(p.seconds>0&&p.seconds<media.duration-1)media.currentTime=p.seconds
+      syncSeek()
+    }
+    media.onplaying=()=>{
+      if(!here())return
+      state(p,1)
+      if(session)session.playbackState='playing'
+    }
+    media.onpause=()=>{
+      if(!here()||media.ended||!p.started||!media.paused)return
+      syncSeek();state(p,2)
+      if(session)session.playbackState='paused'
+    }
+    media.ontimeupdate=()=>{if(here())syncSeek()}
+    media.onseeked=()=>{if(here()){syncSeek();persistProgress()}}
+    media.onended=()=>{
+      if(!here())return
+      if(session)session.playbackState='paused'
+      state(p,0)
+    }
+    media.onerror=async()=>{
+      if(!here())return
+      p.failed=true;p.playing=false
+      help('Аудиофайл не загрузился. Повтори запуск или выбери другой трек.')
+      deck()
+      await refresh()
+    }
+    media.src=audioOrigin+track.audio
+    playNative(p)
+    if(innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+  }
+  async function removeFile(id){
+    if(!active()||!lib.tracks[id]?.audio)return
+    const g=generation
+    pendingRemove=''
+    try{
+      await send({music:'removeFile',id})
+      if(!active()||g!==generation)return
+      if(id===current){stop();current=null}
+      await refresh()
+      toast('Файл удалён')
+    }catch(e){if(g===generation)failure(e)}
+  }
+  function encodeChunk(blob){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader()
+      reader.onload=()=>resolve(reader.result.split(',')[1])
+      reader.onerror=()=>reject(reader.error)
+      reader.readAsDataURL(blob)
+    })
+  }
+  async function uploadFiles(files){
+    if(!active()||uploading||!files.length)return
+    const task=uploading={cancel:false},g=generation
+    const box=find('mTransfer')
+    const alive=()=>active()&&g===generation
+    const ok=()=>alive()&&!task.cancel
+    const outcomes=[]
+    const errors={size:'Размер файла должен быть до 200 МБ',space:'В библиотеке закончилось место',format:'Нужен корректный MP3 или M4A (AAC)',busy:'Уже идёт несколько загрузок'}
+    find('mUpload').disabled=true
+    box.hidden=false
+    box.innerHTML='<div><strong></strong><progress max="100"></progress></div><button data-action="cancelUpload">Отмена</button>'
+    try{
+      for(const [i,file] of files.entries()){
+        if(!ok())break
+        let key=''
+        try{
+          if(!/\.(mp3|m4a)$/i.test(file.name))throw {reason:'format'}
+          if(file.size>200*1024*1024||file.size<256)throw {reason:'size'}
+          box.querySelector('strong').textContent=`${i+1} / ${files.length} · ${file.name}`
+          box.querySelector('progress').value=0
+          const info=await send({music:'beginFile',name:file.name,size:file.size})
+          key=info.id
+          let offset=0
+          while(offset<file.size&&ok()){
+            const bytes=await encodeChunk(file.slice(offset,offset+info.chunk))
+            if(!ok())break
+            const res=await send({music:'filePart',id:key,bytes,offset})
+            if(!(res.offset>offset))throw Error()
+            offset=res.offset
+            box.querySelector('progress').value=100*offset/file.size
+          }
+          if(!ok())break
+          const result=await send({music:'finishFile',id:key})
+          key=''
+          outcomes.push(result.duplicate?'Уже есть':'Добавлено')
+        }catch(e){
+          if(e.status===403){lock();return}
+          outcomes.push(errors[e.reason]||'Ошибка загрузки')
+        }finally{
+          if(key&&getKey()===account)send({music:'cancelFile',id:key},true).catch(()=>{})
+        }
+      }
+      if(!alive())return
+      if(outcomes.includes('Добавлено')||outcomes.includes('Уже есть')){
+        await refresh()
+        if(!alive())return
+        mode='files';sessionStorage.setItem('rfMusicMode',mode)
+        if(!player)prep()
+        modes();deck();showTab('queue')
+      }
+      if(task.cancel)outcomes.push('Загрузка отменена')
+      box.innerHTML='<span></span><button data-action="closeUpload">Закрыть</button>'
+      box.querySelector('span').textContent=[...new Set(outcomes)].map(x=>x+' · '+outcomes.filter(y=>y===x).length).join(' / ')
+    }finally{
+      if(alive()){uploading=null;find('mUpload').disabled=false}
+    }
+  }
   function start(id, from, zero=false) {
     if(!active() || !lib.tracks[id])return
     stop()
     current=id
     if(from?.includes(id))queue=[...from]
     if(!queue.includes(id))queue=[id]
+    const track=lib.tracks[id]
+    if(track.audio)return startNative(track,zero)
     const frame=document.createElement('iframe')
     const seconds=zero?0:pos(id)
     frame.title='YouTube · '+lib.tracks[id].title
@@ -227,10 +444,26 @@
   }
   function move(dir){
     if(!queue.length)return
-    start(queue[(queue.indexOf(current)+dir+queue.length)%queue.length])
+    const at=queue.indexOf(current)
+    if(discovery&&dir>0){
+      const id=queue.slice(at+1).find(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x))
+      if(id)return start(id)
+      return help('Все новые треки в этой очереди закончились. Выбери другую подборку или открой «Все треки».')
+    }
+    if(discovery&&at===0&&dir<0)return toast('Это первый трек в очереди')
+    start(queue[(at+dir+queue.length)%queue.length])
   }
   function toggle(){
+    if(!player&&discovery&&!queue.length){
+      showTab('queue')
+      return help('Ты всё послушал. Выбери трек из списка, чтобы повторить его.')
+    }
     if(!player||player.failed)return start(current)
+    if(player.native){
+      if(media.paused)playNative(player)
+      else media.pause()
+      return
+    }
     if(!player.ready)return start(current)
     cmd(player,player.playing?'pauseVideo':'playVideo')
   }
@@ -244,7 +477,9 @@
       p.failed=false
       if(!p.started){
         p.started=true
+        change++
         lib.recent=[p.id,...lib.recent.filter(x=>x!==p.id)]
+        modes()
         send({music:'play',id:p.id},true).then(result=>{
           if(p===player){p.session=result.session;persistProgress(p)}
         }).catch(e=>{if(p===player)failure(e)})
@@ -254,13 +489,13 @@
       p.seconds=0
       persistProgress(p)
       if(queue.indexOf(p.id)<queue.length-1)return move(1)
-      help('Очередь закончилась. Выбери новую подборку или включи её ещё раз.')
+      help(discovery?'Все новые треки в этой очереди закончились.':'Очередь закончилась.')
     }
     deck();list()
   }
   window.addEventListener('message',e=>{
     const p=player
-    if(!p || e.origin!==yt || e.source!==p.frame.contentWindow || !active())return
+    if(!p || p.native || e.origin!==yt || e.source!==p.frame.contentWindow || !active())return
     let m
     try{m=JSON.parse(e.data)}catch{return}
     if(!m)return
@@ -305,7 +540,8 @@
         if(g!==generation||!active())return
         lib=data
         change++
-        deck();list(action==='restore'||action==='unsave')
+        if(!player&&current===id&&action==='hide')prep()
+        modes();deck();list(action==='restore'||action==='unsave')
         if(action==='hide' && queue.includes(id) && current!==id) queue=queue.filter(k=>k!==id)
         if(saved)toast('Сохранено в «Моё»','saved','Открыть')
         else if(action==='restore') toast('Трек снова в рекомендациях')
@@ -323,13 +559,16 @@
     try {
       const data=await send({music:fresh?'fresh':'state'})
       if(!active()||g!==generation||change!==version)return
-      if(player?.started) {
+      if(player?.started&&data.tracks[current]) {
         data.recent=[current,...data.recent.filter(x=>x!==current)]
         data.positions[current]=Math.floor(player.seconds)
       }
       if(JSON.stringify(data)===JSON.stringify(lib))return
       lib=data
-      modes();deck();list(!player)
+      if(current&&!lib.tracks[current]){stop();current=null}
+      queue=queue.filter(x=>lib.tracks[x])
+      if(!player)prep()
+      modes();deck();list(true)
     }catch(e){if(g===generation&&(!fresh||e.status===403))failure(e)}
   }
   room.addEventListener('click',e=>{
@@ -339,26 +578,49 @@
     find('mToast').hidden=true
     switch(action) {
       case 'back':leave();break
-      case 'mode':
+      case 'closeUpload':find('mTransfer').hidden=true;break
+      case 'upload':find('mInput').click();break
+      case 'cancelUpload':if(uploading)uploading.cancel=true;break
+      case 'remove':
+        pendingRemove=id
+        toast('Удалить «'+lib.tracks[id].title.slice(0,30)+'» с VPS?','confirmRemove','Удалить')
+        break
+      case 'confirmRemove':removeFile(pendingRemove);break
+      case 'mode':{
         mode=id
         sessionStorage.setItem('rfMusicMode',mode)
         showTab('radio')
-        start(group().tracks[0],group().tracks)
+        const ids=freshOrder()
+        if(ids.length>1&&player&&ids[0]===current)ids.push(ids.shift())
+        if(!ids.length){
+          stop();prep();modes();deck();showTab('queue')
+          help('Новые треки закончились. Здесь можно выбрать любой трек вручную.')
+          break
+        }
+        discovery=true
+        start(ids[0],ids)
         break
+      }
       case 'resume':{
         const k=lib.recent[0]
         mode=lib.tracks[k].mode
-        showTab('queue')
-        start(k,group().tracks.includes(k)?group().tracks:lib.recent)
+        discovery=true
+        sessionStorage.setItem('rfMusicMode',mode)
+        showTab('radio')
+        start(k,[k,...freshOrder().filter(x=>x!==k)])
         break
       }
       case 'track':{
         if(player?.id===id){toggle();break}
-        const ids=view==='radio'?ordered.filter(x=>!lib.saved.includes(x)&&!lib.hidden.includes(x)):view==='queue'?group().tracks:lib[view]
-        start(id,ids)
+        const ids=view==='radio'?ordered.filter(x=>lib.tracks[x]&&!lib.recent.includes(x)&&!lib.hidden.includes(x)):view==='queue'?group().tracks:lib[view]
+        discovery=view==='radio'
+        start(id,discovery?rotate(ids,ids.indexOf(id)):ids)
         break
       }
-      case 'tab':showTab(id);break
+      case 'tab':
+        showTab(id)
+        if(!player&&id==='radio'){prep();deck()}
+        break
       case 'saved':showTab('saved');find('mTabs').scrollIntoView({block:'nearest'});break
       case 'rotate':batch+=6;list();break
       case 'toggle':toggle();break
@@ -366,7 +628,8 @@
       case 'next':move(1);break
       case 'prev':move(-1);break
       case 'shuffle':{
-        const ids=[...queue]
+        const ids=discovery?queue.filter(x=>!lib.recent.includes(x)&&!lib.hidden.includes(x)):[...queue]
+        if(!ids.length){help('Здесь больше нет новых треков.');break}
         for(let i=ids.length-1;i>0;i--){
           const j=Math.floor(Math.random()*(i+1))
           ;[ids[i],ids[j]]=[ids[j],ids[i]]
@@ -398,12 +661,25 @@
       account=key
       entry.hidden=false
       notice('')
-      mode=lib.modes.find(x=>x.id===sessionStorage.getItem('rfMusicMode'))?.id||lib.modes[0].id
+      mode=lib.modes.find(x=>x.id===sessionStorage.getItem('rfMusicMode'))?.id||'files'
+      if(!group())mode=lib.modes[0].id
+      for(const p of lib.modes){
+        const key='rfWaveTurn.'+p.id
+        const n=sessionStorage.getItem(key)===null?Math.floor(Math.random()*Math.min(5,unheard(p).length)):Number(sessionStorage.getItem(key))||0
+        rotations[p.id]=n
+        sessionStorage.setItem(key,String((n+(unheard(p).length>6?6:1))%Math.max(1,unheard(p).length)))
+      }
       const v=sessionStorage.getItem('rfMusicView')
-      view=Object.hasOwn(tabs,v)?v:'radio'
-      queue=[...group().tracks]
-      current=queue[0]
+      view=v==='saved'?'saved':'radio'
+      prep()
       controls()
+      find('mInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';uploadFiles(files)}
+      find('mSeek').querySelector('input').oninput=e=>{
+        if(player?.native&&Number.isFinite(media.duration)){
+          media.currentTime=Number(e.target.value)
+          syncSeek()
+        }
+      }
       modes();deck();list(true)
       if(location.hash!=='#music')history.pushState(null,'',location.pathname+'#music')
       room.showModal()
@@ -429,7 +705,8 @@
   checkOwner()
   addEventListener('hashchange',route)
   addEventListener('storage',e=>{if(e.key===ownerKey||!e.key){entry.hidden=true;leave();checkOwner()}})
-  addEventListener('online',()=>refresh())
+  addEventListener('online',()=>refresh(true))
+  setInterval(()=>{if(active()&&!document.hidden)refresh(true)}, 4*60*60*1000)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)persistProgress()
     else if(room.open){
