@@ -224,7 +224,7 @@
             if(poster?.startsWith('https://'))selected=[poster,'']
           }
           $('caption').textContent=rec?'Моя оценка':'Оценить сериал'
-          $('feelEntry').querySelector('[aria-pressed=true], button').focus()
+          ;($('feelEntry').querySelector('[aria-pressed=true]')||$('feelEntry').querySelector('button')).focus()
         }
         pane.append(action)
       }
@@ -241,7 +241,7 @@
     }
     const scoresHere=office?window.RfTrackScores?.()||[]:[]
     for(const rec of [...list,...guestTitles,...scoresHere].filter(x=>!used.has(x)).sort((a,b)=>b.score-a.score))addRow(rec.name,rec)
-    $('rateSummary').textContent=scores.length?'Средняя оценка '+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+' / 10':''
+    $('rateSummary').textContent=RfFeeling.summary(scores)
     if(!rows.childElementCount)rows.textContent=term?'Совпадений нет':rateKind==='3'?'Оцени трек в плеере. Оценки музыки видны на этом устройстве.':'В этой категории пока нет записей.'
   }
   // Only the recent public response may be reused by the guest player.

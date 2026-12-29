@@ -35,5 +35,9 @@
     draw(value)
     return line
   }
-  window.RfFeeling={group,label:score=>words[index(score)]||'Без оценки'}
+  function counts(scores){
+    return words.map((word,i)=>({word,n:scores.filter(s=>index(s)===i).length,color:['#ff846b','#ffd37a','#8cede0'][i]}))
+  }
+  const summary=scores=>counts(scores).reverse().filter(c=>c.n).map(c=>c.word+' · '+c.n).join('   /   ')
+  window.RfFeeling={group,counts,summary,label:score=>words[index(score)]||'Без оценки'}
 })()

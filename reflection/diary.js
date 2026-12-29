@@ -19,12 +19,19 @@ function draw(){
  })
  const q=$('find').value.trim().toLowerCase(),rows=[...guestTitles,...list].filter(r=>($("sort").selectedIndex!==3||!r.score)&&(filter<0||filter===r.kind)&&(stageFilter<0||r.stage===stageFilter&&!r.played)&&(r.name+' '+r.review).toLowerCase().includes(q)).sort((a,b)=>$('sort').selectedIndex===2?(b.minutes||0)-(a.minutes||0):$('sort').selectedIndex===1?b.score-a.score:b.date.localeCompare(a.date))
  $('libraryShelf').classList.toggle('noSeries',filter===1&&!rows.length&&stageFilter===-1&&!q)
- const rated=rows.filter(r=>r.score)
- $('total').textContent='Записей — '+rows.length+(rated.length?' · Средняя оценка '+(rated.reduce((n,r)=>n+r.score,0)/rated.length).toFixed(1)+'/10':'')
+ const rated=rows.filter(r=>r.score).map(r=>r.score)
+ $('total').textContent='Записей — '+rows.length+(rated.length?' · '+RfFeeling.summary(rated):'')
  const minutes=rows.reduce((n,x)=>n+(Number(x.minutes)||0),0)
  if(minutes)$('total').textContent+=' · Steam '+Math.floor(minutes/60).toLocaleString('ru')+' ч '+minutes%60+' мин'
  $('graph').replaceChildren()
- for(let n=1;n<=10;n++){let b=document.createElement('b'),num=rated.filter(r=>r.score===n).length;b.title=n+'/10 — '+num;b.style.height=100*num/Math.max(1,rated.length)+'%';$('graph').append(b)}
+ $('graph').hidden=!rated.length
+ for(const {word,n,color} of RfFeeling.counts(rated)){
+   const b=document.createElement('b')
+   b.title=word+' · '+n
+   b.style.background=color
+   b.style.height=100*n/Math.max(1,rated.length)+'%'
+   $('graph').append(b)
+ }
  const shelf=$('shelf');shelf.replaceChildren()
  if(!rows.length)shelf.textContent=q?'Ничего не найдено':filter===1?'Оценок сериалов здесь пока нет.':stageFilter===2&&filter===2?'Пока нет пройденных игр.':'Здесь пока пусто.'
  for(const r of rows){

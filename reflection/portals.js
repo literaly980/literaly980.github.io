@@ -99,7 +99,7 @@ window.RfPortals=(()=>{
         .sort((a,b)=>b.date.localeCompare(a.date))[0]
       if(film){
         const src=film.poster?.filter(Boolean)||[]
-        const detail=film.stage===1?'В процессе':film.score?'★ '+film.score+'/10':'Посмотрел'
+        const detail=film.stage===1?'В процессе':film.score?RfFeeling.label(film.score):'Посмотрел'
         update('movies',film.name,detail,'',film.name==='Духless'?[]:src)
       }else update('movies')
       const local=window.rfSoundbar?.nowPlaying?.()
