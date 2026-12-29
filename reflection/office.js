@@ -61,6 +61,7 @@
    entry.title='Работа · личный кабинет'
    entry.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 5 20 0M12 13v4"/></svg><span class="full46">Поиск работы ↗</span><span class="mini46">Работа ↗</span>'
    nav.append(entry)
+   if(nav.closest('.overlay[hidden]'))window.rfHome?.openMenu?.()
   }catch{}
  }
  window.addEventListener('storage',e=>{if(!e.key||e.key===owner)verify()})
