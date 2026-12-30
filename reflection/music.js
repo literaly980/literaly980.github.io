@@ -9,6 +9,8 @@
     try{return localStorage.getItem(ownerKey)}catch{return null}
   }
   const icons = {
+    expand:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+    shrink:'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
     loud:'M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8m3-11q7 7 0 14',
     quiet:'M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8',
     silent:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5',
@@ -60,6 +62,180 @@
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let analyser, spectrum, frameId, lastDraw=0, phase=0, low=0, mid=0, high=0
+  // The same deck stays mounted, including the cross-origin video and the queue.
+  let stage=null, idleTimer
+  function wakeStage(keyboard=false){
+    if(!stage)return
+    clearTimeout(idleTimer)
+    room.classList.remove('mQuiet')
+    if(keyboard||!player?.playing||reduced.matches)return
+    idleTimer=setTimeout(()=>{
+      if(stage&&player?.playing&&!stage.dragging&&!reduced.matches)room.classList.add('mQuiet')
+    },3100)
+  }
+  function stageTrack(t){
+    if(!stage)return
+    if(!t){closeStage();return}
+    room.classList.toggle('mFilm',!!player&&!player.native)
+    if(stage.track!==current){
+      stage.track=current
+      stage.colors=RfCover.palette(current)
+      const [ink,tone,light,pearl]=stage.colors
+      for(const [k,v] of Object.entries({ink,tone,light,pearl}))room.style.setProperty('--stage-'+k,v)
+      const backdrop=find('mBackdrop')
+      backdrop.innerHTML=album(current,t)
+      wakeStage()
+    }
+  }
+  function stageButton(expanded){
+    const b=find('mExpand')
+    b.setAttribute('aria-pressed',String(expanded))
+    b.setAttribute('aria-label',b.title=expanded?'Свернуть плеер':'На весь экран')
+    b.innerHTML=icon(expanded?'shrink':'expand')
+  }
+  function openStage(){
+    if(stage||!active()||!isMusic()||!lib.tracks[current])return
+    const siblings=[...document.body.children].filter(n=>n!==room&&!n.contains(room)&&!n.inert&&!n.matches('script,link,style'))
+    stage={siblings,scroll:room.scrollTop,page:window.scrollY,system:false}
+    for(const n of siblings)n.inert=true
+    room.classList.add('mStage')
+    document.documentElement.classList.add('rfListening')
+    stageButton(true)
+    stageTrack(lib.tracks[current])
+    room.scrollTop=0
+    find('mDeck').focus({preventScroll:true})
+    rhythm()
+    // Safari on iPhone can limit element fullscreen. The fixed layout also works without it.
+    if(document.fullscreenEnabled&&room.requestFullscreen&&!document.fullscreenElement){
+      const opened=stage
+      try{
+        room.requestFullscreen({navigationUI:'hide'}).then(()=>{
+          if(stage===opened)stage.system=true
+          else if(!stage&&document.fullscreenElement===room)document.exitFullscreen().catch(()=>{})
+        }).catch(()=>{})
+      }catch{}
+    }
+  }
+  function closeStage(restore=true){
+    if(!stage)return
+    const old=stage
+    stage=null
+    clearTimeout(idleTimer)
+    if(document.fullscreenElement===room)document.exitFullscreen().catch(()=>{})
+    for(const n of old.siblings)n.inert=false
+    room.classList.remove('mStage','mQuiet','mFilm')
+    document.documentElement.classList.remove('rfListening')
+    find('mBackdrop').replaceChildren()
+    stageButton(false)
+    rhythm()
+    if(restore&&isMusic()){
+      room.scrollTop=old.scroll
+      window.scrollTo({top:old.page,behavior:'instant'})
+      find('mExpand').focus({preventScroll:true})
+    }
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    if(!stage)return
+    if(document.fullscreenElement===room)stage.system=true
+    else if(!document.fullscreenElement&&stage.system)closeStage()
+  })
+  for(const event of ['rfpage','popstate','hashchange','rfhub']){
+    window.addEventListener(event,()=>{if(stage&&!isMusic())closeStage(false)})
+  }
+  window.addEventListener('pagehide',()=>closeStage(false))
+  reduced.addEventListener?.('change',()=>wakeStage())
+  room.addEventListener('pointermove',e=>{
+    if(stage&&e.pointerType==='mouse')wakeStage()
+  })
+  room.addEventListener('pointerdown',e=>{
+    if(!stage)return
+    stage.dragging=true
+    stage.revealing=room.classList.contains('mQuiet')&&e.pointerType!=='mouse'
+    wakeStage()
+  })
+  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{
+    if(stage){stage.dragging=false;wakeStage()}
+  })
+  room.addEventListener('click',e=>{
+    if(!stage)return
+    if(stage.revealing&&e.detail){
+      stage.revealing=false
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    wakeStage()
+  },true)
+  window.addEventListener('keydown',e=>{
+    if(!stage||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return
+    e.stopPropagation()
+    wakeStage(e.key==='Tab')
+    if(e.key==='Tab'){
+      const nodes=[...room.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href],iframe')].filter(n=>n.getClientRects().length)
+      const first=nodes[0],last=nodes.at(-1)
+      if(e.shiftKey&&(e.target===first||!nodes.includes(e.target))){e.preventDefault();last?.focus()}
+      else if(!e.shiftKey&&e.target===last){e.preventDefault();first?.focus()}
+      return
+    }
+    if(e.key==='Escape'||e.key.toLowerCase()==='f'){e.preventDefault();closeStage();return}
+    if(e.target.matches('input'))return
+    if(e.code==='Space'&&!e.target.closest('button:focus-visible')){e.preventDefault();if(!e.repeat)toggle()}
+    else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)move(e.key==='ArrowLeft'?-1:1)}
+    else if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();setLevel(loudness+(e.key==='ArrowUp'?5:-5))}
+  },true)
+
+  // Floating layers are driven by the existing analyser. The artwork itself stays sharp.
+  function paintStage(ctx,w,h,measured){
+    const [,tone,light,pearl]=stage.colors
+    const height=Math.min(h,w*.92)
+    const y=h*(innerWidth>innerHeight*1.65&&innerHeight<=610 ? .5 : .405)
+    // On narrow phones the sleeve fills the width. Let the wave crest above it.
+    const crest=innerHeight>innerWidth*1.3?h*.205:y
+    const amplitude=height*(.055+low*.092+mid*.043)
+    const spin=phase*.54
+    ctx.globalCompositeOperation='lighter'
+    const wash=(x,y,r,color,a)=>{
+      const halo=ctx.createRadialGradient(x,y,0,x,y,r)
+      halo.addColorStop(0,color)
+      halo.addColorStop(1,color+'00')
+      ctx.fillStyle=halo;ctx.globalAlpha=a
+      ctx.fillRect(x-r,y-r,2*r,2*r)
+    }
+    wash(w*(.25+.13*Math.cos(spin)),y-height*.16,height*(.51+low*.14),tone,.32+low*.18)
+    wash(w*(.68+.18*Math.sin(spin)),y+height*.12,height*(.49+mid*.16),light,.16+mid*.23)
+    const gradient=ctx.createLinearGradient(0,0,w,0)
+    for(const [stop,c] of [[0,light],[.24,pearl],[.5,tone],[.76,pearl],[1,light]])gradient.addColorStop(stop,c)
+    ctx.strokeStyle=gradient
+    const lines=25,steps=Math.min(200,Math.ceil(w/6))
+    for(let i=0;i<lines;i++){
+      const k=(i-12)/12
+      ctx.beginPath()
+      for(let j=0;j<=steps;j++){
+        const x=j/steps
+        const bin=1+Math.floor(Math.abs(x*2-1)*72)
+        const accent=measured?(spectrum[bin]/255-mid)*.19:0
+        const arc=Math.sin(x*7+spin+k*.89)+.57*Math.sin(x*10.6-phase*.94+k*1.63)
+        const overtone=(.16+mid*.28)*Math.cos(x*17+phase*1.32-k*.45)
+        ctx.lineTo(x*w,crest+amplitude*(arc+overtone+.58*k+accent))
+      }
+      ctx.globalAlpha=i===12 ? .48+.3*mid : .043+(1-Math.abs(k))*.072
+      ctx.lineWidth=i===12?1.7:1
+      ctx.stroke()
+    }
+    ctx.fillStyle=pearl
+    const count=w<720?58:124
+    for(let i=1;i<=count;i++){
+      const depth=(i*67%103)/103
+      const a=(i*.61803+.012*Math.sin(spin+i)+.06)%1
+      const b=(i*.72533-spin*.023*(.25+depth))%1
+      const dot=measured?spectrum[i*3%150]/255:mid
+      const r=(.5+1.1*depth+dot*1.6)*(w<720?.74:1)
+      ctx.globalAlpha=(.13+depth*.32+high*.42)*(.72+.28*Math.sin(phase+i))
+      ctx.beginPath()
+      ctx.arc(w*a,h*((b+1)%1),r,0,2*Math.PI)
+      ctx.fill()
+    }
+  }
+
   function rhythm(){
     cancelAnimationFrame(frameId)
     const canvas=find('mRhythm')
@@ -97,6 +273,7 @@
       phase+=dt*(.00054+low*.0013+high*.0009)
       const amp=Math.min(h*.23,125)*(.3+low*.82+mid*.55)
       ctx.clearRect(0,0,w,h)
+      if(stage){paintStage(ctx,w,h,measured);return}
       ctx.globalCompositeOperation='lighter'
       for(let side=0;side<2;side++){
         const x=side?w:0,y=h*(.51+.16*Math.sin(phase+side*3))
@@ -207,6 +384,7 @@
     toastTimer=setTimeout(()=>{box.hidden=true},5200)
   }
   function leave() {
+    closeStage(false)
     if(uploading)uploading.cancel=true
     generation++
     opening=null
@@ -233,7 +411,7 @@
     return res.json()
   }
   function controls(){
-    room.innerHTML=`<canvas id="mRhythm" aria-hidden="true"></canvas><div class="mShell">
+    room.innerHTML=`<div id="mBackdrop" aria-hidden="true"></div><canvas id="mRhythm" aria-hidden="true"></canvas><div class="mShell">
       <div class="mTop"><a href="./projects.html">Проекты</a>
         <a href="./#menu" class="mLogo">REFLECTION<span>.</span></a><a href="./larp.html">Моё</a>
       </div>
@@ -250,10 +428,12 @@
       <button id="mResume" hidden data-action="resume"></button>
       <div id="mModes"></div>
       <div class="mBody">
-        <section class="mDeck" id="mDeck" aria-label="Плеер">
+        <section class="mDeck" id="mDeck" tabindex="-1" aria-label="Плеер">
           <div id="mVideo"></div>
           <div id="mSeek" hidden><time>0:00</time><input type="range" min="0" max="1" value="0" step="0.1" aria-label="Перемотка"><time>0:00</time></div>
-          <div id="mNow"></div>
+          <div class="mCaption"><div id="mNow"></div>
+            <button type="button" id="mExpand" data-action="stage" aria-label="На весь экран" title="На весь экран" aria-pressed="false">${icon('expand')}</button>
+          </div>
           <div id="mTransport"></div>
           <div id="mVolume"><button id="mMute" type="button"></button><input id="mLevel" type="range" min="0" max="100" step="1" aria-label="Громкость музыки"><output id="mPercent" for="mLevel"></output></div>
           <div id="mFeel"></div>
@@ -437,6 +617,8 @@
     sheet.draw()
     find('mExtras').hidden=!lib.tracks[current]
     const t=lib.tracks[current]
+    find('mExpand').hidden=!t
+    stageTrack(t)
     find('mVolume').hidden=!t
     find('mFeel').hidden=guest||!t
     find('mSeek').hidden=!player?.native
@@ -703,7 +885,7 @@
     applyNative(true)
     media.src=audioOrigin+track.audio
     playNative(p)
-    if(reveal&&isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+    if(!stage&&reveal&&isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
   }
   async function removeFile(id){
     if(!active()||!lib.tracks[id]?.audio)return
@@ -810,7 +992,7 @@
       if(!p.ready){p.failed=true;deck()}
       if(!p.started)help(p.ready?'Нажми ▶ в окне YouTube. Если ролик недоступен, открой его по ссылке ниже.':'Плеер не ответил. Открой трек на YouTube или повтори попытку.')
     },12000)
-    if(isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
+    if(!stage&&isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
   }
   function nextFresh(){
     return nextTracks()[0]
@@ -858,6 +1040,7 @@
     }
     p.state=n
     p.playing=n===1
+    if(stage)wakeStage()
     rhythm()
     if(n===1) {
       p.since=performance.now()
@@ -989,6 +1172,7 @@
     const {action,id}=b.dataset
     find('mToast').hidden=true
     switch(action) {
+      case 'stage':if(stage)closeStage();else openStage();break
       case 'upcoming':sheet.show();break
       case 'sleep':sheet.show(true);break
       case 'nextUp':queueNext(id);break

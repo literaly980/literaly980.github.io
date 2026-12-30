@@ -187,7 +187,7 @@ html:has(#musicRoom[open]:not(.mFold)){overflow:hidden}
 #musicRoom #mSeek input{display:block;flex:1;min-width:0;appearance:none;-webkit-appearance:none;padding:0;border:none;border-radius:0;height:36px;margin:0;cursor:pointer;background:linear-gradient(to right,#ff5639 var(--pos,0%),#514e55 var(--pos,0%)) 0 center/100% 4px no-repeat}
 #musicRoom #mSeek input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border:0;border-radius:50%;background:#fff}
 #musicRoom #mSeek input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
-#musicRoom #mSeek:not([hidden])+#mNow{padding-top:2px}
+#musicRoom #mSeek:not([hidden])+.mCaption #mNow{padding-top:2px}
 #musicRoom #mExternal:has([data-action=remove]){justify-content:space-between;font-size:13px;color:#adaab0}
 #musicRoom .mMiniRecord{width:100%;height:100%;background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 2px 3px),radial-gradient(circle,#191315 5%,hsl(var(--h) 88% 68%) 6% 23%,#141116 24% 60%,transparent 61%),linear-gradient(45deg,hsl(var(--h) 80% 47%),hsl(calc(var(--h) + 56deg) 95% 78%));display:block}
 #musicRoom #mModes .mMode:focus-visible{outline-offset:4px}
@@ -305,3 +305,97 @@ html:has(#musicRoom[open]:not(.mFold)){overflow:hidden}
 #musicRoom #mRhythm.live{background:linear-gradient(90deg,#04041218,#06061140 75%,#06061120)}
 #musicRoom .jacketSignal{display:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;filter:brightness(2.1);mix-blend-mode:screen}
 @media(max-width:790px){#musicRoom .jacketSignal{display:block}#musicRoom:has(#mRhythm.live) .jacketSignal{opacity:1}}
+
+/* Listening view shares the deck and the live player. */
+#musicRoom .mCaption{display:flex;align-items:center;padding-right:12px}
+#musicRoom .mCaption #mNow{flex:1;min-width:0;padding-right:4px}
+#musicRoom #mExpand{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;flex:none;color:white;background:#ffffff0e}
+#musicRoom #mExpand svg{width:24px;height:24px}
+#musicRoom #mExpand:is(:focus-visible,:hover){color:white;background:#ffffff26}
+#musicRoom #mBackdrop{display:none}
+html.rfListening,html.rfListening body,html.rfListening:has(#musicRoom[open].mInline:not(.mFold)){overflow:hidden;overscroll-behavior:none}
+html.rfListening #rfMini{display:none!important}
+#musicRoom[open].mStage:not(.mFold){
+  --safeT:max(12px,env(safe-area-inset-top));--safeB:max(14px,env(safe-area-inset-bottom));
+  --safeL:max(16px,env(safe-area-inset-left));--safeR:max(16px,env(safe-area-inset-right));
+  --edge:clamp(14px,2.6dvh,38px);
+  --sleeve:min(66vw,50dvh,690px);
+  --video:min(86vw,88dvh,1060px);
+  position:fixed;isolation:isolate;inset:0;z-index:2147483600;overflow:hidden;overscroll-behavior:none;
+  width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;margin:0;
+  background:#08080d;color:#fffaf5;touch-action:manipulation
+}
+#musicRoom.mStage #mBackdrop{display:block;position:absolute;inset:0;z-index:-3;overflow:hidden;pointer-events:none;background:var(--stage-ink)}
+#musicRoom.mStage #mBackdrop img{width:100%;height:100%;object-fit:cover;filter:blur(58px) saturate(1.35);transform:scale(1.3);opacity:.78}
+#musicRoom.mStage #mBackdrop:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 33%,transparent 6%,#0806155e 85%),linear-gradient(#07061166,#0b071634 40%,#07070dd9 92%)}
+#musicRoom.mStage #mRhythm.live{position:absolute;background:none;z-index:-2}
+#musicRoom.mStage :is(.mShell,.mBody){display:contents;animation:none}
+#musicRoom.mStage .mShell>:not(.mBody),#musicRoom.mStage .mLibrary,
+#musicRoom.mStage #mDeck>:is(#mExtras,#mFeel),#musicRoom.mStage:not(.mFilm) #mExternal,
+#musicRoom.mStage #mHelp[hidden]+#mExternal,#musicRoom.mStage #mExternal a+a,
+#musicRoom.mStage #mNow :is(button,.mKicker),#musicRoom.mStage #mTransport :is([data-action=again],[data-action=shuffle]),
+#musicRoom.mStage #mVideo :is(.mFileSource,.mJacketFog,.jacketSignal,b,.mSleeve>span),
+#musicRoom.mStage #mPercent{display:none!important}
+#musicRoom.mStage #mDeck{
+  position:relative;isolation:auto;inset:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  width:100%;height:100%;padding:calc(48px + var(--safeT)) var(--safeR) var(--safeB) var(--safeL);
+  margin:0;overflow:visible;background:none;border:none;border-radius:0;box-shadow:none;outline:none
+}
+#musicRoom.mStage #mVideo{position:relative;width:calc(var(--sleeve)*1.28);height:var(--sleeve);min-height:0;
+  max-height:100%;aspect-ratio:auto;overflow:visible;background:none;flex:none;transition:translate .55s cubic-bezier(.2,.8,.2,1)}
+#musicRoom.mStage #mVideo :is(.mNativeArt,.mSleeve,.mJacket){
+  padding:0;min-height:0;border:0;background:transparent;overflow:visible;box-shadow:none;border-radius:8px}
+#musicRoom.mStage #mVideo .mJacket:after{display:none}
+#musicRoom.mStage #mVideo .mPrint{
+  top:0;left:0;transform:none;height:100%;width:auto;border-radius:clamp(7px,1.3vmin,15px);
+  box-shadow:0 28px 64px -12px #050512ad,0 4px 10px #0005,3px 0 1px #ffffff2e}
+#musicRoom.mStage #mVideo .mPrint i{border-color:#ffffff45;box-shadow:inset 3px 0 3px #ffffff21,inset 6px 0 3px #0002}
+#musicRoom.mStage #mVideo .mPressing{left:63%;top:3%;height:94%;box-shadow:0 15px 45px #070712a6,0 0 1px white}
+#musicRoom.mStage #mVideo .mPressing:after{background:radial-gradient(circle,#12111b 6%,var(--stage-pearl) 7% 9%,transparent 10%),linear-gradient(115deg,var(--stage-light) 57%,var(--stage-pearl) 57%)}
+#musicRoom.mStage.mFilm #mVideo{width:var(--video);height:max(200px,calc(var(--video)*.5625));background:#070709;overflow:hidden;border-radius:14px;box-shadow:0 20px 55px #0006}
+#musicRoom.mStage #mVideo iframe{display:block;min-height:0}
+#musicRoom.mStage .mCaption{display:contents}
+#musicRoom.mStage #mDeck #mNow{display:block;width:min(90%,840px);min-width:0;flex:none;padding:0;margin:var(--edge) 0 10px;text-align:center;order:1;transition:translate .55s cubic-bezier(.2,.8,.2,1)}
+#musicRoom.mStage #mNow strong{color:#fffaf7;font:700 clamp(28px,4.3vmin,62px)/1.08 Arial,sans-serif;letter-spacing:-.05em;margin:0 0 7px;
+  text-shadow:0 2px 15px #02041655;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+#musicRoom.mStage #mNow strong+span{display:block;font:500 clamp(16px,2.2vmin,28px)/1.24 Arial,sans-serif;color:#f2ebf1c9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicRoom.mStage #mExpand{position:absolute;top:var(--safeT);right:var(--safeR);background:#08081235;z-index:2}
+#musicRoom.mStage #mSeek{order:2;margin:0;width:min(94%,510px);padding:0;font:500 12px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#faf7ffbc;gap:14px;flex:none}
+#musicRoom.mStage #mSeek input{background:linear-gradient(90deg,#fffaf7 var(--pos,0%),#ffffff42 var(--pos,0%)) 0 center/100% 3px no-repeat}
+#musicRoom.mStage #mTransport{width:232px;order:3;flex:none;margin:8px auto 0}
+#musicRoom.mStage #mTransport .mIcon{height:48px;width:48px;color:white}
+#musicRoom.mStage #mTransport .mIcon svg{width:26px;height:26px}
+#musicRoom.mStage #mTransport .mMain{width:clamp(54px,7.6vmin,72px);height:clamp(54px,7.6vmin,72px);color:#14121b;background:#fffaf5;box-shadow:0 4px 20px #05030930}
+#musicRoom.mStage #mTransport .mMain svg{width:40%;height:40%}
+#musicRoom.mStage #mVolume{position:absolute;top:var(--safeT);left:var(--safeL);width:min(155px,42vw);margin:0;gap:4px}
+#musicRoom.mStage #mMute{color:white}
+#musicRoom.mStage #mLevel{background:linear-gradient(90deg,#ffffffd6 var(--level),#ffffff38 var(--level)) 0 center/100% 3px no-repeat}
+#musicRoom.mStage #mLevel::-webkit-slider-thumb,#musicRoom.mStage #mSeek input::-webkit-slider-thumb{width:11px;height:11px}
+#musicRoom.mStage #mExternal{order:5;margin:0;border:0}
+#musicRoom.mStage #mHelp{order:4;max-width:540px;line-height:1.28;text-align:center;color:#fff;margin:10px 0 0;max-height:3.9em;overflow:auto}
+#musicRoom.mStage :is(#mVolume,#mExpand,#mSeek,#mTransport){transition:opacity .35s}
+#musicRoom.mStage.mQuiet{cursor:none}
+#musicRoom.mStage.mQuiet :is(#mVolume,#mExpand,#mSeek,#mTransport){opacity:0;pointer-events:none}
+#musicRoom.mStage.mQuiet #mDeck :is(#mVideo,#mNow){translate:0 min(4dvh,42px)}
+#musicRoom.mStage.mQuiet #mVideo button{cursor:none}
+@media(max-height:710px) and (orientation:portrait){
+  #musicRoom[open].mStage:not(.mFold){--sleeve:min(64vw,43dvh);--edge:16px}
+  #musicRoom.mStage #mDeck #mNow{margin-bottom:0}
+  #musicRoom.mStage #mNow strong{font-size:24px}
+}
+@media(orientation:landscape) and (max-height:610px){
+  #musicRoom[open].mStage:not(.mFold){--sleeve:min(31vw,64dvh);--video:min(48vw,105dvh);--edge:8px}
+  #musicRoom.mStage #mDeck{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:4vw;justify-items:center}
+  #musicRoom.mStage #mVideo{grid-area:1/1/5/2}
+  #musicRoom.mStage #mDeck #mNow{grid-area:2/2;margin:0 0 6px;width:100%}
+  #musicRoom.mStage #mNow strong{font-size:clamp(19px,3.5vw,32px)}
+  #musicRoom.mStage #mSeek{grid-area:3/2;gap:7px;width:100%}
+  #musicRoom.mStage #mTransport{grid-area:4/2;align-self:start;margin:0;width:min(100%,200px)}
+  #musicRoom.mStage #mHelp{grid-area:1/2;margin:0;font-size:12px}
+  #musicRoom.mStage #mExternal{grid-area:4/2;align-self:end}
+  #musicRoom.mStage.mFilm #mDeck:has(#mHelp:not([hidden])) #mTransport{grid-area:3/2}
+  #musicRoom.mStage.mQuiet #mDeck :is(#mNow,#mVideo){translate:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #musicRoom.mStage #mDeck :is(#mVolume,#mExpand,#mSeek,#mTransport,#mNow,#mVideo){transition:none}
+}

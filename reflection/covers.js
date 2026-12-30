@@ -7,12 +7,19 @@
     ['10122e','9b426f','ffad96','facab0'],['0e1e37','365da5','69c9eb','ffdb7c'],
     ['1e151d','704547','ffa358','ffffda'],['071a20','3b575c','9cc784','f6edbd']
   ]
-  function cover(id){
-    if(covers.has(id))return covers.get(id)
+  function seedFor(id){
     let seed=2166136261
     for(const c of String(id))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0
-    const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed*n/4294967296)}
-    const [ink,mid,lite,pearl]=colors[random(colors.length)].map(c=>'#'+c)
+    return seed
+  }
+  const next=seed=>(Math.imul(seed,1664525)+1013904223)>>>0
+  const palette=seed=>colors[Math.floor(seed/4294967296*colors.length)].map(c=>'#'+c)
+  cover.palette=id=>palette(next(seedFor(id)))
+  function cover(id){
+    if(covers.has(id))return covers.get(id)
+    let seed=next(seedFor(id))
+    const random=n=>{seed=next(seed);return Math.floor(seed*n/4294967296)}
+    const [ink,mid,lite,pearl]=palette(seed)
     const style=random(5),x=115+random(160),y=100+random(77)
     const many=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
     const disk=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
