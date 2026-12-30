@@ -348,3 +348,19 @@
  #lifeGoals .lifeTabs{padding-bottom:4px}
  #lifeGoals .lifeTabs button{min-height:42px}
 }
+
+#lifeGoals .workNext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:24px 0}
+#lifeGoals .workNext article{display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid #ffffff32;padding:19px 0 0}
+#lifeGoals .workNext strong,#lifeGoals .regularJobs summary{font:bold 21px/1.15 Arial;letter-spacing:-.035em}
+#lifeGoals .workNext p,#lifeGoals .regularJobs p{margin:9px 0 16px;color:#c7c5cf;line-height:1.45;font-size:15px;overflow-wrap:anywhere}
+#lifeGoals .workNext a,#lifeGoals .regularJobs a{color:#ff8267;text-decoration:none;font-size:15px;font-weight:700;margin:auto 18px 0 0}
+#lifeGoals .workNext a:hover,#lifeGoals .regularJobs a:hover{text-decoration:underline}
+#lifeGoals .regularJobs{padding:18px 0;margin:18px 0;border-top:1px solid #ffffff32}
+#lifeGoals .regularJobs summary{cursor:pointer}
+#lifeGoals .regularJobs strong,#lifeGoals .regularJobs a{display:inline-block;margin-top:14px}
+#lifeGoals .channels17{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+#lifeGoals .channels17 button{cursor:pointer;font:bold 14px Arial;padding:12px 15px;background:#ffffff0a;border:1px solid #ffffff25;color:#e4e2e8;border-radius:22px}
+#lifeGoals .channels17 button:is([aria-pressed=true],:hover){background:#f8f5f1;color:#101015}
+#lifeGoals .goalBell[aria-pressed=true]{background:#162820;color:#afefcb;border:1px solid #91efbd52}
+#lifeGoals .lifeRoutes{flex-wrap:wrap}
+@media(max-width:690px){#lifeGoals .workNext{grid-template-columns:1fr;gap:18px}#lifeGoals .workNext article{padding-top:12px}#lifeGoals .workNext p{margin:5px 0 8px}}

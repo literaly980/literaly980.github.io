@@ -447,3 +447,31 @@ body:not(.editor) #rfArchive:not([data-view=work]) footer:has(#disconnect[hidden
  #rfArchive .dlVideo{font-size:13px;min-height:42px;padding:0 10px}
  #rfArchive #rateKinds button{min-width:44px}
 }
+
+#choice17{display:none}
+#rfArchive[data-gate]>:not(nav,#choice17,dialog,.tileScene){display:none!important}
+#rfArchive[data-gate] .tileScene{opacity:.33;filter:saturate(.66)}
+#rfArchive[data-gate] #choice17{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.25vw,38px);
+ margin:clamp(24px,6.2svh,85px) auto 32px;width:100%;
+}
+#choice17 button{position:relative;isolation:isolate;overflow:hidden;background:#18181c;color:#fcfbf9;
+ height:clamp(340px,60svh,670px);border:1px solid #ffffff38;cursor:pointer;
+ padding:clamp(24px,2.5vw,48px);border-radius:clamp(22px,2vw,40px);
+ display:flex;flex-direction:column;align-items:start;justify-content:space-between;
+ text-align:left;transition:transform .38s cubic-bezier(.22,.8,.22,1),box-shadow .45s;
+ font:800 clamp(38px,4.5vw,78px)/1.06 Archive,Arial,sans-serif;letter-spacing:-.065em;
+ --image:url(./window.jpg);--glow:#c97e39;--pos:50% 45%}
+#choice17 #chooseWork{--image:url(./tower.jpg);--glow:#498cee;--pos:50% 47%}
+#choice17 button:before,#choice17 button:after{content:"";position:absolute;inset:0;z-index:-1}
+#choice17 button:before{background:var(--image) var(--pos)/cover;transition:transform 1s cubic-bezier(.2,.7,.2,1);transform:scale(1.015)}
+#choice17 button:after{background:linear-gradient(155deg,#09090d97,transparent 45%),linear-gradient(0deg,#07080aec,transparent 56%)}
+#choice17 button span{color:inherit;font:inherit;letter-spacing:inherit}
+#choice17 svg{width:clamp(34px,3.2vw,54px);fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#choice17 button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:5px;box-shadow:0 14px 80px -26px var(--glow);transform:translateY(-5px)}
+#choice17 button:is(:hover,:focus-visible):before{transform:scale(1.08)}
+@media(max-width:740px){
+ #rfArchive[data-gate] #choice17{grid-template-columns:1fr;margin-top:22px}
+ #choice17 button{height:clamp(190px,calc((100svh - 175px)/2),390px);font-size:clamp(34px,9.8vw,56px)}
+}
+@media(prefers-reduced-motion:reduce){#choice17 button,#choice17 button:before{transition:none!important;transform:none!important}}

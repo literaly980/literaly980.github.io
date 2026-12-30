@@ -119,6 +119,8 @@
   }
   function showView(){
     const hash=location.hash.slice(1).split('&')[0]
+    const gate=!hash&&!new URLSearchParams(location.search).has('show')||!office&&['work','goals'].includes(hash)
+    root.toggleAttribute('data-gate',gate)
     const section=hash==='goals'&&office?'work':Object.hasOwn(views,hash)&&!(hash==='work'&&!office)?hash:'library'
     if(clip.open)clip.close()
     bio(false)
@@ -149,21 +151,33 @@
     clearSearch(false)
     if(where==='ratings')rateKind='all'
     const url=new URL('./larp.html',location.href)
-    if(where!=='library')url.hash=where
+    if(where!=='home')url.hash=where
     if(url.href!==location.href)history.pushState({rfView:where},'',url)
     showView()
     window.dispatchEvent(new Event('rfhub'))
     if($('directions').getBoundingClientRect().top<0)$('directions').scrollIntoView({block:'start'})
   }
   bar.querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+  $('chooseMedia').onclick=()=>go('library')
+  $('chooseWork').onclick=()=>{
+    if(office)go('work')
+    else if(localStorage.getItem(ownerKey)){
+      history.pushState({},'','#work')
+      showView()
+      setTimeout(()=>{
+        if(!office&&location.hash==='#work'&&!$('hubConnect').open)connect()
+      },1400)
+    }else connect()
+  }
   goWork.onclick=()=>go('work')
   $('toMedia').onclick=()=>go('library')
   const homeTab=root.querySelector('nav [data-section=archive]')
   homeTab.addEventListener('click',e=>{
     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return
-    e.preventDefault();go('library');window.scrollTo(0,0)
+    e.preventDefault();go('home');window.scrollTo(0,0)
   })
   window.addEventListener('popstate',()=>{clearSearch(false);showView()})
+  window.addEventListener('hashchange',()=>{if(!root.hidden)showView()})
   window.addEventListener('rfpage',()=>{
     if(!root.hidden&&(/^#music(&|$)/.test(location.hash)!==(root.dataset.view==='music')))showView()
   })
@@ -414,6 +428,13 @@
   document.addEventListener('focusin',e=>{if(!e.target.closest('#hubSearch'))hideResults()})
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||$('rfArchive')?.hidden)return
+    if(root.hasAttribute('data-gate')){
+      if(['ArrowRight','ArrowDown','End','ArrowLeft','ArrowUp','Home'].includes(e.key)){
+        e.preventDefault()
+        $(['ArrowRight','ArrowDown','End'].includes(e.key)?'chooseWork':'chooseMedia').focus()
+      }else if(e.key==='/'){e.preventDefault();go('library');field.focus()}
+      return
+    }
     if(root.dataset.view==='library'||root.dataset.view!=='work'&&bar.contains(e.target))tileKeys(e)
     else if(root.dataset.view==='work'&&work.contains(e.target))RfPortals.workKeys(work,e)
     if(e.key==='Escape'&&!e.target.closest('input,textarea,select,[contenteditable],#hubSearch')&&!e.defaultPrevented){

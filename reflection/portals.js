@@ -113,7 +113,7 @@ window.RfPortals=(()=>{
         primary.music.style.setProperty('--hue',hue+'deg')
         const photo=yt?['https://i.ytimg.com/vi/'+song.id+'/hqdefault.jpg','https://i.ytimg.com/vi/'+song.id+'/mqdefault.jpg',RfCover(song.id)]:[RfCover(song.id)]
         update('music',song.title,(local&&!local.playing?'Пауза · ':'')+(song.artist||''),local&&!local.playing?'':local&&!owner?'Плеер':'Слушаю',photo,'song')
-      }else update('music','Моя волна','Подборки и треки')
+      }else update('music','Три подборки','Фокус, ларп и чил')
       const shared=guestTitles.find(x=>x.poster?.[0])
       const finished=list.find(x=>x.kind===2&&x.stage===2&&!x.played&&x.poster?.[0])||shared
       if(game){

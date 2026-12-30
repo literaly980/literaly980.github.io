@@ -21,6 +21,27 @@
     return a
   }
   let office='',key,epoch=0,rev=0,goals=[],income=null,selectedId='',ready=false,reading=false,saving=false,error='',editRev
+  let alertGoal='',market='',openJobs=false
+  function rule(g){
+    if(!g?.target)return null
+    return {goal:g.id,target:cents(g.target),saved:g.kind===0?0:cents(g.saved||0),
+      start:g.kind===0?g.start:null,source:g.kind===0?g.source:0}
+  }
+  async function subscribe(g){
+    if(!office||!ready||saving)return
+    const id=epoch
+    saving=true;warn('Обновляю уведомления…')
+    try{
+      const alert=alertGoal===g.id?null:rule(g)
+      const data=await RfTV.send({life:'alert',rev,alert})
+      if(id!==epoch)return
+      if((data.alert?.goal||'')!==(alert?.goal||''))throw Error()
+      alertGoal=data.alert?.goal||''
+      render()
+    }catch(e){
+      if(id===epoch){warn('Не удалось подтвердить подписку. Обнови страницу.');if(e.status===409)setTimeout(refresh,0)}
+    }finally{if(id===epoch)saving=false}
+  }
   function chooseGoal(id){
     selectedId=id||''
     try{
@@ -55,8 +76,8 @@
       if(!Number.isSafeInteger(data.rev)||data.rev<rev)throw Error()
       const next=data.rev===rev?goals:await unpack(data.payload)
       if(id!==epoch||rev!==oldRev||saving)return
-      const changed=!ready||!!error||rev!==data.rev||income?.at!==data.income?.at
-      goals=next;rev=data.rev;income=data.income;ready=true;error=''
+      const changed=alertGoal!==(data.alert?.goal||'')||!ready||!!error||rev!==data.rev||income?.at!==data.income?.at
+      alertGoal=data.alert?.goal||'';goals=next;rev=data.rev;income=data.income;ready=true;error=''
       if(changed)render()
     }catch{
       if(id!==epoch||saving||rev!==oldRev)return
@@ -79,10 +100,10 @@
     try{
       const payload=await pack(rows)
       if(id!==epoch)return
-      const data=await RfTV.send({life:'sync',rev,payload})
+      const data=await RfTV.send({life:'sync',rev,payload,alert:rule(rows.find(g=>g.id===alertGoal))})
       if(id!==epoch)return
       if(data.rev!==rev+1)throw Error()
-      goals=rows;rev=data.rev;income=data.income;chooseGoal(nextId);error=''
+      alertGoal=data.alert?.goal||'';goals=rows;rev=data.rev;income=data.income;chooseGoal(nextId);error=''
       dialog.close();render()
     }catch(e){
       if(id!==epoch)return
@@ -173,7 +194,15 @@
       if(g.kind===0)hero.append(el('p','lifeMeta',income?sources[g.source]+' с '+dateLabel(g.start)+' · после расходов':'Поступления временно недоступны'))
       if(g.kind===1)hero.append(el('p','lifeMeta','Отложено вручную'))
       if(g.kind===2&&g.target)hero.append(el('p','lifeMeta','Отложено '+rub(g.saved)+' из '+rub(g.target)))
+      if(g.target){
+        const on=g.id===alertGoal
+        const b=button(on?'✓ Telegram включён':'Включить Telegram','lifeNew goalBell',()=>subscribe(g))
+        b.setAttribute('aria-pressed',String(on))
+        b.title='Личное сообщение, когда один заказ покрывает весь остаток'
+        routes.append(b)
+      }
       if(routes.childElementCount)hero.append(routes)
+      if(g.id===alertGoal)hero.append(el('p','lifeMeta','Сообщу лично, если одного заказа хватит на остаток.'))
       side.append(el('h3','','Мой план'))
       for(const [i,task] of g.steps.entries()){
         const b=button('','lifeStep',()=>{
@@ -190,7 +219,44 @@
     }
     wrap.append(hero,side);area.append(wrap)
     const sync=el('p','lifeSync',income?'Работа · '+new Date(income.at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vladivostok'})+' · обновление каждые 2 мин':'Сверка оплат недоступна')
-    area.append(suggestions(goal),sync)
+    const board=income?.board
+    if(board){
+      const panel=el('div','workNext')
+      const card=(name,hint,route,label)=>{
+        const item=el('article')
+        item.append(el('strong','',name),el('p','',hint))
+        const a=link(label,route)
+        if(route==='demo')a.href='./price/#demo'
+        item.append(a);panel.append(item)
+      }
+      const actions={exam:'Проверить задание',form:'Проверить анкету',suggested:'Изучить условия',meeting:'Проверить время встречи'}
+      const action=board.queue.find(r=>actions[r.state])
+      const waiting=board.queue.filter(r=>['waiting','defer'].includes(r.state))
+      const active=(income.pipeline||[]).filter(r=>r.state==='work').length
+      card('Что сделать',action?actions[action.state]+' · '+action.name:'Уточнить объём и формат результата у заказчика.', 'inbox','Входящие')
+      card('В процессе',[active?'В работе · '+active:'Нет принятых заказов',waiting.length?'Жду ответа · '+waiting.length:'',board.waiting?'В очереди · '+board.waiting:''].filter(Boolean).join(' / '),'sent','Мои отклики')
+      card('Чему научиться','Сверить два прайса в Excel и объяснить расхождения клиенту.','demo','Потренироваться')
+      area.append(panel)
+    }
+    area.append(suggestions(goal))
+    if(board){
+      const jobs=el('details','regularJobs')
+      jobs.open=openJobs;jobs.ontoggle=()=>{if(jobs.isConnected)openJobs=jobs.open}
+      jobs.append(el('summary','','Постоянная работа и занятия'))
+      const active=board.sent.filter(r=>['work','offer','meeting'].includes(r.stage))
+      if(!active.length)jobs.append(el('p','lifeMeta','Подтверждённой занятости пока нет.'))
+      const names={work:'Работаю',meeting:'Собеседование',offer:'Предложение',sent:'Отклик отправлен',viewed:'Просмотрено'}
+      const teach=t=>/преподав|репетитор|педагог|учитель|наставник|информатик/i.test(t)
+      for(const group of [true,false]){
+        const match=board.sent.filter(r=>['HH','Хабр Карьера'].includes(r.source)&&teach(r.name)===group)
+        jobs.append(el('strong','',group?'Репетиторство':'Программирование и другие вакансии'))
+        for(const r of match.slice(0,4))jobs.append(el('p','lifeMeta',r.name+' · '+names[r.stage]+' · '+r.source))
+        if(!match.length)jobs.append(el('p','lifeMeta','Пока нет активных откликов.'))
+      }
+      jobs.append(link('Все вакансии','vacancies'),link('Отклики','sent'))
+      area.append(jobs)
+    }
+    area.append(sync)
   }
 
 
@@ -218,7 +284,18 @@
     }
     const feed=income?.feed
     const now=Date.now()/1000
-    const pool=[]
+    if(source!==1&&feed?.channels){
+      const filters=el('div','channels17')
+      for(const [code,name] of Object.entries({'':'Все',...feed.channels})){
+        const b=button(name,'',()=>{market=code;plan.more=false;redraw()})
+        b.setAttribute('aria-pressed',String(code===market))
+        filters.append(b)
+      }
+      block.insertBefore(filters,sub)
+    }
+    const filtered=source!==1&&feed?.channels&&market
+    const pool=[],unknown=[]
+    const hosts={kw:'kwork.ru',fr:'freelance.ru',fl:'www.fl.ru',fj:'www.freelancejob.ru',lz:'lolz.team'}
     if(source!==2)for(const job of income?.pipeline||[]){
       if(!/^rf-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<=0)continue
       const state={new:'Новый',talk:'Обсуждение',work:'В работе'}[job.state]
@@ -226,19 +303,41 @@
       pool.push({...job,title:'Заказ №'+job.id.slice(3),role:state,direct:true,score:job.state==='work'?105:75})
     }
     if(source!==1)for(const job of feed?.items||[]){
-      if(!/^kw-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<=0||job.expires<=now)continue
-      pool.push(job)
+      if(!/^(kw|fr|fl|fj|lz)-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<0||job.expires<=now)continue
+      const channel=job.id.split('-')[0]
+      const url=job.url||(channel==='kw'?'https://kwork.ru/projects/'+job.id.slice(3):'')
+      try{if(new URL(url).origin!=='https://'+hosts[channel])continue}catch{continue}
+      const item={...job,channel,url}
+      if(job.cap)pool.push(item)
+      else if(!filtered||filtered===channel)unknown.push(item)
     }
-    const estimate=j=>Math.min(plan.custom.get(j.id)??cents(j.cap),cents(j.cap))
+    const baseEstimate=j=>cents(j.net??j.cap)
+    const estimate=j=>Math.min(plan.custom.get(j.id)??baseEstimate(j),cents(j.cap))
+    if(unknown.length){
+      const section=el('details','regularJobs')
+      section.open=!!filtered&&!pool.some(p=>p.channel===market)
+      section.append(el('summary','','Бюджет нужно уточнить · '+unknown.length))
+      for(const p of unknown){
+        const a=el('a','lifeRoute',feed.channels[p.channel]+' · '+p.title+' ↗')
+        a.target='_blank';a.rel='noopener noreferrer';a.href=p.url;section.append(a)
+      }
+      block.append(section)
+    }
     const weight=j=>{
-      const amount=cents(j.cap)
+      const amount=estimate(j)
       const coverage=remaining?Math.min(amount/remaining,1):0
       const fit=remaining?Math.min(amount/remaining,remaining/amount):0
       const competition=j.offers==null?0:j.offers<10?10:j.offers>50?-12:0
-      return j.score+coverage*35+fit*20+competition-(j.restricted?8:0)
+      return j.score+coverage*35+fit*20+competition+(j.starter?23:0)-(j.restricted?45:0)
     }
     pool.sort((a,b)=>weight(b)-weight(a)||b.cap-a.cap||a.id.localeCompare(b.id))
-    if(!pool.length){
+    const available=pool.filter(j=>!filtered||j.channel===market)
+    if(!available.length){
+      if(filtered||unknown.length){
+        sub.textContent=unknown.length?'Эти заказы не входят в расчёт до согласования цены.':feed.checks?.[market]?'Подходящих заказов пока нет.':'Свежих данных с биржи пока нет.'
+        if(['kw','lz'].includes(market))heading.append(link('Открыть',market==='kw'?'kwork':'lolz'))
+        return block
+      }
       sub.textContent=!income||source!==1&&!feed?.at?'Нет свежих данных. Повторю проверку автоматически.':
         source===1?'Пока нет открытых заказов с ценой. В настройках цели можно подключить биржи.':'Сейчас нет подходящих открытых заказов с ценой.'
       heading.append(link(source===1?'Доход':'Поиск',source===1?'income':'kwork'))
@@ -251,12 +350,12 @@
       }
       sub.textContent=goal?.target?'Для расчёта нужна свежая сводка оплат.':'Укажи сумму цели, чтобы увидеть остаток после каждого заказа.'
     }else{
-      sub.textContent=source===1?'Расчёт по указанной цене за вычетом расходов.':'Прогноз по бюджету. Нажми на сумму, чтобы указать, сколько получишь после расходов.'
+      sub.textContent=source===1?'Расчёт по указанной цене за вычетом расходов.':'На биржах оставляю запас 20% на расходы. Нажми на сумму, чтобы уточнить расчёт.'
     }
     const byId=new Map(pool.map(p=>[p.id,p]))
     plan.ids=plan.ids.filter(k=>byId.has(k))
     const order=plan.ids.map(k=>byId.get(k))
-    const rest=pool.filter(p=>!plan.ids.includes(p.id))
+    const rest=available.filter(p=>!plan.ids.includes(p.id))
     const all=order.concat(rest)
     let sum=0
     const rows=[]
@@ -286,9 +385,11 @@
       const text=el('div','matchInfo')
       const title=p.direct?el('strong','',p.title):el('a','',p.title+' ↗')
       if(!p.direct){
-        title.href='https://kwork.ru/projects/'+p.id.slice(3);title.target='_blank';title.rel='noopener noreferrer'
+        title.href=p.url;title.target='_blank';title.rel='noopener noreferrer'
       }
-      const tags=p.direct?['Reflection',p.role]:['Kwork',p.role]
+      const tags=p.direct?['Reflection',p.role]:[feed?.channels?.[p.channel]||'Kwork',p.role]
+      if(p.starter)tags.push('Для старта')
+      if(p.net!=null)tags.push('Бюджет до '+rub(p.cap))
       if(Number.isInteger(p.offers))tags.push('Откликов '+p.offers)
       if(p.restricted)tags.push('Проверь доступ')
       text.append(title,el('span','',tags.join(' · ')))
@@ -309,7 +410,7 @@
           helper.append(x.parentNode);inputs.push(x);return x
         }
         const gross=addEstimate('gross','Цена до удержаний, ₽',p.cap,p.cap)
-        const pct=addEstimate('cut','Удержания от цены, %',0,100)
+        const pct=addEstimate('cut','Удержания от цены, %',p.net==null?0:20,100)
         const spend=addEstimate('expenses','Другие расходы, ₽',0,999999999)
         const work=addEstimate('work','Часы работы','','9999')
         const extra=addEstimate('edits','Переписка и правки, ч',0,9999)
@@ -334,7 +435,7 @@
         full.href='./price/#profit';full.target='_blank';full.rel='noopener noreferrer'
         fields.append(full)
         show(()=>{
-          if(cents(+amount.value)===cents(p.cap))plan.custom.delete(p.id)
+          if(cents(+amount.value)===baseEstimate(p))plan.custom.delete(p.id)
           else plan.custom.set(p.id,cents(+amount.value))
           dialog.close();render()
         })
@@ -460,7 +561,7 @@
   dialog.oncancel=e=>{if(saving)e.preventDefault()}
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
-    scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
+    alertGoal=market='';openJobs=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
     area.replaceChildren();dialog.close();dialog.replaceChildren();dialog.removeAttribute('aria-busy')
   }

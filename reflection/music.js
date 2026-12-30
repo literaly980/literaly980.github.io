@@ -58,18 +58,101 @@
     btn.setAttribute('aria-label',btn.title=loudness?'Выключить звук':'Вернуть звук')
     btn.innerHTML=icon(!loudness?'silent':loudness>50?'loud':'quiet')
   }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let analyser, spectrum, frameId, lastDraw=0, phase=0, low=0, mid=0, high=0
+  function rhythm(){
+    cancelAnimationFrame(frameId)
+    const canvas=find('mRhythm')
+    if(!canvas)return
+    const p=player
+    const running=p?.playing&&isMusic()&&!document.hidden&&!reduced.matches&&loudness>0
+    canvas.classList.toggle('live',!!running)
+    if(!running)return
+    const ctx=canvas.getContext('2d')
+    if(!ctx)return
+    const jacket=room.querySelector('.mNativeArt .jacketSignal')
+    const measured=!!(p.native&&analyser)
+    canvas.dataset.signal=measured?'audio':'clock'
+    const colors=({focus:['#8284ff','#72cbff','#8b52f4'],molly:['#ff4540','#ff9963','#ed457d'],files:['#ae6aff','#61bfef','#ff8667']})[lib.tracks[p.id]?.mode]||['#be7cff','#8490ff','#fa6855']
+    function band(a,b){
+      let n=0
+      for(let i=a;i<b;i++)n+=spectrum[i]*spectrum[i]
+      return Math.sqrt(n/(b-a))/255
+    }
+    function draw(t){
+      if(player!==p||!p.playing||!isMusic()||document.hidden||reduced.matches||!loudness){canvas.classList.remove('live');return}
+      frameId=requestAnimationFrame(draw)
+      const dt=Math.min(64,t-lastDraw)
+      if(dt<32)return
+      lastDraw=t
+      const w=Math.min(innerWidth*1.2,1500)|0,h=Math.min(innerHeight*1.1,1050)|0
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+      // The cross-origin iframe only exposes playback time. Never request the microphone.
+      const clock=p.seconds||0
+      if(measured)analyser.getByteFrequencyData(spectrum)
+      const bass=measured?band(1,6):.32+.12*Math.sin(t*.002+clock*.1)
+      low+=(bass-low)*(bass>low ? .68 : .17)
+      mid+=((measured?band(6,48):.28)-mid)*.32
+      high+=((measured?band(48,180):.13)-high)*.23
+      phase+=dt*(.00054+low*.0013+high*.0009)
+      const amp=Math.min(h*.23,125)*(.3+low*.82+mid*.55)
+      ctx.clearRect(0,0,w,h)
+      ctx.globalCompositeOperation='lighter'
+      for(let side=0;side<2;side++){
+        const x=side?w:0,y=h*(.51+.16*Math.sin(phase+side*3))
+        const glow=ctx.createRadialGradient(x,y,0,x,y,Math.min(w*.62,h*.9)*(.67+low*.42))
+        glow.addColorStop(0,colors[side]);glow.addColorStop(1,colors[side]+'00')
+        ctx.fillStyle=glow;ctx.globalAlpha=.11+low*.28;ctx.fillRect(0,0,w,h)
+      }
+      const ink=ctx.createLinearGradient(0,0,w,0)
+      ink.addColorStop(0,colors[0]);ink.addColorStop(.49,colors[2]);ink.addColorStop(1,colors[1])
+      ctx.strokeStyle=ink
+      for(let i=0;i<17;i++){
+        const k=(i-8)/8
+        ctx.beginPath()
+        for(let j=0;j<=116;j++){
+          const x=j/116
+          const bend=Math.sin(phase+x*6.9+k*.86)
+          const ripple=Math.sin(x*13-phase*1.4+k*1.2)*(.2+mid*.45)
+          const fine=measured?(spectrum[1+Math.round(x*x*90)]/255-mid)*.16:0
+          ctx.lineTo(x*w,h*.55+amp*(bend+ripple+fine+k*.38+high*Math.sin(x*24+phase)*.28))
+        }
+        ctx.globalAlpha=i===8 ? .36+mid*.38 : .065+low*.112
+        ctx.lineWidth=i===8?1.8:1
+        ctx.stroke()
+      }
+      if(jacket&&w<960){
+        if(jacket.width!==640){jacket.width=640;jacket.height=300}
+        const mini=jacket.getContext('2d')
+        if(mini){
+          mini.clearRect(0,0,640,300)
+          mini.drawImage(canvas,0,h*.26,w,h*.58,0,0,640,300)
+        }
+      }
+    }
+    frameId=requestAnimationFrame(draw)
+  }
+  document.addEventListener('visibilitychange',rhythm)
+  reduced.addEventListener?.('change',rhythm)
+  for(const name of ['rfpage','rfhub','popstate'])window.addEventListener(name,rhythm)
   function applyNative(gesture){
     media.muted=!loudness
     if(!gain){
       try{media.volume=loudness/100}catch{}
-      // iOS ignores media.volume. Route only native tracks through a gain node there.
+      // One CORS-enabled media source handles volume and spectrum without double attenuation.
       const Context=window.AudioContext||window.webkitAudioContext
-      if(gesture&&Context&&media.volume===1&&loudness<100){
+      if(gesture&&Context){
         try{
           audioBus=new Context()
           const node=audioBus.createGain()
           node.connect(audioBus.destination)
-          audioBus.createMediaElementSource(media).connect(node)
+          analyser=audioBus.createAnalyser()
+          analyser.fftSize=1024
+          analyser.smoothingTimeConstant=.64
+          spectrum=new Uint8Array(analyser.frequencyBinCount)
+          analyser.connect(node)
+          audioBus.createMediaElementSource(media).connect(analyser)
+          try{media.volume=1}catch{}
           gain=node
         }catch{audioBus?.close().catch(()=>{});audioBus=null}
       }
@@ -87,6 +170,7 @@
   function setLevel(value,fromYoutube=false){
     loudness=Math.max(0,Math.min(100,Math.round(value)))
     if(loudness)lastLoudness=loudness
+    if(player?.playing)rhythm()
     drawLevel()
     if(!fromYoutube){
       if(player&&!player.native){if(player.ready)applyYT(player)}
@@ -103,7 +187,7 @@
     if(img.matches?.('.rfArt[data-track]')&&!img.src.startsWith('data:'))img.src=RfCover(img.dataset.track)
   },true)
   function sleeve(id,t){
-    return `<div class="mJacket" aria-hidden="true"><div class="mJacketFog">${album(id,t)}</div><i class="mPressing"></i><div class="mPrint">${album(id,t)}<i></i></div></div>`
+    return `<div class="mJacket" aria-hidden="true"><div class="mJacketFog">${album(id,t)}</div><canvas class="jacketSignal"></canvas><i class="mPressing"></i><div class="mPrint">${album(id,t)}<i></i></div></div>`
   }
 
 
@@ -149,7 +233,7 @@
     return res.json()
   }
   function controls(){
-    room.innerHTML=`<div class="mShell">
+    room.innerHTML=`<canvas id="mRhythm" aria-hidden="true"></canvas><div class="mShell">
       <div class="mTop"><a href="./projects.html">Проекты</a>
         <a href="./#menu" class="mLogo">REFLECTION<span>.</span></a><a href="./larp.html">Моё</a>
       </div>
@@ -301,11 +385,13 @@
   }
   function modes(){
     room.dataset.mode=mode
-    const options=[...lib.modes].sort((a,b)=>Number(b.id==='files')-Number(a.id==='files'))
+    const order=['focus','molly','files']
+    const options=[...lib.modes].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+    for(const p of options)if(!guest)p.title=({focus:'Для фокуса',molly:'Для ларпа',files:'Для чила'})[p.id]||p.title
     find('mModes').innerHTML=options.map(p=>{
       const local=p.id==='files',night=p.id==='focus',count=unheard(p).length
       const artWork=local?waveArt():art(night)
-      const desc=local?'01 / АУДИО':night?'03 / LO-FI':'02 / ПОП-ПАНК'
+      const desc=guest?'R/F · АУДИО':local?'03 / CHILLHOP':night?'01 / LO-FI':'02 / ГИТАРЫ + СИНТ'
       return `<button class="mMode" data-action="mode" data-id="${p.id}" aria-pressed="${mode===p.id}" aria-label="Включить подборку ${escape(p.title)}">${artWork}
         <span class="mLabel">${desc}</span><strong>${escape(p.title)}</strong>
         <span class="mBits"><b>${icon('play',true)}</b>${count?'Новых · '+count:'Всё прослушано'}</span></button>`
@@ -474,7 +560,7 @@
         }
       }
     }else player.frame.remove()
-    player=null
+    player=null;rhythm()
     if(!switched)dock.paint()
   }
   function help(text) {
@@ -533,6 +619,7 @@
     if(dock.blocked()||sheet.blocked())return
     p.wantsPlay=true
     if(media.error)media.load()
+    if(audioBus?.state==='suspended')audioBus.resume().catch(()=>{})
     media.play().catch(e=>{
       if(player===p&&!p.waitingForNetwork&&!media.error&&e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
     })
@@ -771,6 +858,7 @@
     }
     p.state=n
     p.playing=n===1
+    rhythm()
     if(n===1) {
       p.since=performance.now()
       clearTimeout(p.timeout)
