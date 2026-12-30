@@ -1,6 +1,6 @@
 /* The embed only receives an episode number, series id, and resume second.
    Account state and the player's message channel are kept separate. */
-function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,isGuest,signalPlay,endSignal}) {
+function createCinema({$,clock,mark,show,choose,startEpisode,ownEpisode,record,warn,locked,isGuest,signalPlay,endSignal}) {
  const titles={
    sop:{background:'194/486526',tmdb:1398,year:'1999',genre:'Криминальная драма',desc:'Тони Сопрано управляет мафией Нью-Джерси. Дома его ждёт вторая семья. И только психотерапевт знает, чего он боится.'},
    dead:{background:'4/12055',tmdb:1402,year:'2010',genre:'Постапокалипсис',desc:'Рик Граймс просыпается в опустевшей больнице. Мир захватили ходячие мертвецы, а ему нужно найти жену и сына.'}
@@ -541,7 +541,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    message('Загрузка · '+clock(startAt))
    warningTimer=setTimeout(()=>message('Долго загружается? Нажми ▶ или перезагрузи серию кнопкой ↻.'),45000)
  }
- async function begin(s,e){
+ async function begin(s,e,embedOnly=false){
    if(launching||locked())return
    launching=true
    const switching=dialog.open
@@ -556,6 +556,15 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
      const ok=await startEpisode(s,e)
      if(switching&&!dialog.open)return
      if(!ok||locked()){dismiss();if(!locked()&&$('msg').textContent)move($('msg'));return}
+     if(!isGuest()&&!embedOnly){
+       const use=await ownEpisode()
+       if(locked()||(switching&&!dialog.open))return
+       if(use){
+         if(switching)dismiss()
+         use()
+         return
+       }
+     }
      const m=mark(show())
      mount(m.duration&&m.seconds>=m.duration-1?0:m.seconds)
    }catch{dismiss();warn('Не удалось открыть серию. Проверь подключение.')}
@@ -668,6 +677,7 @@ function createCinema({$,clock,mark,show,choose,startEpisode,record,warn,locked,
    if(complete(mark(x))&&target)begin(...target)
    else begin()
  }
+ $('useEmbed').onclick=()=>begin(null,null,true)
  $('browse').onclick=()=>move($('episodes'))
  $('settings').onclick=()=>{$('marks').open=true;move($('marks'))}
  $('seasonPicker').onchange=()=>drawRail(show(),Number($('seasonPicker').value))

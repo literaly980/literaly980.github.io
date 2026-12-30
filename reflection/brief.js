@@ -14,7 +14,6 @@
    <div class="rfEdition">R/F　 /　 REFLECTION</div>
    <h2 id="rfHeading">Обсудить <br>проект<span>.</span></h2>
    <div class="rfPulse" aria-hidden="true">${Array.from({length:18},(_,i)=>'<i style="--j:'+i+'"></i>').join('')}</div>
-   <div class="rfStamp">ХАБАРОВСК　 /　 UTC+10</div>
   </div>
   <form method="dialog" novalidate>
    <fieldset><legend><b>01</b> Что нужно?</legend><div class="rfPicks">${radio('topic',types,0)}</div></fieldset>
@@ -26,7 +25,7 @@
     <input required type="text" name="contact" maxlength="158" placeholder="@telegram или email" autocomplete="off" autocapitalize="off" spellcheck="false">
    </label>
    <input type="text" name="website" autocomplete="off" tabindex="-1" hidden>
-   <label class="rfAgree"><input type="checkbox" required name="consent"><span>Согласен на обработку контакта и описания Богданом Медведевым для ответа по заявке. Зашифрованная копия на сервере хранится до 30 дней.</span></label>
+   <label class="rfAgree"><input type="checkbox" required name="consent"><span>Заявка попадёт в личный кабинет Богдана Медведева. Он получит уведомление в Telegram. Согласен на обработку контакта и описания для ответа. Зашифрованная копия на сервере хранится до 30 дней.</span></label>
    <div class="rfError" role="alert"></div>
    <button class="rfSend" type="submit"><span>Отправить заявку</span><span aria-hidden="true">↗</span></button>
   </form>

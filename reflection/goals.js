@@ -21,6 +21,13 @@
     return a
   }
   let office='',key,epoch=0,rev=0,goals=[],income=null,selectedId='',ready=false,reading=false,saving=false,error='',editRev
+  function chooseGoal(id){
+    selectedId=id||''
+    try{
+      if(selectedId)localStorage.setItem('rfGoalChoice',selectedId)
+      else localStorage.removeItem('rfGoalChoice')
+    }catch{}
+  }
   const active=()=>office&&!area.hidden&&!$('rfArchive').hidden&&!document.hidden
   const cryptoParams=iv=>({name:'AES-GCM',iv,additionalData:encoder.encode('reflection/goals/1')})
   async function pack(rows){
@@ -75,7 +82,7 @@
       const data=await RfTV.send({life:'sync',rev,payload})
       if(id!==epoch)return
       if(data.rev!==rev+1)throw Error()
-      goals=rows;rev=data.rev;income=data.income;selectedId=nextId;error=''
+      goals=rows;rev=data.rev;income=data.income;chooseGoal(nextId);error=''
       dialog.close();render()
     }catch(e){
       if(id!==epoch)return
@@ -92,25 +99,15 @@
   }
   function total(start,source){
     if(!income)return null
-    return income.days.reduce((n,[d,i,sum])=>n+(d>=start&&d<=day()&&(!source||source===i+1)?sum:0),0)
+    return income.days.reduce((n,[d,i,sum])=>n+(d>=start&&d<=day()&&(!source||source===i+1)?cents(sum):0),0)/100
   }
   function render(){
     area.replaceChildren()
     if(!office)return
     const goal=goals.find(g=>g.id===selectedId)||goals[0]
-    if(location.hash!=='#goals'){
-      const compact=button('','lifeCompact',()=>$('openLife').click())
-      let brief=goal?.name||'Мои планы'
-      if(goal){
-        const value=goal.kind===0?total(goal.start,goal.source):goal.kind===1?goal.saved:null
-        if(value!==null)brief=value>=goal.target?'Цель достигнута':'Осталось '+rub(goal.target-value)
-        if(goal.kind===2)brief=goal.steps.find(t=>!t.done)?.text||'Цель достигнута'
-      }
-      compact.append(el('strong','','Цели и мечты'),el('span','',brief),el('i','','↗'))
-      area.append(compact);return
-    }
     const head=el('div','lifeHead')
-    head.append(button('← Работа','lifeBack',()=>$('goWork').click()),el('h2','','Цели и мечты'))
+    head.append(el('h2','','Работа'))
+    if(ready&&goal)head.append(el('div','monthNet','За месяц · '+(income?rub(total(first(),0)):'Нет данных')))
     if(ready&&goals.length)head.append(button('＋ Цель','lifeNew',()=>editor()))
     area.append(head)
     const msg=el('div','lifeStatus',error||(!ready?'Загружаю цели…':''))
@@ -121,7 +118,7 @@
     if(goals.length>1){
       const nav=el('div','lifeTabs')
       for(const g of goals){
-        const b=button(g.name,'',()=>{selectedId=g.id;render()})
+        const b=button(g.name,'',()=>{chooseGoal(g.id);render()})
         b.setAttribute('aria-pressed',String(g===goal));nav.append(b)
       }
       area.append(nav)
@@ -145,7 +142,7 @@
       const amount=g.kind===0?total(g.start,g.source):g.kind===1?g.saved:done
       const target=g.kind===2?g.steps.length:g.target
       const fmt=g.kind===2?String:rub
-      const left=amount===null?null:Math.max(0,target-amount)
+      const left=amount===null?null:Math.max(0,cents(target)-cents(amount))/100
       const ratio=left===null?0:Math.min(1,Math.max(0,amount/target))
       const info=el('div','lifeInfo')
       info.append(el('small','',types[g.kind]),button('Изменить','lifeEdit',()=>editor(g)))
@@ -159,21 +156,25 @@
         hero.append(meter)
       }
       const lines=[]
-      if(left===0)lines.push('Цель достигнута')
+      const missing=g.kind===2&&g.target?Math.max(0,cents(g.target)-cents(g.saved))/100:0
+      if(left===0)lines.push(missing?'Все шаги выполнены':'Цель достигнута')
       else if(left!==null)lines.push(g.kind===2?'Осталось шагов — '+left:'Осталось '+fmt(left))
+      if(missing)lines.push('Нужно ещё '+rub(missing))
       if(g.due){
         const days=1+(Date.parse(g.due)-Date.parse(day()))/86400000
-        lines.push((days<=0&&left?'Срок прошёл · ':'до ')+dateLabel(g.due))
-        if(left&&days>0&&g.kind!==2)lines.push('по '+rub(Math.ceil(left/days))+' в день')
+        lines.push((days<=0&&(left||missing)?'Срок прошёл · ':'до ')+dateLabel(g.due))
+        const balance=g.kind===2?missing:left
+        if(balance&&days>0)lines.push('по '+rub(Math.ceil(balance/days))+' в день')
       }
       if(lines.length)hero.append(el('p','lifePace',lines.join(' · ')))
       const routes=el('div','lifeRoutes')
-      if(g.kind===1)routes.append(button('＋ Отложить','lifeNew',()=>deposit(g)))
+      if(g.kind===1||g.kind===2&&g.target)routes.append(button('＋ Отложить','lifeNew',()=>deposit(g)))
       if(g.kind!==2)routes.append(link('К доходам','income'),link('Вакансии','vacancies'))
       if(g.kind===0)hero.append(el('p','lifeMeta',income?sources[g.source]+' с '+dateLabel(g.start)+' · после расходов':'Поступления временно недоступны'))
-      if(g.kind===1)hero.append(el('p','lifeMeta','Отложено вручную'+(income?' · за месяц заработано '+rub(total(first(),0)):'')))
+      if(g.kind===1)hero.append(el('p','lifeMeta','Отложено вручную'))
+      if(g.kind===2&&g.target)hero.append(el('p','lifeMeta','Отложено '+rub(g.saved)+' из '+rub(g.target)))
       if(routes.childElementCount)hero.append(routes)
-      side.append(el('h3','','Мои шаги'))
+      side.append(el('h3','','Мой план'))
       for(const [i,task] of g.steps.entries()){
         const b=button('','lifeStep',()=>{
           if(saving)return
@@ -188,10 +189,145 @@
       side.append(button('＋ Добавить шаг','lifeBack',()=>editor(g,g.kind,true)))
     }
     wrap.append(hero,side);area.append(wrap)
-    const sync=el('p','lifeSync',income?'Работа · '+new Date(income.at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vladivostok'})+' ХБР · обновление каждые 2 мин':'Сверка оплат недоступна')
-    area.append(sync)
+    const sync=el('p','lifeSync',income?'Работа · '+new Date(income.at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vladivostok'})+' · обновление каждые 2 мин':'Сверка оплат недоступна')
+    area.append(suggestions(goal),sync)
   }
 
+
+  // Estimates are isolated from the encrypted notebook and from actual payments.
+  const scenarios=new Map()
+  const cents=n=>Math.round(n*100)
+  function suggestions(goal){
+    const block=el('section','matches')
+    const id=goal?.id||'_'
+    if(!scenarios.has(id))scenarios.set(id,{ids:[],custom:new Map(),more:false})
+    const plan=scenarios.get(id)
+    const source=goal?.kind===0?goal.source:0
+    const actual=!goal?null:goal.kind===0?total(goal.start,source):goal.saved
+    const remaining=actual==null||!goal.target?null:Math.max(0,cents(goal.target)-cents(actual))
+    const heading=el('div','matchHeading')
+    heading.append(el('h3','',goal&&goal.target?'Заказы для цели':'Подходящие заказы'))
+    const list=el('div','matchList'),summary=el('div','matchPreview')
+    summary.setAttribute('aria-live','polite')
+    const sub=el('p','lifeMeta')
+    const redraw=()=>{block.replaceWith(suggestions(goal))}
+    block.append(heading,sub,summary,list)
+    if(remaining===0){
+      sub.textContent='Сумма собрана. Можно выбрать следующую цель.'
+      return block
+    }
+    const feed=income?.feed
+    const now=Date.now()/1000
+    const pool=[]
+    if(source!==2)for(const job of income?.pipeline||[]){
+      if(!/^rf-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<=0)continue
+      const state={new:'Новый',talk:'Обсуждение',work:'В работе'}[job.state]
+      if(!state)continue
+      pool.push({...job,title:'Заказ №'+job.id.slice(3),role:state,direct:true,score:job.state==='work'?105:75})
+    }
+    if(source!==1)for(const job of feed?.items||[]){
+      if(!/^kw-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<=0||job.expires<=now)continue
+      pool.push(job)
+    }
+    const estimate=j=>Math.min(plan.custom.get(j.id)??cents(j.cap),cents(j.cap))
+    const weight=j=>{
+      const amount=cents(j.cap)
+      const coverage=remaining?Math.min(amount/remaining,1):0
+      const fit=remaining?Math.min(amount/remaining,remaining/amount):0
+      const competition=j.offers==null?0:j.offers<10?10:j.offers>50?-12:0
+      return j.score+coverage*35+fit*20+competition-(j.restricted?8:0)
+    }
+    pool.sort((a,b)=>weight(b)-weight(a)||b.cap-a.cap||a.id.localeCompare(b.id))
+    if(!pool.length){
+      sub.textContent=!income||source!==1&&!feed?.at?'Нет свежих данных. Повторю проверку автоматически.':
+        source===1?'Пока нет открытых заказов с ценой. В настройках цели можно подключить биржи.':'Сейчас нет подходящих открытых заказов с ценой.'
+      heading.append(link(source===1?'Доход':'Поиск',source===1?'income':'kwork'))
+      return block
+    }
+    if(remaining===null){
+      if(goal&&!goal.target){
+        const cta=button('Указать сумму','lifeBack',()=>editor(goal))
+        heading.append(cta)
+      }
+      sub.textContent=goal?.target?'Для расчёта нужна свежая сводка оплат.':'Укажи сумму цели, чтобы увидеть остаток после каждого заказа.'
+    }else{
+      sub.textContent=source===1?'Расчёт по указанной цене за вычетом расходов.':'Прогноз по бюджету. Нажми на сумму, чтобы указать, сколько получишь после расходов.'
+    }
+    const byId=new Map(pool.map(p=>[p.id,p]))
+    plan.ids=plan.ids.filter(k=>byId.has(k))
+    const order=plan.ids.map(k=>byId.get(k))
+    const rest=pool.filter(p=>!plan.ids.includes(p.id))
+    const all=order.concat(rest)
+    let sum=0
+    const rows=[]
+    function update(){
+      sum=0
+      for(const {p,after,price,selected} of rows){
+        const value=estimate(p)
+        const left=remaining===null?null:Math.max(0,remaining-sum-value)
+        if(selected)sum+=value
+        price.textContent=(plan.custom.has(p.id)?'На руки ':p.direct?'После расходов ':'До ')+rub(value/100)
+        if(left!==null){
+          after.textContent=left===0?'Хватит на цель':(p.direct||plan.custom.has(p.id)?'Останется ':'Останется от ')+rub(left/100)
+          after.classList.toggle('enough',left===0)
+        }
+      }
+      summary.replaceChildren()
+      if(order.length&&remaining!==null){
+        const value=Math.max(0,remaining-sum)
+        summary.append(el('strong','',order.length+' в расчёте · '+(value?'останется от '+rub(value/100):'цель достижима')),
+          button('Сбросить','lifeBack',()=>{plan.ids=[];redraw()}))
+      }
+    }
+    const visible=all.filter((p,i)=>plan.more||i<Math.max(3,order.length+1)||plan.custom.has(p.id))
+    for(const [index,p] of visible.entries()){
+      const selected=plan.ids.includes(p.id)
+      const row=el('div','matchRow')
+      const text=el('div','matchInfo')
+      const title=p.direct?el('strong','',p.title):el('a','',p.title+' ↗')
+      if(!p.direct){
+        title.href='https://kwork.ru/projects/'+p.id.slice(3);title.target='_blank';title.rel='noopener noreferrer'
+      }
+      const tags=p.direct?['Reflection',p.role]:['Kwork',p.role]
+      if(Number.isInteger(p.offers))tags.push('Откликов '+p.offers)
+      if(p.restricted)tags.push('Проверь доступ')
+      text.append(title,el('span','',tags.join(' · ')))
+      const cash=el('div','matchCash')
+      const price=button('','matchPrice',()=>{
+        if(saving)return
+        const {fields,field,show}=form('Моя сумма')
+        fields.append(el('p','lifeMeta',p.title+' · до '+rub(p.cap)))
+        const amount=field('expected','Сколько пойдёт на цель, ₽','number',estimate(p)/100)
+        amount.step='0.01';amount.min='0.01';amount.max=p.cap;amount.required=true;amount.inputMode='decimal'
+        fields.append(el('p','lifeMeta','Только для этого расчёта. Укажи сумму после комиссии и расходов.'))
+        show(()=>{
+          if(cents(+amount.value)===cents(p.cap))plan.custom.delete(p.id)
+          else plan.custom.set(p.id,cents(+amount.value))
+          dialog.close();render()
+        })
+        amount.focus();amount.select()
+      })
+      price.title='Изменить ожидаемую сумму'
+      const after=el('span','matchAfter')
+      cash.append(price,after)
+      row.append(text,cash)
+      if(remaining!==null){
+        const b=button(selected?String(index+1):'＋','matchAdd',()=>{
+          if(selected)plan.ids=plan.ids.filter(k=>k!==p.id)
+          else plan.ids.push(p.id)
+          redraw()
+        })
+        b.setAttribute('aria-pressed',String(selected))
+        b.setAttribute('aria-label',(selected?'Убрать из расчёта · ':'Добавить в расчёт · ')+p.title)
+        row.append(b)
+      }else price.disabled=true
+      list.append(row);rows.push({p,price,after,selected})
+    }
+    update()
+    if(plan.more||all.length>visible.length)block.append(button(plan.more?'Свернуть':'Все заказы · '+all.length,'lifeBack',()=>{plan.more=!plan.more;redraw()}))
+    if(remaining!==null)block.append(el('p','matchFoot','＋ складывает заказы по очереди. Отклики не отправляются.'))
+    return block
+  }
 
   function form(title){
     editRev=rev
@@ -241,15 +377,18 @@
       name.placeholder=['Первые заказы на сайты','Поездка','Выпустить свой проект'][k]
       steps.placeholder=['Обновить портфолио\nОткликнуться на 3 вакансии','Выбрать даты\nСравнить билеты','Собрать прототип\nПоказать друзьям'][k]
       steps.required=k===2
-      for(const [x,visible] of [[target,k!==2],[saved,k===1],[source,k===0],[start,k===0]]){
+      for(const [x,visible] of [[target,true],[saved,k===1||k===2&&!!target.value],[source,k===0],[start,k===0]]){
         x.disabled=x.parentNode.hidden=!visible;x.required=visible
       }
-      if(k!==2)money.append(target.parentNode,k===1?saved.parentNode:source.parentNode)
+      target.required=k!==2
+      target.parentNode.firstChild.data=k===2?'Бюджет, ₽ (если нужен)':'Цель, ₽'
+      money.append(target.parentNode,k!==0?saved.parentNode:source.parentNode)
       money.append(start.parentNode,due.parentNode)
       due.min=k===0&&start.value?start.value:'2000-01-01'
-      tip.textContent=['Из оплат вычитаются расходы. Даты по Хабаровску. Если заказ учтён дважды, выбери один источник.','Вноси только то, что сам отложил. Деньги не списываются.','Прогресс считается по выполненным шагам.'][k]
+      tip.textContent=['Из оплат вычитаются расходы. Если заказ учтён дважды, выбери один источник.','Вноси только то, что сам отложил. Деньги не списываются.','Прогресс считается по выполненным шагам.'][k]
     }
     names.onchange=start.onchange=update
+    target.oninput=()=>{if(names.selectedIndex===2)saved.disabled=saved.parentNode.hidden=!target.value}
     update()
     if(g){
       const del=button('Удалить цель','lifeDel',()=>{
@@ -267,9 +406,9 @@
       if(new Set(labels).size!==labels.length){warn('Есть одинаковые шаги. Уточни их.');return}
       const item={id:g?.id||crypto.randomUUID(),kind:k,name:name.value.trim(),due:due.value,
         steps:labels.map(text=>({text,done:g?.steps.find(t=>t.text===text)?.done||false}))}
-      if(k!==2)item.target=+target.value
+      if(target.value)item.target=+target.value
       if(k===0){item.start=start.value;item.source=source.selectedIndex}
-      if(k===1)item.saved=+saved.value
+      if(k!==0&&item.target)item.saved=+saved.value
       commit(g?goals.map(t=>t===g?item:t):[item,...goals],item.id)
     })
     if(focusSteps){if(steps.value)steps.value+='\n';steps.focus();steps.setSelectionRange(steps.value.length,steps.value.length)}
@@ -288,7 +427,7 @@
   dialog.oncancel=e=>{if(saving)e.preventDefault()}
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
-    epoch++;rev=0;income=null;key=null;ready=reading=saving=false
+    scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
     area.replaceChildren();dialog.close();dialog.replaceChildren();dialog.removeAttribute('aria-busy')
   }
@@ -301,8 +440,9 @@
     if(url&&office===url)return
     reset()
     const secret=localStorage.getItem('rfOwner2')||''
-    if(!url||!/^[a-f0-9]{64}$/i.test(secret))return
+    if(!url||!/^[a-f0-9]{64}$/i.test(secret)){if(!secret)chooseGoal('');return}
     office=url
+    try{selectedId=localStorage.getItem('rfGoalChoice')||''}catch{}
     key=crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['encrypt','decrypt'])
     enter()
   })

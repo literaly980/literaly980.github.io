@@ -394,3 +394,15 @@ body.rfScreen{--gutter:5vw}
 
 .rfScreen #saveEpisode{display:inline-flex;align-items:center;font:700 14px Arial;min-height:42px;padding:0 15px;border:1px solid #ffffff50;background:#0a0c12a3;color:white;border-radius:12px}
 .rfScreen #saveEpisode:is(:focus-visible,:hover){background:white;color:#101114}
+
+.rfScreen #adFree{min-height:42px;border:1px solid #fff5;color:#fff;border-radius:12px;padding:0 14px;background:#16161ab8;font:700 14px Arial}
+.rfScreen #adFree:hover,.rfScreen #adFree:focus-visible{background:#fff;color:#101114}
+.rfScreen #playerBox{scroll-margin-top:16px}
+#playerBox .ownActions{display:flex;flex-wrap:wrap;gap:8px}
+#playerBox #copyStatus{display:block;margin:10px 0;line-height:1.5}
+#playerBox #useEmbed{display:block;margin-top:16px;background:transparent;color:#bdbdc3;font-size:14px;text-align:left}
+#playerBox #forgetCopy{color:#ffa391}
+#playerBox #ownLabel{font-size:14px}
+#playerBox #playerMsg{overflow-wrap:anywhere}
+#playerBox #film{max-height:74svh}
+@media(max-width:570px){#screen .playerBottom{flex-wrap:wrap}#screen #ownOption{padding:0 9px}}

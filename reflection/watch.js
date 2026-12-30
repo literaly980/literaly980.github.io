@@ -31,7 +31,7 @@
  }
  const cinema=createCinema({
    signalPlay,endSignal:signal.stop,
-   $,clock,mark,isGuest:()=>guest,show:()=>screening||active,choose:chooseShow,startEpisode,record:data=>store(data,true),warn:note,
+   $,clock,mark,isGuest:()=>guest,show:()=>screening||active,choose:chooseShow,startEpisode,ownEpisode,record:data=>store(data,true),warn:note,
    locked:()=>block||!active||$('desk').hidden||(!guest&&authSession!==localStorage.getItem(ownerKey))
  })
  $('saveEpisode').onclick=()=>{
@@ -80,6 +80,7 @@
      $('public').checked=x.visible
    }
    $('nextEp').disabled=x.season===x.counts.length&&x.episode===x.counts.at(-1)
+   refreshCopy(x,m)
    $('resume').hidden=!(m.path||m.url)
    $('resume').textContent='Продолжить с '+clock(m.seconds)
    $('url').placeholder=x.disk?'Ссылка Диска сохранена · открыть':'Публичная ссылка Диска или MP4'
@@ -239,6 +240,7 @@
    $('playerArea').hidden=false
    $('playerInfo').textContent='Открываю видео…'
    video.src=src
+   $('playerArea').scrollIntoView({block:'start'})
    video.play().catch(()=>{if(!video.error)$('playerInfo').textContent='Нажми ▶ для просмотра'})
  }
  video.addEventListener('playing',()=>{if(ready&&!video.paused)signalPlay(video.currentTime,true)})
@@ -247,7 +249,8 @@
  video.onloadedmetadata=()=>{
    if(!video.hasAttribute('src'))return
    const sec=mark(active).seconds
-   if(sec>0&&sec<video.duration)video.currentTime=sec
+   if(sec>0&&sec<video.duration-1)video.currentTime=sec
+   else if(sec>0&&sec>=video.duration-1&&Math.abs(mark(active).duration-video.duration)<=1)video.currentTime=0
    else if(sec>0&&sec>=video.duration){
      video.pause();help('Эта запись короче сохранённой отметки. Проверь файл и серию.');return
    }
@@ -257,15 +260,111 @@
  video.onerror=()=>{if(video.hasAttribute('src')){ready=false;help('Не удалось воспроизвести видео. Проверь доступ к файлу и формат. Лучше всего MP4 с H.264.');$('playerInfo').textContent='Видео недоступно'}}
  for(const evt of ['pause','seeked','ended'])video.addEventListener(evt,checkpoint)
  video.addEventListener('timeupdate',()=>{if(ready&&!busy&&Math.abs(Math.floor(video.currentTime)-mark(active).seconds)>=8)checkpoint()})
+ // Only an explicit "save" stores the video. The cross-device bookmark never contains a local file.
+ const canRead=()=>!guest&&!block&&active&&authSession&&authSession===localStorage.getItem(ownerKey)
+ const episodeId=x=>x.id+'/'+key(x)
+ const status=text=>$('copyStatus').textContent=text
+ let shownCopy='',namespace
+ async function copy(id,action='get',file){
+   if(!canRead())throw Error()
+   namespace??=crypto.subtle.digest('SHA-256',new TextEncoder().encode('reflection:video:'+authSession))
+   const slot=Array.from(new Uint8Array(await namespace)).join('.')+'/'+id
+   return new Promise((resolve,reject)=>{
+     const db=indexedDB.open('rfEpisodeCache',1)
+     db.onupgradeneeded=()=>db.result.createObjectStore('videos')
+     db.onerror=()=>reject(db.error)
+     db.onsuccess=()=>{
+       const handle=db.result
+       try{
+         if(!canRead())throw Error()
+         const tx=handle.transaction('videos',file||action==='delete'?'readwrite':'readonly')
+         const videos=tx.objectStore('videos')
+         const op=file?videos.put(file,slot):videos[action](slot)
+         tx.oncomplete=()=>resolve(op.result)
+         tx.onabort=()=>reject(tx.error)
+       }catch(error){reject(error)}
+       finally{handle.close()}
+     }
+   })
+ }
+ function refreshCopy(x,m){
+   const id=episodeId(x)
+   $('adFree').hidden=$('ownOption').hidden=!canRead()
+   if(!canRead()||id===shownCopy)return
+   shownCopy=id
+   $('ownLabel').textContent=x.season+' сезон · '+x.episode+' серия'
+   $('playCopy').hidden=$('forgetCopy').hidden=true
+   $('adFree').textContent=m.url||m.path?'▶ Своя серия':'Свой файл · без рекламы'
+   status('')
+   copy(id,'getKey').then(found=>{
+     if(!canRead()||id!==shownCopy||!found)return
+     $('playCopy').hidden=$('forgetCopy').hidden=false
+     $('adFree').textContent='▶ Копия без рекламы'
+     status('Копия готова. «Продолжить» откроет её автоматически.')
+   }).catch(()=>{if(id===shownCopy)status('Хранилище недоступно. Можно открыть файл один раз.')})
+ }
+ function openBox(){
+   $('playerBox').open=true
+   $('playerBox').scrollIntoView({block:'start'})
+ }
+ function localVideo(file){
+   stop();help('')
+   playerURL=URL.createObjectURL(file)
+   play(playerURL)
+ }
+ async function ownEpisode(){
+   if(!canRead())return
+   const id=episodeId(active),version=generation,m=mark(active)
+   const file=await copy(id).catch(()=>null)
+   if(!canRead()||episodeId(active)!==id||version!==generation)return ()=>{}
+   if(file)return ()=>localVideo(file)
+   if(m.path||m.url)return ()=>{openBox();$('resume').click()}
+   if(video.hasAttribute('src'))return ()=>{openBox();video.play().catch(()=>help('Нажми ▶ на видео.'))}
+ }
+ $('adFree').onclick=$('playCopy').onclick=async()=>{
+   if(!canRead())return
+   const use=await ownEpisode()
+   if(use)use()
+   else openBox()
+ }
+ $('ownOption').onclick=()=>{$('closePlayer').click();openBox()}
+ $('useEmbed').addEventListener('click',()=>{if(ready){video.pause();checkpoint()}stop()},true)
+ $('keepFile').onclick=()=>$('keepInput').click()
+ $('keepInput').onchange=async()=>{
+   const file=$('keepInput').files[0]
+   $('keepInput').value=''
+   if(!file||!canRead())return
+   if(loading||busy||pending||editing)return note('Сначала дождись сохранения отметки.')
+   if(!file.size||!file.type.startsWith('video/')&&!/\.(mp4|m4v|webm|mov|mkv)$/i.test(file.name))return status('Выбери видео, например MP4.')
+   const id=episodeId(active)
+   localVideo(file)
+   status('Сохраняю серию в этом браузере…')
+   $('keepFile').disabled=$('forgetCopy').disabled=true
+   try{
+     await copy(id,'put',file)
+     if(canRead()&&episodeId(active)===id){shownCopy='';refreshCopy(active,mark(active))}
+   }catch{
+     if(id===shownCopy)status('Копия не сохранилась. Проверь свободное место. Сейчас видео открыто один раз.')
+   }finally{$('keepFile').disabled=$('forgetCopy').disabled=false}
+ }
+ $('forgetCopy').onclick=async()=>{
+   if(!canRead()||!confirm('Удалить копию этой серии из браузера? Твой файл и отметка времени сохранятся.'))return
+   const id=episodeId(active)
+   try{
+     await copy(id,'delete')
+     if(canRead()&&episodeId(active)===id){
+       if(playerURL){checkpoint();stop()}
+       shownCopy='';refreshCopy(active,mark(active));status('Копия удалена.')
+     }
+   }catch{status('Не удалось удалить копию. Попробуй ещё раз.')}
+ }
  $('pick').onclick=()=>$('file').click()
  $('file').onchange=()=>{
    const f=$('file').files[0]
    if(!f)return
    $('file').value=''
    if(loading||busy||block||editing)return note('Сначала сохрани время или дождись синхронизации.')
-   stop();help('')
-   playerURL=URL.createObjectURL(f)
-   play(playerURL)
+   localVideo(f)
  }
  $('captions').onclick=()=>$('subs').click()
  $('subs').onchange=async()=>{

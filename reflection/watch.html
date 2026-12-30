@@ -15,14 +15,14 @@
 <link rel="icon" href="mark-0.png">
 <link rel="apple-touch-icon" href="mark-0.png">
 <link rel="stylesheet" href="watch.css?v=7">
-<script src="watch-api.js?v=intro1" defer></script>
+<script src="watch-api.js?v=dream16" defer></script>
 <link rel="preconnect" href="https://images.metahub.space">
 <link rel="preconnect" href="https://static.tvmaze.com">
 <link rel="preconnect" href="https://www.vidy.st">
-<link rel="stylesheet" href="cinema.css?v=live9">
+<link rel="stylesheet" href="cinema.css?v=dream16">
 <script src="captions.js?v=intro1" defer></script>
-<script src="cinema.js?v=intro1" defer></script>
-<script src="watch.js?v=live9" defer></script>
+<script src="cinema.js?v=dream16" defer></script>
+<script src="watch.js?v=dream16" defer></script>
 </head>
 <body class="rfScreen">
 <nav>
@@ -49,7 +49,7 @@
     <button id="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"/></svg>Все серии</button>
     <button id="settings" title="Моя отметка и видимость" aria-label="Моя отметка и видимость"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
    </div>
-   <div id="here"><span id="code"></span><strong id="epName"></strong><span id="position"></span><button id="saveEpisode" type="button">↓ Скачать серию</button></div>
+   <div id="here"><span id="code"></span><strong id="epName"></strong><span id="position"></span><button id="adFree" hidden type="button">Свой файл · без рекламы</button><button id="saveEpisode" type="button">↓ Скачать серию</button></div>
   </div>
  </div>
  <div class="collection">
@@ -79,16 +79,24 @@
   </div>
  </details>
  <details id="playerBox">
-  <summary>Своё видео <span>Файл или Диск</span></summary>
+  <summary>Без рекламы <span id="ownLabel">Файл или Диск</span></summary>
   <div id="playerArea" hidden><div class="fileSurface"><video id="film" playsinline controls preload="metadata"></video><button class="introAction" id="skipFileIntro" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5v13L13 12 4 5.5Zm9 0v13l9-6.5-9-6.5Z"/></svg>Пропустить заставку<i aria-hidden="true"></i></button></div>
    <div class="apart"><span id="playerInfo" role="status"></span><button id="captions">+ Субтитры</button></div>
    <input type="file" id="subs" hidden accept=".srt,.vtt">
   </div>
-  <p>Пауза и перемотка сохраняются на VPS. Для файла с устройства на втором экране выбери этот же файл. Само видео остаётся у тебя.</p>
-  <button id="pick">Выбрать видео</button> <input type="file" id="file" hidden accept="video/*,.mkv">
+  <p>Открой свою серию без стороннего плеера. Отметка времени доступна на всех твоих устройствах. Копия видео останется только в этом браузере.</p>
+  <div class="ownActions">
+   <button id="keepFile" class="action">Выбрать и сохранить</button>
+   <input type="file" id="keepInput" hidden accept="video/*,.mkv">
+   <button id="playCopy" hidden>Продолжить с устройства</button>
+   <button id="forgetCopy" hidden>Удалить копию</button>
+  </div>
+  <small id="copyStatus" role="status"></small>
+  <button id="pick">Открыть один раз</button> <input type="file" id="file" hidden accept="video/*,.mkv">
   <button id="resume" class="action" hidden>Продолжить</button>
   <div class="linkbox"><input type="url" aria-label="Источник видео" id="url" placeholder="Публичная ссылка Диска или MP4" maxlength="2500" autocomplete="off"><button id="link">Открыть</button></div>
   <small>Ссылка сохранится в личной панели. Не вставляй ссылки с паролями и ключами.</small>
+  <button id="useEmbed" type="button">Внешний плеер · возможна реклама</button>
   <div id="files"></div><div id="playerMsg" role="alert"></div>
  </details>
  <footer><span>TVmaze / <a href="https://www.tvmaze.com/shows/527/the-sopranos" target="_blank" rel="noreferrer">Сопрано</a> · <a href="https://www.tvmaze.com/shows/73/the-walking-dead" target="_blank" rel="noreferrer">Ходячие</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA</a><br>Заставки · <a href="intro-marks.json?v=intro1" download>Данные</a> из <a href="https://introdb.app/" target="_blank" rel="noreferrer">IntroDB</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a></span><a id="stream" target="_blank" rel="noopener noreferrer">Открыть на Antenna ↗</a></footer>
@@ -134,7 +142,7 @@
     </div>
    </div>
   </div>
-  <div class="playerBottom"><span id="playerStatus" role="status"></span><button hidden id="voiceHelp">Сменить плеер</button><select id="nap" aria-label="Таймер сна"><option value="0">Таймер сна</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="45">45 мин</option><option value="60">60 мин</option></select><button id="restart">С начала</button><button id="retry" aria-label="Перезагрузить с текущего места" title="Перезагрузить с текущего места"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg></button></div>
+  <div class="playerBottom"><span id="playerStatus" role="status"></span><button hidden id="ownOption">Свой файл</button><button hidden id="voiceHelp">Сменить плеер</button><select id="nap" aria-label="Таймер сна"><option value="0">Таймер сна</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="45">45 мин</option><option value="60">60 мин</option></select><button id="restart">С начала</button><button id="retry" aria-label="Перезагрузить с текущего места" title="Перезагрузить с текущего места"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg></button></div>
   <dialog class="playerSheet" id="epBox" aria-label="Выбор серии">
    <div class="sheetBar"><strong>Серии</strong><select id="epSeason" aria-label="Сезон"></select><button data-dismiss aria-label="Закрыть список"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
    <div id="quickEpisodes"></div>

@@ -130,7 +130,9 @@
     }
     work.hidden=section!=='work'
     $('lifeGoals').hidden=work.hidden
-    if(hash==='goals'&&office)requestAnimationFrame(()=>$('lifeGoals').scrollIntoView({block:'start'}))
+    goWork.setAttribute('aria-pressed',String(!work.hidden))
+    $('toMedia').setAttribute('aria-pressed',String(work.hidden))
+
     ratings.hidden=section!=='ratings'
     $('hubVideo').hidden=section!=='video'
     $('libraryShelf').hidden=!['watch','movies','games'].includes(section)
@@ -151,10 +153,11 @@
     if(url.href!==location.href)history.pushState({rfView:where},'',url)
     showView()
     window.dispatchEvent(new Event('rfhub'))
-    if(bar.getBoundingClientRect().top<0)bar.scrollIntoView({block:'start'})
+    if($('directions').getBoundingClientRect().top<0)$('directions').scrollIntoView({block:'start'})
   }
   bar.querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
-  $('openLife').onclick=()=>go('goals')
+  goWork.onclick=()=>go('work')
+  $('toMedia').onclick=()=>go('library')
   const homeTab=root.querySelector('nav [data-section=archive]')
   homeTab.addEventListener('click',e=>{
     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return
@@ -326,8 +329,8 @@
       add('Сейчас смотрю','Сериалы',()=>go('watch'))
       add('Оценки','Все рецензии',()=>go('ratings'))
       add('Музыка','Слушать', './music.html')
-      if(office)add('Работа и заработок','Панель',()=>go('work'))
-      else add('Войти','Для владельца',connect)
+
+      if(!office)add('Войти','Для владельца',connect)
     }else{
       for(const a of shows())add(a.querySelector('strong').textContent,a.querySelector('div span').textContent,()=>{go('watch');a.click()},'сериал смотрю '+(names[a.dataset.series]||[]).join(' '))
       add('Оценки','Рецензии',()=>go('ratings'),'сериалов фильмов игр рейтинг оценить')
@@ -411,7 +414,7 @@
   document.addEventListener('focusin',e=>{if(!e.target.closest('#hubSearch'))hideResults()})
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||$('rfArchive')?.hidden)return
-    if(root.dataset.view==='library')tileKeys(e)
+    if(root.dataset.view==='library'||root.dataset.view!=='work'&&bar.contains(e.target))tileKeys(e)
     else if(root.dataset.view==='work'&&work.contains(e.target))RfPortals.workKeys(work,e)
     if(e.key==='Escape'&&!e.target.closest('input,textarea,select,[contenteditable],#hubSearch')&&!e.defaultPrevented){
       if(root.dataset.view!=='library'){

@@ -30,7 +30,7 @@ window.RfPortals=(()=>{
       data.set(tile,{meta,label,image:tile.querySelector('.tileArt'),bg:scene[index]})
       tile.style.setProperty('--delay',index*46+'ms')
       tile.addEventListener('pointermove',ev=>{
-        if(ev.pointerType!=='mouse'||root.dataset.view!=='library')return
+        if(ev.pointerType!=='mouse'||root.dataset.view==='work')return
         const rect=tile.getBoundingClientRect()
         tile.style.setProperty('--mx',((ev.clientX-rect.x)/rect.width-.5)*-10+'px')
         tile.style.setProperty('--my',((ev.clientY-rect.y)/rect.height-.5)*-8+'px')
@@ -89,7 +89,7 @@ window.RfPortals=(()=>{
       const head=document.querySelector('#rfNow .tvHead h2')
       const heading=current?'Сейчас смотрю':document.body.classList.contains('author')?'Продолжить просмотр':'Сериалы'
       if(head.textContent!==heading)head.textContent=heading
-      if(root.dataset.view!=='library')return
+      if(root.dataset.view==='work')return
       const tv={sop:'194/486526',dead:'4/12055'}[show?.id]
       const tvArt=tv?['https://static.tvmaze.com/uploads/images/original_untouched/'+tv+'.jpg']:[]
       if(/^tt\d+$/.test(show?.art))tvArt.push('https://images.metahub.space/poster/small/'+show.art+'/img')
@@ -121,12 +121,12 @@ window.RfPortals=(()=>{
         update('games',game.title,'Steam','Играю',[url+'library_600x900.jpg',url+'library_hero.jpg',url+'header.jpg'],'steam')
       }else if(finished)update('games',finished.name,'Пройдено','',finished.poster,finished.name.includes('Beyond')?'beyond':'shelf')
       else update('games','Мои игры','Steam')
-      if(!primary.work.hidden)update('work','Поиск вакансий','Отклики и доход')
+
     }
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(render)}
     for(const type of ['rf-activity','rf-track','rf-draw','pageshow','online'])addEventListener(type,schedule)
     document.addEventListener('visibilitychange',schedule)
-    new MutationObserver(schedule).observe(primary.work,{attributes:true,attributeFilter:['hidden']})
+
     schedule()
     return {radio:track=>{
       if(!track||track.id!==mutedEcho)mutedEcho=''
@@ -174,7 +174,9 @@ window.RfPortals=(()=>{
       if(id==='chat')head.append(a)
       else grid.append(a)
     }
-    panel.append(head,grid)
+    const tools=element('details','workTools')
+    tools.append(element('summary','','Поиск, отклики и другие инструменты'),head,grid)
+    panel.append(tools)
   }
   function workKeys(panel,e){
     const item=e.target.closest('.jobGrid a')

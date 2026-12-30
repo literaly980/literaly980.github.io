@@ -52,7 +52,7 @@
     frame.title='Сериал · Reflection'
     frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
     frame.allowFullscreen=true
-    frame.src='./watch.html?v=live9'+(show==='now'?'':'&show='+show)
+    frame.src='./watch.html?v=dream16'+(show==='now'?'':'&show='+show)
     panel.replaceChildren(frame)
     if(window.rfSoundbar?.attach(panel,frame))panel.show()
     else panel.showModal()
