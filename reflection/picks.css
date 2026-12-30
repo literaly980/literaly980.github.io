@@ -364,3 +364,15 @@
 #lifeGoals .goalBell[aria-pressed=true]{background:#162820;color:#afefcb;border:1px solid #91efbd52}
 #lifeGoals .lifeRoutes{flex-wrap:wrap}
 @media(max-width:690px){#lifeGoals .workNext{grid-template-columns:1fr;gap:18px}#lifeGoals .workNext article{padding-top:12px}#lifeGoals .workNext p{margin:5px 0 8px}}
+
+#lifeGoals .responseQueue p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;margin:0;border-bottom:1px solid #ffffff15}
+#lifeGoals .responseQueue b{color:#faf8f4}
+#lifeGoals .reviewAccess{margin:12px 0;padding:10px 0;font-size:15px}
+#lifeGoals .pitchDraft{width:100%;min-width:0;margin:2px 0;line-height:1.4}
+#lifeGoals .pitchDraft summary{cursor:pointer;min-height:40px;padding:10px 0;color:#ff9076;font:bold 15px/1.35 Arial}
+#lifeGoals .pitchDraft summary:hover{text-decoration:underline}
+#lifeGoals .pitchDraft textarea{display:block;width:100%;max-width:680px;min-height:168px;resize:vertical;box-sizing:border-box;border-radius:12px;padding:13px;border:1px solid #484853;background:#17171d;color:#faf8f4;font:16px/1.45 Arial}
+#lifeGoals .pitchDraft a,#lifeGoals .pitchDraft button{display:inline-block;font:bold 15px/1.35 Arial;letter-spacing:normal;color:#ff997e;margin:4px 18px 0 0;padding:12px 0}
+#lifeGoals .pitchDraft p{font:14px/1.45 Arial;color:#c4c4cb;margin:2px 0 10px}
+#lifeGoals .matchRow:has(.pitchDraft[open]){align-items:start}
+#lifeGoals .matchRow:has(.pitchDraft[open]) .matchInfo{min-width:0}

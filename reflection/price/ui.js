@@ -18,7 +18,7 @@ let files=[null,null],version=[0,0],inputs=[],data=null,tab='errors',page=0,filt
 const names=['Первый прайс','Второй прайс'];
 const clearError=()=>$('alert').textContent='';
 function err(e){$('alert').textContent=e.message?.match(/[а-я]/i)?e.message:'Не удалось прочитать файл. Попробуйте сохранить его как CSV.'}
-function invalidate(){data=null;filtered=[];$('output').hidden=true;$('result').replaceChildren();$('follow').replaceChildren()}
+function invalidate(){data=null;filtered=[];$('output').hidden=true;$('result').replaceChildren();$('follow').replaceChildren();$('balanceHelp').hidden=true}
 function renderFiles(){
  $('tables').replaceChildren();inputs=[];
  names.forEach((title,i)=>{
@@ -81,12 +81,35 @@ $('clear').onclick=empty;
 $('swap').onclick=()=>{version=version.map(x=>x+1);files.reverse();renderFiles();run()};
 $('strict').onchange=run;
 $('choose').onclick=()=>{let n=files.indexOf(null);if(n<0)$(data?'heading':'tables').scrollIntoView();else inputs[n].click()};
-function demo(){
+const balanceRows=[
+ [['A-108','Кружка',950],['B-243','Кофейник',2100],['C-120','Чашка',1100]],
+ [['C-120','Чашка',1100],['B-243','Кофейник',2240],['A-108','Кружка',810]]
+].map(rows=>[['Артикул','Название','Цена, ₽'],...rows]);
+function balanceExample(){
+ const box=$('balanceHelp'),bar=el('div',null,'actions');
+ box.hidden=false;
+ const [a,b]=files.map(f=>balanceRows[f.example]);
+ const sum=rows=>rows.slice(1).reduce((total,row)=>total+row[2],0);
+ const corrections=b.slice(1).map(([id,name,price],j)=>{
+  const i=a.findIndex(row=>row[0]===id),delta=price-a[i][2];
+  return delta?name+' ('+id+') · C'+(i+1)+' → C'+(j+2)+' · '+sign(delta)+' ₽':''
+ }).filter(Boolean);
+ box.replaceChildren(el('h3','Оба итога по '+rub(sum(a))),
+   el('p','Строки переставлены. Если сравнить цены по артикулу, видно, как одна разница погасила другую.'),
+   ...corrections.map(t=>el('div',t)));
+ for(const [i,rows] of [a,b].entries())bar.append(btn((i?'Второй':'Первый')+' XLSX ↓',()=>{
+  const url=URL.createObjectURL(window.makeCatalogBook(rows,['sku','title','price']));
+  const a=link('',url);a.download='Reflection-'+(i+1)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }));
+ bar.append(link('Заказать сверку ↗','#order/compare','go'));box.append(bar);
+}
+function demo(balance=false){
  if(files.some(f=>f&&!f.demo)&&!confirm('Заменить загруженные таблицы примером?'))return;
- empty();files=demoTables.map((s,i)=>{let rows=csv(s);return {name:i?'Новые цены':'Старые цены',book:{names:[]},rows,map:detect(rows[0]),demo:true}});
+ empty();files=demoTables.map((s,i)=>{let rows=balance?balanceRows[i].map(r=>r.map(String)):csv(s);return {name:i?'Новые цены':'Старые цены',book:{names:[]},rows,map:detect(rows[0]),demo:true,example:balance?i:null}});
  renderFiles();run();$('heading').focus({preventScroll:true});$('output').scrollIntoView()
 }
-$('demo').onclick=demo;
+$('demo').onclick=()=>demo();
+$('balanceDemo').onclick=()=>demo(true);
 function run(){
  invalidate();clearError();
  if(!files.some(Boolean))return;
@@ -103,11 +126,16 @@ function run(){
   }
   data={diff,issues,title,summary};
   $('output').hidden=false;$('heading').textContent=title;$('sample').hidden=!files.some(f=>f?.demo);$('totals').textContent=summary;
+  if(diff&&files.every(f=>Number.isInteger(f.example)&&f.map.sku===0&&f.map.price===2)){
+   balanceExample();
+   $('totals').textContent='Две цены изменились. Общая разница 0 ₽.';
+  }
   $('metrics').replaceChildren();
   const stats=diff?['Дороже','Дешевле','Новый','Исчез'].map(k=>[({Новый:'Новых',Исчез:'Исчезло'})[k]||k,diff.items.filter(o=>o.status===k).length]):[['Строк без блокировок',count-blocked],['Повторы',issues.filter(x=>x.id==='dup').length],['Без цены',issues.filter(x=>x.id==='blank').length],['Правил для файла',audits[0].loaded+3]];
   for(let [label,v] of stats){let d=el('div',label);d.append(el('b',fmt(v)));$('metrics').append(d)}
   $('diff').hidden=!diff;$('errors').textContent='Замечания · '+issues.length;
   selectTab(diff&&diff.items.length?'diff':'errors');
+  if(!$('balanceHelp').hidden){$('kind').value='change';filter()}
   const x=diff?'compare':'excel',a=services.find(s=>s.id===x);
   $('follow').replaceChildren(el('h3',diff?'Нужна сверка под ваши правила?':'Проверяете такой файл каждую неделю?'),el('p',a.desc),link('Обсудить задачу · от '+rub(a.price)+' →','#order/'+x,'go'))
  }catch(e){err(e)}
@@ -177,7 +205,7 @@ $('print').onclick=()=>{
  paint(true);window.print()
 };
 window.addEventListener('afterprint',()=>{if(data)paint()});
-$('share').onclick=()=>copy('https://literaly980.github.io/reflection/price/#demo');
+$('share').onclick=()=>copy('https://literaly980.github.io/reflection/price/#'+($('balanceHelp').hidden?'demo':'balance'));
 $('columns').textContent=Object.values(fields).map(s=>s.split('|')[0]).join(' · ');
 for(let r of rules)$('guide').append(el('li',r.title+'. '+r.tip));
 const model={price:['Цена заказа, ₽',3000],hours:['Часы работы',4],edits:['Правки и общение, ч',1],cost:['Расходы, ₽',0],fee:['Комиссия, %',0],tax:['Налог, %',0],target:['Хочу за час, ₽',600],goal:['Цель за 4 недели, ₽',36000],capacity:['Доступно ч/нед.',15]};
@@ -233,7 +261,7 @@ function route(){
  for(let id of ['profit','check','order'])$(id).hidden=id!==active;
  for(let a of document.querySelectorAll('nav a'))if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  if(active==='order')service(item);
- if(hash==='demo'&&!files.some(Boolean))demo();
+ if(['balance','demo'].includes(hash)&&files.every(f=>!f||f.demo))demo(hash==='balance');
  else if(!(active==='order'&&item&&innerWidth<=760))window.scrollTo(0,0);
  else $('brief').scrollIntoView()
 }

@@ -114,3 +114,11 @@ body{background:white;color:#111;padding:0;font-size:11pt}
 header,footer,details,.hero,.strip,#tables,#ops,.actions,button,.filter,.tabs,.callout,.footnote,#exportNote,.go,.quiet,#notice{display:none!important}
 .row{break-inside:avoid}.warn{color:#111}
 }
+
+#balanceHelp{padding:1.1em 0;margin:1em 0 1.5em;border-block:1px dashed var(--line)}
+#balanceHelp h3{margin:0 0 .4em;font-size:clamp(23px,3vw,34px);letter-spacing:-.04em}
+#balanceHelp p{margin:0 0 1em;max-width:62ch}
+#balanceHelp>div:not(.actions){font-variant-numeric:tabular-nums;padding:.3em 0}
+#balanceHelp .actions{margin:1em 0 0}
+#balanceHelp .actions>*{margin:0}
+@media (max-width:580px){#balanceHelp .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#balanceHelp .actions button{padding-inline:6px;font-size:14px}#balanceHelp .actions .go{grid-column:span 2;text-align:center;justify-content:center}}

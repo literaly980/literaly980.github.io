@@ -8,8 +8,8 @@
 <meta name="description" content="Проверьте цены и дубли в одном файле или сравните два прайса по артикулу. Скачайте отчёт Excel. До 10 000 строк, без регистрации и отправки файлов.">
 <link rel="canonical" href="https://literaly980.github.io/reflection/price/">
 <meta property="og:title" content="Что изменилось в прайсе? · Reflection"><meta property="og:description" content="Проверка артикулов, цен и остатков прямо в браузере. С отчётом для Excel.">
-<link rel="icon" href="../mark-0.png"><link rel="stylesheet" href="../cases/catalog-fonts.css"><link rel="stylesheet" href="style.css">
-<script defer src="../cases/catalog-xlsx.js"></script><script defer src="reader.js"></script><script defer src="rules.js"></script><script defer src="audit.js"></script><script defer src="services.js"></script><script defer src="ui.js"></script>
+<link rel="icon" href="../mark-0.png"><link rel="stylesheet" href="../cases/catalog-fonts.css"><link rel="stylesheet" href="style.css?v=delta1">
+<script defer src="../cases/catalog-xlsx.js"></script><script defer src="reader.js"></script><script defer src="rules.js"></script><script defer src="audit.js"></script><script defer src="services.js"></script><script defer src="ui.js?v=delta1"></script>
 </head><body>
 <a href="#main" class="skip">К содержимому</a>
 <header><a href="../projects.html" class="brand" aria-label="Reflection, проекты">R<span>//</span>F</a>
@@ -22,7 +22,7 @@
 <div><div class="kicker">Reflection &nbsp;/&nbsp; Таблицы</div>
 <h1>Сверка<br>прайсов<span>.</span></h1>
 <p>Загрузите один файл для проверки ошибок или два, чтобы увидеть изменения цен и остатков по артикулам.</p>
-<div class="actions"><button class="go" id="choose">Выбрать файл ↑</button><button id="demo">Посмотреть пример</button></div>
+<div class="actions"><button class="go" id="choose">Выбрать файл ↑</button><button id="demo">Посмотреть пример</button><button id="balanceDemo">Итоги совпали?</button></div>
 </div>
 <svg class="art" viewBox="0 0 510 340" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -42,6 +42,7 @@
 <section id="output" aria-label="Результаты проверки" hidden>
 <div class="line"><h2 tabindex="-1" id="heading">Отчёт</h2><span class="pill" id="sample">Пример</span></div>
 <p id="totals" role="status"></p>
+<div id="balanceHelp" hidden></div>
 <div id="metrics"></div>
 <div class="line tabs"><button id="diff">Сравнение</button><button id="errors">Замечания</button></div>
 <div class="filter">

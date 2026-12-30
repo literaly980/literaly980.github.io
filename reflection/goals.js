@@ -21,7 +21,48 @@
     return a
   }
   let office='',key,epoch=0,rev=0,goals=[],income=null,selectedId='',ready=false,reading=false,saving=false,error='',editRev
-  let alertGoal='',market='',openJobs=false
+  let alertGoal='',market='',openJobs=false,openReplies=false,showLimited=false
+  const taskNames={exam:'Проверить задание',prepare:'Подготовиться к этапу',form:'Заполнить анкету',suggested:'Изучить условия',meeting:'Уточнить время встречи',offer:'Проверить предложение',waiting:'Жду ответа',submitted:'Анкета принята',defer:'Вернуться позже',work:'В работе'}
+  const phase=r=>r.next||r.state
+  const marketHosts={kw:'kwork.ru',fr:'freelance.ru',fl:'www.fl.ru',fj:'www.freelancejob.ru',lz:'lolz.team'}
+  function offer(job,now){
+    if(!/^(kw|fr|fl|fj|lz)-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<0||!Number.isFinite(job.expires)||job.expires<=now)return
+    const channel=job.id.split('-')[0]
+    const url=job.url||(channel==='kw'?'https://kwork.ru/projects/'+job.id.slice(3):'')
+    try{if(new URL(url).origin!=='https://'+marketHosts[channel])return}catch{return}
+    return {...job,channel,url}
+  }
+  function pitchFor(p){
+    if(/excel|таблиц|прайс/i.test(p.title)&&/провер|сравн|свер|бот/i.test(p.title))return [
+      'Сверь две книги с одинаковым итогом и разными ценами.',
+      'Здравствуйте! Сначала проверю, нет ли пустых и повторяющихся ключей. Сопоставлю строки по артикулу, даже если их переставили. Например, при общем итоге 4 150 ₽ одна цена может вырасти на 140 ₽, а другая снизиться на столько же. В отчёте отмечу лист, адреса ячеек, разницу и влияние на итог. Подозрительные формулы отделю от подтверждённых ошибок. Проверку проведу на копиях. Какие форматы книг нужно поддержать?',
+      './price/#balance']
+    if(p.role==='Таблицы')return ['Проверь, как выгружать каталог без дублей.','Здравствуйте! Какие поля и формат результата нужны? Могу начать с небольшого образца, проверить дубли и пропуски перед обработкой всего объёма. Для оценки достаточно пары обезличенных строк.','./cases/catalog.html']
+    if(p.role==='Тестирование')return ['Проверь один сценарий на телефоне и ПК.','Здравствуйте! Какой сценарий важнее проверить первым и на каких устройствах? Для каждой проблемы укажу шаги, ожидаемый и фактический результат, приложу снимок без личных данных. Есть ли тестовый доступ?','./price/#order/qa']
+    if(p.role==='Вёрстка')return ['Посмотри, как меняется страница на узком экране.','Здравствуйте! Уточните, пожалуйста, какую страницу нужно поправить и как должен выглядеть результат на телефоне. Можно начать с одного блока и проверить на узком и широком экране. Есть ли тестовая копия сайта?','./cases/college.html']
+    if(p.role==='Репетиторство')return ['Разбери пример занятия по Python.','Здравствуйте! Какой сейчас уровень ученика и что он хотел бы научиться делать? Предлагаю начать с небольшой задачи и вместе разобрать ход решения.','./cases/python.html']
+    return ['Разбери автоматизацию одного повторяющегося действия.','Здравствуйте! Какие данные поступают на вход и что должно получиться в конце? Для оценки пригодится один обезличенный пример. Предлагаю начать с основного сценария и проверить поведение при ошибках.','./cases/catalog.html']
+  }
+  const drafts=new Map()
+  function draftFor(p){
+    const box=el('details','pitchDraft')
+    const title=el('summary','','Подготовить отклик')
+    const edit=el('textarea')
+    edit.setAttribute('aria-label','Черновик для '+p.title)
+    edit.value=drafts.get(p.id)??pitchFor(p)[1];edit.rows=6;edit.maxLength=1800
+    edit.oninput=()=>drafts.set(p.id,edit.value)
+    const note=el('p','','Проверь требования и стоимость отклика. Отправка вручную на площадке.')
+    const copy=button('Копировать текст','lifeBack',async()=>{
+      if(!edit.value.trim()){note.textContent='Сначала напиши отклик.';return}
+      try{await navigator.clipboard.writeText(edit.value.trim());note.textContent='Текст скопирован. Отклик ещё не отправлен.'}
+      catch{edit.focus();edit.select();note.textContent='Скопируй выделенный текст.'}
+    })
+    const go=el('a','lifeRoute','К заказу ↗')
+    go.href=p.url;go.target='_blank';go.rel='noopener noreferrer'
+    box.ontoggle=()=>{if(!box.open&&box.isConnected)refresh()}
+    box.append(title,edit,copy,go,note)
+    return box
+  }
   function rule(g){
     if(!g?.target)return null
     return {goal:g.id,target:cents(g.target),saved:g.kind===0?0:cents(g.saved||0),
@@ -67,7 +108,7 @@
     return rows
   }
   async function refresh(){
-    if(!active()||reading||saving)return
+    if(!active()||reading||saving||area.querySelector('.pitchDraft[open]'))return
     const id=epoch,oldRev=rev
     reading=true
     try{
@@ -229,14 +270,33 @@
         if(route==='demo')a.href='./price/#demo'
         item.append(a);panel.append(item)
       }
-      const actions={exam:'Проверить задание',form:'Проверить анкету',suggested:'Изучить условия',meeting:'Проверить время встречи'}
-      const action=board.queue.find(r=>actions[r.state])
-      const waiting=board.queue.filter(r=>['waiting','defer'].includes(r.state))
+      const priority=['offer','meeting','exam','form','suggested','prepare']
+      const action=priority.map(stage=>board.queue.find(r=>phase(r)===stage)).find(Boolean)
+      const waiting=board.queue.filter(r=>['waiting','submitted'].includes(phase(r)))
       const active=(income.pipeline||[]).filter(r=>r.state==='work').length
-      card('Что сделать',action?actions[action.state]+' · '+action.name:'Уточнить объём и формат результата у заказчика.', 'inbox','Входящие')
+      const first=income.feed?.items?.filter(p=>offer(p,Date.now()/1000)&&!p.restricted&&p.cap>0)
+        .sort((a,b)=>Number(b.starter)-Number(a.starter)||b.score-a.score||b.posted-a.posted)[0]
+      const learn=first?pitchFor(first):['Сверь два прайса с одинаковым итогом.',null,'./price/#balance']
+      card('Что сделать',action?[taskNames[phase(action)],action.name,action.when].filter(Boolean).join(' · '):first?'Проверить условия заказа «'+first.title+'»':'Проверить свежие предложения и ответы.',action?'inbox':'vacancies',action?'Входящие':'Вакансии')
+      if(!action&&first){
+        const a=panel.querySelector('a')
+        a.href=offer(first,0).url;a.textContent='Условия заказа ↗'
+      }
       card('В процессе',[active?'В работе · '+active:'Нет принятых заказов',waiting.length?'Жду ответа · '+waiting.length:'',board.waiting?'В очереди · '+board.waiting:''].filter(Boolean).join(' / '),'sent','Мои отклики')
-      card('Чему научиться','Сверить два прайса в Excel и объяснить расхождения клиенту.','demo','Потренироваться')
+      card('Чему научиться',learn[0],'demo','Посмотреть пример')
+      panel.lastElementChild.querySelector('a').href=learn[2]
       area.append(panel)
+      if(board.queue.length){
+        const replies=el('details','regularJobs responseQueue')
+        replies.open=openReplies;replies.ontoggle=()=>{if(replies.isConnected)openReplies=replies.open}
+        replies.append(el('summary','','Ответы и встречи · '+board.queue.length))
+        for(const r of board.queue){
+          const item=el('p')
+          item.append(el('b','',r.name),el('span','',[taskNames[phase(r)]||'Проверить',r.when].filter(Boolean).join(' · ')))
+          replies.append(item)
+        }
+        replies.append(link('Перейти к переписке','inbox'));area.append(replies)
+      }
     }
     area.append(suggestions(goal))
     if(board){
@@ -284,35 +344,42 @@
     }
     const feed=income?.feed
     const now=Date.now()/1000
+    const listings=source===1?[]:(feed?.items||[]).map(job=>offer(job,now)).filter(Boolean)
     if(source!==1&&feed?.channels){
       const filters=el('div','channels17')
       for(const [code,name] of Object.entries({'':'Все',...feed.channels})){
-        const b=button(name,'',()=>{market=code;plan.more=false;redraw()})
+        const n=listings.filter(x=>!code||x.channel===code).length
+        const b=button(name+(n?' · '+n:''),'',()=>{market=code;plan.more=false;showLimited=false;redraw()})
+        b.setAttribute('aria-label',name)
         b.setAttribute('aria-pressed',String(code===market))
         filters.append(b)
       }
       block.insertBefore(filters,sub)
     }
     const filtered=source!==1&&feed?.channels&&market
-    const pool=[],unknown=[]
-    const hosts={kw:'kwork.ru',fr:'freelance.ru',fl:'www.fl.ru',fj:'www.freelancejob.ru',lz:'lolz.team'}
+    const pool=[],unknown=[],limited=[]
     if(source!==2)for(const job of income?.pipeline||[]){
       if(!/^rf-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<=0)continue
       const state={new:'Новый',talk:'Обсуждение',work:'В работе'}[job.state]
       if(!state)continue
       pool.push({...job,title:'Заказ №'+job.id.slice(3),role:state,direct:true,score:job.state==='work'?105:75})
     }
-    if(source!==1)for(const job of feed?.items||[]){
-      if(!/^(kw|fr|fl|fj|lz)-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<0||job.expires<=now)continue
-      const channel=job.id.split('-')[0]
-      const url=job.url||(channel==='kw'?'https://kwork.ru/projects/'+job.id.slice(3):'')
-      try{if(new URL(url).origin!=='https://'+hosts[channel])continue}catch{continue}
-      const item={...job,channel,url}
-      if(job.cap)pool.push(item)
+    for(const item of listings){
+      const {channel}=item
+      if(item.restricted&&(!filtered||filtered===channel)){
+        limited.push(item)
+        if(!showLimited&&!plan.ids.includes(item.id))continue
+      }
+      if(item.cap)pool.push(item)
       else if(!filtered||filtered===channel)unknown.push(item)
     }
     const baseEstimate=j=>cents(j.net??j.cap)
     const estimate=j=>Math.min(plan.custom.get(j.id)??baseEstimate(j),cents(j.cap))
+    if(limited.length){
+      const limit=button((showLimited?'Скрыть':'Показать')+' с ограничениями · '+limited.length,'lifeBack reviewAccess',()=>{showLimited=!showLimited;plan.more=showLimited;redraw()})
+      limit.setAttribute('aria-expanded',String(showLimited))
+      block.append(limit)
+    }
     if(unknown.length){
       const section=el('details','regularJobs')
       section.open=!!filtered&&!pool.some(p=>p.channel===market)
@@ -320,6 +387,8 @@
       for(const p of unknown){
         const a=el('a','lifeRoute',feed.channels[p.channel]+' · '+p.title+' ↗')
         a.target='_blank';a.rel='noopener noreferrer';a.href=p.url;section.append(a)
+        if(p.restricted)section.append(el('p','',p.review||'Проверь доступ к отклику'))
+        else section.append(draftFor(p))
       }
       block.append(section)
     }
@@ -328,11 +397,16 @@
       const coverage=remaining?Math.min(amount/remaining,1):0
       const fit=remaining?Math.min(amount/remaining,remaining/amount):0
       const competition=j.offers==null?0:j.offers<10?10:j.offers>50?-12:0
-      return j.score+coverage*35+fit*20+competition+(j.starter?23:0)-(j.restricted?45:0)
+      const recent=j.posted>0&&j.posted<=now?Math.max(0,12-(now-j.posted)/3600):0
+      return j.score+coverage*35+fit*20+competition+recent+(j.starter?23:0)-(j.restricted?250:0)
     }
     pool.sort((a,b)=>weight(b)-weight(a)||b.cap-a.cap||a.id.localeCompare(b.id))
     const available=pool.filter(j=>!filtered||j.channel===market)
     if(!available.length){
+      if(limited.length&&!showLimited&&!unknown.length){
+        sub.textContent='У оставшихся заказов нужно проверить доступ, график или требования.'
+        return block
+      }
       if(filtered||unknown.length){
         sub.textContent=unknown.length?'Эти заказы не входят в расчёт до согласования цены.':feed.checks?.[market]?'Подходящих заказов пока нет.':'Свежих данных с биржи пока нет.'
         if(['kw','lz'].includes(market))heading.append(link('Открыть',market==='kw'?'kwork':'lolz'))
@@ -356,15 +430,16 @@
     plan.ids=plan.ids.filter(k=>byId.has(k))
     const order=plan.ids.map(k=>byId.get(k))
     const rest=available.filter(p=>!plan.ids.includes(p.id))
-    const all=order.concat(rest)
+    const all=order.filter(j=>!filtered||j.channel===market).concat(rest)
     let sum=0
     const rows=[]
     function update(){
+      const progress=new Map()
       sum=0
+      for(const p of order){sum+=estimate(p);progress.set(p.id,sum)}
       for(const {p,after,price,selected} of rows){
         const value=estimate(p)
-        const left=remaining===null?null:Math.max(0,remaining-sum-value)
-        if(selected)sum+=value
+        const left=remaining===null?null:Math.max(0,remaining-(selected?progress.get(p.id):sum+value))
         price.textContent=(plan.custom.has(p.id)?'На руки ':p.direct?'После расходов ':'До ')+rub(value/100)
         if(left!==null){
           after.textContent=left===0?'Хватит на цель':(p.direct||plan.custom.has(p.id)?'Останется ':'Останется от ')+rub(left/100)
@@ -379,7 +454,7 @@
       }
     }
     const visible=all.filter((p,i)=>plan.more||i<Math.max(3,order.length+1)||plan.custom.has(p.id))
-    for(const [index,p] of visible.entries()){
+    for(const p of visible){
       const selected=plan.ids.includes(p.id)
       const row=el('div','matchRow')
       const text=el('div','matchInfo')
@@ -391,8 +466,13 @@
       if(p.starter)tags.push('Для старта')
       if(p.net!=null)tags.push('Бюджет до '+rub(p.cap))
       if(Number.isInteger(p.offers))tags.push('Откликов '+p.offers)
-      if(p.restricted)tags.push('Проверь доступ')
+      if(p.posted>0&&p.posted<=now&&p.channel!=='kw'&&p.channel!=='lz'){
+        const age=Math.floor((now-p.posted)/60)
+        tags.push(age<1?'только что':age<60?age+' мин назад':Math.floor(age/60)+' ч назад')
+      }
+      if(p.restricted)tags.push(p.review||'Проверь доступ')
       text.append(title,el('span','',tags.join(' · ')))
+      if(!p.direct&&!p.restricted)text.append(draftFor(p))
       const cash=el('div','matchCash')
       const price=button('','matchPrice',()=>{
         if(saving)return
@@ -446,7 +526,7 @@
       cash.append(price,after)
       row.append(text,cash)
       if(remaining!==null){
-        const b=button(selected?String(index+1):'＋','matchAdd',()=>{
+        const b=button(selected?String(plan.ids.indexOf(p.id)+1):'＋','matchAdd',()=>{
           if(selected)plan.ids=plan.ids.filter(k=>k!==p.id)
           else plan.ids.push(p.id)
           redraw()
@@ -561,7 +641,8 @@
   dialog.oncancel=e=>{if(saving)e.preventDefault()}
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
-    alertGoal=market='';openJobs=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
+    drafts.clear()
+    alertGoal=market='';openJobs=openReplies=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
     area.replaceChildren();dialog.close();dialog.replaceChildren();dialog.removeAttribute('aria-busy')
   }
