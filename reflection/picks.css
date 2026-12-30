@@ -94,3 +94,74 @@
 #pickGrid .pickItem[data-kind="3"] .pickCover img{object-position:center}
 #for-you:has(~ #rfMini:not([hidden])) #pickStatus:not(:empty),body:has(#rfMini:not([hidden])) #pickStatus:not(:empty){bottom:105px}
 @media(min-width:561px){#pickGrid .pickMain strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}}
+
+/* Twilight on the Amur */
+#evening{
+  --sky:clamp(345px,42vw,520px);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:130px;margin:0 0 clamp(28px,3vw,46px);
+  padding:15px clamp(16px,2.4vw,36px);
+  border-radius:21px;background:#11111b;box-shadow:0 0 0 1px #ffffff20
+}
+#evening::before,#evening::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+#evening::before{background:url("./evening.svg") no-repeat clamp(0px,5.5vw,110px) 57% / var(--sky) auto}
+#evening::after{background:linear-gradient(90deg,#11111b 0%,#11111b99 19%,transparent 34%,#11111b00 40%,#11111b 53%);box-shadow:inset 0 1px #ffffff0f}
+#evening button{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#ffffff0b;padding:10px 12px;border:1px solid #ffffff25;border-radius:13px;font:700 15px/1.1 Arial,sans-serif;letter-spacing:-.03em;color:#fffaf6;white-space:nowrap;margin:0}
+#evening .eveTitle{display:grid;justify-items:start;justify-content:start;gap:9px;text-align:left;background:none;border:0;padding:9px 0;white-space:normal;text-shadow:0 2px 16px #0e0914;min-width:0}
+#evening .eveTitle strong{font:700 clamp(23px,2.1vw,30px)/1 Arial;letter-spacing:-.052em;max-width:8em;text-wrap:balance}
+#evening .eveTitle span{color:#ff997d;font:700 14px/1.2 Arial,sans-serif}
+#evening :is(.eveMoods,.eveTimes){display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:8px}
+#evening :is(.eveMoods,.eveTimes):not([hidden]){animation:eveStep .26s ease-out}
+#evening svg{color:#ff7756;flex:none}
+#evening button:focus-visible,#pickDetail.tonight :is(button,a):focus-visible{outline:2px solid #fffbf6;outline-offset:3px}
+#pickDetail.tonight{background:linear-gradient(139deg,#37242a 0%,#181720 67%)}
+#pickDetail .eveLength{color:#fce5d2;font:600 16px/1.3 Arial;margin:7px 0 15px}
+#pickDetail.tonight .pickActions{margin-top:16px}
+#pickDetail .eveFooter{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #ffffff20;margin-top:18px;padding-top:5px}
+#pickDetail .eveFooter button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:none;border:0;padding:0;margin:0;letter-spacing:-.02em;font:14px Arial,sans-serif}
+#pickDetail .eveFooter .eveAgain{color:#ff8061;font-weight:700}
+#pickDetail.tonight .eveFirst{margin-bottom:3px}
+#pickDetail.tonight .eveFirst+.pickGenres{margin-top:0;font-size:14px;color:#bbb}
+#pickDetail.tonight .pickCover img.present{animation:eveStep .35s ease-out}
+#pickDetail.tonight .eveKicker{display:block;margin:0 12px 0 0}
+@media(max-width:560px){
+ #pickDetail.tonight .pickCover::before{content:'';position:absolute;inset:-20px;background:var(--art) center/cover;filter:blur(16px) brightness(.53)}
+ #pickDetail.tonight .pickCover::after{display:none}
+ #pickDetail.tonight .pickCover img{object-fit:contain;inset:0;margin:auto;height:89%;width:auto;max-width:90%;border-radius:8px;box-shadow:0 6px 21px #0005}
+ #pickDetail.tonight .pickMono{position:absolute}
+ #pickDetail.tonight .pickCover:has(img.present) .pickMono{visibility:hidden}
+}
+@keyframes eveStep{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(hover:hover){
+ #evening :is(.eveMoods,.eveTimes) button:hover{background:#ff603d;border-color:#ff603d;color:#140e12;transform:translateY(-2px)}
+ #evening button:hover svg{color:inherit}
+ #evening .eveTitle:hover span,#pickDetail .eveFooter button:hover{color:white}
+}
+@media(min-width:781px) and (max-width:1150px){
+ #evening{--sky:470px}
+ #evening:before{background-position:-20px 50%}
+ #evening:after{background:linear-gradient(90deg,#11111be0 0%,#11111b88 27%,transparent 35%,transparent 42%,#11111b 60%)}
+ #evening :is(.eveMoods,.eveTimes){grid-auto-flow:row;grid-template-columns:repeat(2,1fr);width:min(48%,355px)}
+ #evening .eveTimes{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:780px){
+ #evening{--sky:clamp(350px,112vw,560px);display:block;padding:13px 15px 15px;border-radius:17px}
+ #evening:before{background-position:right calc(-.27 * var(--sky)) top -17px}
+ #evening:after{background:linear-gradient(0deg,#11111b 0%,#11111b 41%,transparent 63%),linear-gradient(90deg,#11111bfa,#11111b9e 39%,transparent 68%)}
+ #evening .eveTitle{width:100%;margin-bottom:8px;padding:4px 0 7px;gap:7px}
+ #evening .eveTitle strong{font-size:24px}
+ #evening :is(.eveMoods,.eveTimes){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #evening .eveTimes{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #evening button{font-size:14px;gap:5px;padding:8px 4px;background:#23222f}
+ #evening svg{width:18px;height:18px}
+}
+@media(max-width:365px){
+ #evening{padding-inline:10px}
+ #evening button{font-size:13px}
+ #evening .eveTitle strong{font-size:21px}
+ #pickDetail .eveFooter button{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #evening *,#pickDetail.tonight *{animation:none!important;transition:none!important}
+}

@@ -16,10 +16,10 @@
   const traits={триллер:'thriller',ужас:'horror',хоррор:'horror',комеди:'comedy',мистик:'mystery',драм:'drama',детектив:'mystery',криминал:'crime',выжива:'survival',фантаст:'scifi',шутер:'shooter',сюжет:'story',стратег:'strategy',головолом:'puzzle',психолог:'psychological'}
   function rank({catalog,library,entries,ratings,shows,blocked,day}){
     const cards=new Map(),index=new Map(),avoid=new Set(),knownNames=new Set()
-    for(const [kind,id,name,tags,alias,year] of catalog){
+    for(const [kind,id,name,tags,alias,year,minutes] of catalog){
       const key=kind+'-'+id
       if(cards.has(key))continue
-      const item={kind,id,key,name,alias,year,tags,alt:tags.map(g=>label[g]).filter(Boolean).slice(0,2).join(' · ')}
+      const item={kind,id,key,name,alias,year,minutes,tags,alt:tags.map(g=>label[g]).filter(Boolean).slice(0,2).join(' · ')}
       cards.set(key,item)
       for(const n of [name,alias])if(n)index.set(byName(kind,n),item)
     }

@@ -15,7 +15,8 @@
     line.setAttribute('d',path);icon.append(line);return icon
   }
   let owner=false,epoch=0,category=-1,library,inventory=[],loading=false,loaded=0,last='',undo=null,clock
-  let used=new Set(),shown=[],buckets=[],renderedDay='',seeking=location.hash==='#for-you'
+  const isShelf=()=>['#for-you','#evening'].includes(location.hash)
+  let used=new Set(),shown=[],buckets=[],renderedDay='',seeking=isShelf()
   const applied=new Set()
   const delays=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
   function jump(){
@@ -26,7 +27,7 @@
   }
   shortcut.onclick=jump
   addEventListener('rf-picks',jump)
-  addEventListener('hashchange',()=>{if(location.hash==='#for-you')jump()})
+  addEventListener('hashchange',()=>{if(isShelf())jump()})
   function message(text,recover){
     clearTimeout(clock)
     note.replaceChildren(document.createTextNode(text))
@@ -48,6 +49,7 @@
     im.alt='';im.loading=eager?'eager':'lazy';im.decoding='async';im.referrerPolicy='no-referrer'
     im.onload=()=>{
       if(im.naturalWidth<=120&&sources.length){im.src=sources.shift();return}
+      if(eager)area.style.setProperty('--art','url('+JSON.stringify(im.currentSrc||im.src)+')')
       im.classList.add('present')
     }
     im.onerror=()=>{if(sources.length)im.src=sources.shift();else im.remove()}
@@ -84,7 +86,12 @@
       message('В планах · '+c.name)
     }catch{box.close();message('Не удалось сохранить запись')}
   }
-  function inspect(c){
+  const evening=RfEvening.mount({
+    block:$('evening'),visible,getData:()=>({buckets,library,loading}),notify:message,
+    show:(result,mood,another)=>inspect(result.c,{...result,mood,another})
+  })
+  function inspect(c,night=null){
+    box.classList.toggle('tonight',!!night)
     const cover=artwork(c,true),copy=el('div','pickDetailCopy')
     const close=el('button','pickExit')
     close.type='button';close.setAttribute('aria-label','Закрыть');close.append(glyph('M6 6l12 12M6 18 18 6'))
@@ -94,11 +101,24 @@
     const basis=c.common||c.alt
     if(c.source)why.textContent='По твоей оценке «'+c.source+'»'+(basis?' · '+basis:'')
     else why.textContent=c.kind===3?'Ещё не звучало · '+c.reason:'Для знакомства с новым жанром'
-    copy.append(el('small','',kinds[c.kind]+(c.year?' · '+c.year:'')),title)
+    if(night){
+      copy.append(el('small','eveKicker',night.mood+'  /  '+(night.queue?.length>1?'Плейлист':kinds[c.kind])))
+      copy.append(el('div','eveLength',night.detail))
+      if(night.queue?.length>1){
+        title.textContent=library.modes.find(m=>m.id===library.tracks[c.id].mode)?.title||'Вечерний микс'
+      }
+      why.textContent=c.source?c.reason:(c.kind===3?'Собрано из новых треков':c.alias&&c.alias!==c.name?c.alias:'')
+    }else copy.append(el('small','',kinds[c.kind]+(c.year?' · '+c.year:'')))
+    copy.append(title)
+    if(night?.queue?.length>1)copy.append(el('p','eveFirst','Сначала · '+c.name))
     if(c.alt)copy.append(el('p','pickGenres',c.alt))
-    copy.append(why)
+    if(why.textContent)copy.append(why)
     const actions=el('div','pickActions')
-    if(c.kind===3)actions.append(music(c))
+    if(c.kind===3){
+      const link=music(c)
+      if(night)link.eveningQueue=night.queue
+      actions.append(link)
+    }
     else{
       const later=el('button','pickPlan','＋ В планы')
       later.onclick=()=>plan(c)
@@ -119,7 +139,21 @@
       actions.append(later,rate,site)
     }
     const hide=el('button','pickPass','Не предлагать');hide.onclick=()=>pass(c)
-    copy.append(actions,hide);box.replaceChildren(close,cover,copy);box.showModal()
+    copy.append(actions)
+    if(night){
+      const nav=el('div','eveFooter')
+      if(night.another){
+        const next=el('button','eveAgain','Другой вариант')
+        next.prepend(glyph('M20 5v6h-6 M20 11a8 8 0 1 0-1.6 6'))
+        next.onclick=night.another
+        nav.append(next)
+      }
+      nav.append(hide);copy.append(nav)
+    }else copy.append(hide)
+    box.replaceChildren(close,cover,copy)
+    if(!box.open)box.showModal()
+    else (copy.querySelector('.eveAgain')||close).focus({preventScroll:true})
+    box.scrollTop=0
   }
   function card(c,i){
     const block=el('div','pickItem')
@@ -165,7 +199,7 @@
   function draw(force=false){
     const show=visible()
     panel.hidden=shortcut.hidden=!show
-    if(!show)return
+    if(!show){evening.clear();return}
     if(!loaded){
       if(!loading)load()
       return
@@ -192,6 +226,7 @@
       (category===3?(library?'Ты уже слышал все доступные треки.':'Музыка временно недоступна.'):'Здесь пока нет новых вариантов.')
     prompt.hidden=!prompt.textContent
     $('retryPicks').hidden=loading||!!library&&inventory.length>0
+    evening.update()
     if(seeking)requestAnimationFrame(jump)
   }
   async function load(){
@@ -200,7 +235,7 @@
     loading=true
     // Local seeds can render before slower optional clocks or catalog providers.
     const calls=[
-      fetch('./starts12.json?v=picks12',{signal:AbortSignal.timeout(8500)}).then(r=>r.json()),
+      fetch('./starts12.json?v=night14',{signal:AbortSignal.timeout(8500)}).then(r=>r.json()),
       RfTV.send({music:'catalog'}),RfTV.send({music:'state'})
     ]
     if(!loaded){
@@ -241,6 +276,7 @@
     owner=!!e.detail?.office
     epoch++
     if(!owner){
+      evening.clear()
       panel.hidden=shortcut.hidden=true
       loaded=0;loading=false;library=null;inventory=[];shown=[];buckets=[]
       used.clear();applied.clear();grid.replaceChildren();box.close();box.replaceChildren()

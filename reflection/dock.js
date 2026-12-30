@@ -181,7 +181,7 @@ window.RfDock = function(api){
     const content=doc.getElementById('rfArchive')
     if(!content)throw Error('archive')
     const style=doc.querySelector('style')
-    const scripts=['diary','sync','watch-api','portals','download','hub','rank','picks','office','visits']
+    const scripts=['diary','sync','watch-api','portals','download','hub','rank','evening','picks','office','visits']
     const styles=['watch','library','owner','hub','picks']
     const assets=Array.from(doc.querySelectorAll('script[src],link[rel=stylesheet]'),tag=>
       new URL(tag.getAttribute('src')||tag.getAttribute('href'),base))
@@ -258,7 +258,7 @@ window.RfDock = function(api){
     if(here&&active())ready();else showMusic()
     if(here){
       if(!active())api.open(request)
-      else if(pick)api.pick(url.hash,!!request)
+      else if(pick)api.pick(url.hash,!!request,request?.eveningQueue)
     }
     if(lastMusic!==here){
       lastMusic=here
@@ -266,7 +266,7 @@ window.RfDock = function(api){
       window.dispatchEvent(new Event('rfpage'))
     }
   }
-  async function go(url,push=true,playSong=false){
+  async function go(url,push=true,playSong=false,eveningQueue){
     const mine=++navigation
     if(push&&url.pathname===music.pathname&&location.pathname===archive.pathname&&!api.preview){
       const params=url.hash.slice(1)
@@ -300,7 +300,7 @@ window.RfDock = function(api){
     }
     // A track link is a play action only for this navigation, never for history.
     const track=playSong&&toMusic&&new URLSearchParams(url.hash.slice(1)).get('track')
-    reflect(url,push&&toMusic,track?{track,current:()=>mine===navigation&&url.href===location.href}:null)
+    reflect(url,push&&toMusic,track?{track,eveningQueue,current:()=>mine===navigation&&url.href===location.href}:null)
   }
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
@@ -315,7 +315,7 @@ window.RfDock = function(api){
       if(!isMusic()&&!u.hash)return
     }else return
     e.preventDefault()
-    go(u,true,a.matches('.hubSong'))
+    go(u,true,a.matches('.hubSong,.pickPlay'),a.eveningQueue)
   })
   addEventListener('rfhub',()=>go(new URL(location.href),false))
   addEventListener('popstate',()=>{

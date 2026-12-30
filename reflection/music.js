@@ -1066,7 +1066,9 @@
       room.scrollTop=0
       broadcast(lib.live)
       const play=opening.request
-      if(chosen&&play?.track===chosen&&play.current()&&!document.hidden)start(chosen)
+      if(chosen&&play?.track===chosen&&play.current()&&!document.hidden){
+        if(!startEvening(chosen,play.eveningQueue))start(chosen)
+      }
       if(isMusic()&&(chosen||hash.has('mix')))find('mDeck').scrollIntoView({block:'start'})
       else if(isMusic()&&hash.has('saved')&&lib.saved.length)find('mTabs').scrollIntoView({block:'start'})
       refresh(true)
@@ -1077,7 +1079,15 @@
       else notice('Музыка временно недоступна. Проверь соединение и открой раздел ещё раз.')
     }finally{if(g===generation)opening=null}
   }
-  function pick(hash,playSong=false){
+  function startEvening(id,ids){
+    if(guest||!Array.isArray(ids)||ids[0]!==id)return false
+    queue=ids.filter(k=>Object.hasOwn(lib.tracks,k))
+    discovery=false
+    edited=true
+    start(id,undefined,{zero:true})
+    return true
+  }
+  function pick(hash,playSong=false,eveningQueue){
     if(!active())return
     const params=new URLSearchParams(hash.slice(1))
     if(params.has('saved')&&!guest){
@@ -1088,7 +1098,10 @@
     const id=params.get('track'),mix=params.get('mix')
     if(id&&Object.hasOwn(lib.tracks,id)){
       mode=lib.tracks[id].mode
-      if(id!==current||!player){
+      if(eveningQueue){
+        showTab('radio')
+        startEvening(id,eveningQueue)
+      }else if(id!==current||!player){
         discovery=true
         showTab('radio')
         start(id,[id,...freshOrder().filter(x=>x!==id)])

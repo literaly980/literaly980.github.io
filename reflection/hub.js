@@ -316,6 +316,7 @@
       if(!q||q.split(/\s+/).every(w=>fold([name,sub,terms].join(' ')).includes(w)))
         result.push({name,sub,fn})
     }
+    if(office)add('Подбери мне на вечер','Настроение и время',()=>{go('library');dispatchEvent(new Event('rf-picks'))},'вечер настроение досуг подборка что посмотреть')
     if(office)add('Для тебя','Рекомендации',()=>{go('library');dispatchEvent(new Event('rf-picks'))},'рекомендации подборка похожее что посмотреть')
     if(!q){
       add('Сейчас смотрю','Сериалы',()=>go('watch'))
