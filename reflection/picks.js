@@ -38,6 +38,8 @@
     clock=setTimeout(()=>note.replaceChildren(),recover?6200:2300)
   }
   function addresses(c){
+    if(c.record?.poster?.[0]&&Array.isArray(c.record.poster))return c.record.poster.slice()
+    if(!c.id)return []
     if(c.kind===3)return c.audio?[RfCover(c.id)]:['https://i.ytimg.com/vi/'+c.id+'/hqdefault.jpg',RfCover(c.id)]
     if(c.kind===2)return ['https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+c.id+'/library_600x900.jpg','https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+c.id+'/header.jpg']
     return ['https://images.metahub.space/poster/small/'+c.id+'/img','https://images.metahub.space/poster/medium/'+c.id+'/img']
@@ -46,6 +48,7 @@
     const area=el('span','pickCover'),im=new Image(),sources=addresses(c)
     const fallback=el('span','pickMono',c.name.slice(0,1))
     fallback.setAttribute('aria-hidden','true');area.append(fallback)
+    if(!sources.length)return area
     im.alt='';im.loading=eager?'eager':'lazy';im.decoding='async';im.referrerPolicy='no-referrer'
     im.onload=()=>{
       if(im.naturalWidth<=120&&sources.length){im.src=sources.shift();return}
@@ -78,7 +81,7 @@
       box.close();return
     }
     if(!buckets[c.kind]?.some(x=>x.key===c.key)){box.close();draw(true);return}
-    const record={name:c.name,kind:c.kind,stage:0,review:'',date:today(),poster:addresses(c),score:0,pickTags:c.tags,pickId:c.id}
+    const record={name:c.name,kind:c.kind,stage:0,review:'',date:today(),poster:addresses(c),score:0,pickTags:c.tags,pickId:c.id,planMinutes:c.minutes||null}
     try{
       save([record,...list])
       box.close()
@@ -86,8 +89,50 @@
       message('В планах · '+c.name)
     }catch{box.close();message('Не удалось сохранить запись')}
   }
+  let plansOnly=false,planned=[]
+  const plansBox=$('planDialog')
+  function chooseSource(value){
+    plansOnly=value
+    $('eveNew').setAttribute('aria-pressed',String(!value))
+    $('evePlans').setAttribute('aria-pressed',String(value))
+    $('planTools').hidden=$('planAny').hidden=!value
+    evening.clear()
+    draw()
+  }
+  $('eveNew').onclick=()=>chooseSource(false)
+  $('evePlans').onclick=()=>chooseSource(true)
+  function readyFor(c){
+    if(owner&&isSynced&&!locked&&$('merge').hidden&&(!c||list.includes(c.record)))return true
+    message('Дождись синхронизации дневника и попробуй ещё раз.')
+    return false
+  }
+  function editPlan(c){
+    plansBox.close();box.close()
+    if(!readyFor(c))return
+    openEntry(c?list.indexOf(c.record):-1)
+    stages(0);planFields()
+    if(c?.minutes)$('planMinutes').value=c.minutes
+    $('caption').textContent=c?'Из моих планов':'Добавить в планы'
+  }
+  $('addPlan').onclick=()=>editPlan()
+  $('viewPlans').onclick=()=>{
+    if(!owner)return
+    const exit=el('button','lifeClose','Закрыть')
+    exit.onclick=()=>plansBox.close()
+    plansBox.replaceChildren(exit,el('h2','','Мои планы'))
+    for(const c of planned.flat()){
+      const row=el('button','planRow')
+      row.append(el('strong','',c.name),el('small','',kinds[c.kind]+(c.kind===2?'':c.minutes?' · '+c.minutes+' мин':' · Указать время')))
+      row.onclick=()=>editPlan(c)
+      plansBox.append(row)
+    }
+    plansBox.showModal()
+  }
   const evening=RfEvening.mount({
-    block:$('evening'),visible,getData:()=>({buckets,library,loading}),notify:message,
+    block:$('evening'),visible,getData:()=>({
+      buckets:plansOnly?planned:buckets,library:plansOnly?null:library,loading,plansOnly,
+      noMatch:()=>message('Совпадений нет. Смени настрой или уточни время в «Все планы».')
+    }),notify:message,
     show:(result,mood,another)=>inspect(result.c,{...result,mood,another})
   })
   function inspect(c,night=null){
@@ -109,12 +154,26 @@
       }
       why.textContent=c.source?c.reason:(c.kind===3?'Собрано из новых треков':c.alias&&c.alias!==c.name?c.alias:'')
     }else copy.append(el('small','',kinds[c.kind]+(c.year?' · '+c.year:'')))
+    if(c.record)why.textContent='Из моих планов'+(c.source?' · '+c.reason:'')
     copy.append(title)
     if(night?.queue?.length>1)copy.append(el('p','eveFirst','Сначала · '+c.name))
     if(c.alt)copy.append(el('p','pickGenres',c.alt))
     if(why.textContent)copy.append(why)
     const actions=el('div','pickActions')
-    if(c.kind===3){
+    if(c.record){
+      const start=el('button','pickPlan',c.kind===2?'Уже играю':'Уже смотрю')
+      start.onclick=()=>{
+        box.close()
+        if(!readyFor(c))return
+        try{
+          save(list.map(r=>r===c.record?{...r,stage:1,date:today()}:r))
+          draw(true);message('Сейчас · '+c.name)
+        }catch{message('Не удалось изменить статус')}
+      }
+      const edit=el('button','','Изменить')
+      edit.onclick=()=>editPlan(c)
+      actions.append(start,edit)
+    }else if(c.kind===3){
       const link=music(c)
       if(night)link.eveningQueue=night.queue
       actions.append(link)
@@ -148,7 +207,8 @@
         next.onclick=night.another
         nav.append(next)
       }
-      nav.append(hide);copy.append(nav)
+      if(!c.record)nav.append(hide)
+      if(nav.childElementCount)copy.append(nav)
     }else copy.append(hide)
     box.replaceChildren(close,cover,copy)
     if(!box.open)box.showModal()
@@ -210,6 +270,14 @@
     const shows=[...document.querySelectorAll('.tvShows a[data-series]')].map(a=>({kind:1,name:a.querySelector('strong')?.textContent||'',poster:[a.querySelector('img')?.src||'']}))
     const blocked=k=>applied.has(k)||RfTaste.ignored(k)
     buckets=RfPicks.rank({catalog:inventory,entries:list,shows,library,ratings,day,blocked})
+    planned=plansOnly?RfPicks.rank({catalog:inventory,entries:list,shows:[],day,plansOnly:true}):[]
+    const size=list.filter(r=>r.stage===0&&!r.played).length
+    $('planCount').textContent=size||''
+    $('viewPlans').hidden=!size
+    $('evening').hidden=plansOnly&&!size
+    const help=$('planHelp')
+    help.hidden=!plansOnly||size>0&&!planned.flat().some(c=>c.kind<2&&!c.minutes)
+    help.textContent=size?'Время неизвестно у части записей. Выбери «Без лимита» или добавь минуты в «Все планы».':'Пока пусто. Добавь свой вариант или нажми «＋» у рекомендации ниже.'
     const count=buckets.reduce((n,b,i)=>n+(category<0||i===category?b.length:0),0)
     shown=choose()
     if(!shown.length&&count){used.clear();shown=choose()}
@@ -277,6 +345,10 @@
     epoch++
     if(!owner){
       evening.clear()
+      plansBox.close();plansBox.replaceChildren();planned=[];plansOnly=false
+      $('eveNew').setAttribute('aria-pressed','true');$('evePlans').setAttribute('aria-pressed','false')
+      $('planCount').textContent='';$('planTools').hidden=$('planAny').hidden=$('planHelp').hidden=true
+      $('evening').hidden=false
       panel.hidden=shortcut.hidden=true
       loaded=0;loading=false;library=null;inventory=[];shown=[];buckets=[]
       used.clear();applied.clear();grid.replaceChildren();box.close();box.replaceChildren()

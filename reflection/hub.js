@@ -66,7 +66,7 @@
       RfPortals.work(work,workRows,link)
     }
     if(!box.hidden){suggest();loadCatalog()}
-    if(location.hash==='#work'||root.dataset.view==='work')showView()
+    if(['#work','#goals'].includes(location.hash)||root.dataset.view==='work')showView()
   }
   window.addEventListener('rf-office',workState)
   function clearSearch(resetSort=true){
@@ -119,7 +119,7 @@
   }
   function showView(){
     const hash=location.hash.slice(1).split('&')[0]
-    const section=Object.hasOwn(views,hash)&&!(hash==='work'&&!office)?hash:'library'
+    const section=hash==='goals'&&office?'work':Object.hasOwn(views,hash)&&!(hash==='work'&&!office)?hash:'library'
     if(clip.open)clip.close()
     bio(false)
     pick(tiles.find(tile=>tile.dataset.go===section))
@@ -129,6 +129,8 @@
       else btn.removeAttribute('aria-current')
     }
     work.hidden=section!=='work'
+    $('lifeGoals').hidden=work.hidden
+    if(hash==='goals'&&office)requestAnimationFrame(()=>$('lifeGoals').scrollIntoView({block:'start'}))
     ratings.hidden=section!=='ratings'
     $('hubVideo').hidden=section!=='video'
     $('libraryShelf').hidden=!['watch','movies','games'].includes(section)
@@ -141,7 +143,7 @@
     draw()
   }
   function go(where){
-    if(where==='work'&&!office)return
+    if(['work','goals'].includes(where)&&!office)return
     clearSearch(false)
     if(where==='ratings')rateKind='all'
     const url=new URL('./larp.html',location.href)
@@ -152,6 +154,7 @@
     if(bar.getBoundingClientRect().top<0)bar.scrollIntoView({block:'start'})
   }
   bar.querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+  $('openLife').onclick=()=>go('goals')
   const homeTab=root.querySelector('nav [data-section=archive]')
   homeTab.addEventListener('click',e=>{
     if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button)return
@@ -316,6 +319,7 @@
       if(!q||q.split(/\s+/).every(w=>fold([name,sub,terms].join(' ')).includes(w)))
         result.push({name,sub,fn})
     }
+    if(office)add('Цели и мечты','Работа · Мои планы',()=>go('goals'),'заработок заработать накопить деньги цель шаги план доход')
     if(office)add('Подбери мне на вечер','Настроение и время',()=>{go('library');dispatchEvent(new Event('rf-picks'))},'вечер настроение досуг подборка что посмотреть')
     if(office)add('Для тебя','Рекомендации',()=>{go('library');dispatchEvent(new Event('rf-picks'))},'рекомендации подборка похожее что посмотреть')
     if(!q){
@@ -438,7 +442,7 @@
   }
   workState({detail:null})
   showView()
-  if(location.hash==='#work'&&!localStorage.getItem(ownerKey))connect()
+  if(['#work','#goals'].includes(location.hash)&&!localStorage.getItem(ownerKey))connect()
   now();setInterval(now,10000)
   addEventListener('online',now)
   addEventListener('offline',()=>covers.radio(null))

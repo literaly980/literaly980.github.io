@@ -10,14 +10,19 @@
   const clock=min=>min<60?min+' мин':Math.floor(min/60)+' ч'+(min%60?' '+min%60+' мин':'')
   function options(buckets,library,mood,minutes){
     const prefs=moods[mood], pool=[]
-    if(!prefs||!Number.isFinite(minutes)||minutes<=0)return pool
+    if(!prefs||!Number.isFinite(minutes)||minutes<0)return pool
     const weight=c=>Math.max(-3,Math.min(3,c.score||0))
     for(const c of buckets.slice(0,3).flat()){
       const tags=c.tags
-      if(prefs.avoid?.some(t=>tags.includes(t)))continue
+      if(c.mood&&mood!=='any'&&c.mood!==mood)continue
+      if(!c.mood&&prefs.avoid?.some(t=>tags.includes(t)))continue
       const matches=prefs.tags?.filter(t=>tags.includes(t))
-      if(matches&&!matches.length)continue
+      if(!c.mood&&matches&&!matches.length)continue
       const relevance=weight(c)+Math.min(2,matches?.length||0)*.35
+      if(minutes===0){
+        if(c.record)pool.push({c,score:relevance,detail:c.minutes?(c.kind===1?'Серия ≈ ':'')+clock(c.minutes):'Без лимита'})
+        continue
+      }
       if(c.kind===2){
         // A session budget, never a promise about completing a game.
         const quick=tags.some(t=>['arcade','puzzle','casual','racing','platform','social'].includes(t))
@@ -31,7 +36,7 @@
         pool.push({c,score,detail})
       }
     }
-    if(library&&buckets[3]?.length){
+    if(minutes>0&&library&&buckets[3]?.length){
       const seconds=minutes*60
       const tracks=buckets[3].filter(c=>{
         const t=library.tracks[c.id]
@@ -90,7 +95,8 @@
       sub.textContent='← '+moods[choice].name
       const rows=options(data.buckets,data.library,choice,duration)
       if(!rows.length){
-        notify('Нет совпадений. Выбери другое время или настроение.')
+        if(data.plansOnly)data.noMatch()
+        else notify('Нет совпадений. Выбери другое время или настроение.')
         return
       }
       let fresh=rows.filter(x=>!seen.has(x.c.key))

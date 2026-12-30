@@ -63,14 +63,22 @@ function draw(){
  window.dispatchEvent(new Event('rf-draw'))
 }
 function stages(i){$('stage').replaceChildren(...status($('kind').selectedIndex).map(x=>new Option(x)));$('stage').selectedIndex=i===3&&$('kind').selectedIndex!==2?1:i}
-$('kind').onchange=()=>stages($('stage').selectedIndex)
+function planFields(){
+ const planned=$('stage').selectedIndex===0
+ $('planFields').hidden=!planned
+ $('planRuntime').hidden=$('kind').selectedIndex===2
+ $('planMinutes').disabled=!planned||$('kind').selectedIndex===2
+}
+$('stage').onchange=planFields
+$('kind').onchange=()=>{stages($('stage').selectedIndex);planFields()}
 function openEntry(i){
  seq++;clearTimeout(timer);selected=list[i]?.poster||"";$("choices").replaceChildren()
  editing=i;let r=list[i]||{name:'',kind:Math.min(2,Math.max(filter,0)),stage:2,review:'',score:0}
  $('err').textContent='';$('caption').textContent=i<0?'Новая запись':'Правка записи';$('remove').hidden=i<0
  for(const k of ['name','score','review'])$(k).value=r[k]
  $('feelEntry').replaceChildren(RfFeeling.group(r.score,n=>{$('score').value=n}))
- $('date').value=i<0?today():r.date;$('kind').selectedIndex=r.kind;stages(r.played?3:r.stage);dialog.showModal()
+ $('date').value=i<0?today():r.date;$('kind').selectedIndex=r.kind;stages(r.played?3:r.stage)
+ $('planMinutes').value=r.planMinutes||'';$('planMood').value=r.planMood||'';planFields();dialog.showModal()
 }
 function save(rows,restore=false){
  if(locked&&!restore||!valid(rows))throw Error()
@@ -81,12 +89,17 @@ $('cancel').onclick=()=>dialog.close()
 document.querySelector('form').onsubmit=e=>{
  e.preventDefault();const r={...list[editing],poster:selected,name:$('name').value.trim(),kind:$('kind').selectedIndex,stage:$('stage').selectedIndex,score:+$('score').value,date:$('date').value,review:$('review').value.trim()}
  r.played=r.stage===3
+ if(r.stage===0){
+   if(r.kind<2&&$('planMinutes').value)r.planMinutes=Number($('planMinutes').value)
+   else delete r.planMinutes
+   r.planMood=$('planMood').value
+ }
  if(r.played)r.stage=1
  if(r.kind!==list[editing]?.kind||r.name!==list[editing]?.name){delete r.pickTags;delete r.pickId}
  if(r.kind!==2||r.name!==list[editing]?.name){delete r.minutes;delete r.steam}
  if(!r.name){$('err').textContent='Введи название';return}
  stageFilter=-1
- try{save([r,...list.filter((x,i)=>i!==editing)]);if((filter!==-1||$('rfArchive').dataset.view==='library')&&filter!==r.kind)window.dispatchEvent(new CustomEvent('rf-kind',{detail:r.kind}));fillPoster(r)}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
+ try{save([r,...list.filter((x,i)=>i!==editing)]);if(!(r.stage===0&&$('evePlans').getAttribute('aria-pressed')==='true')&&(filter!==-1||$('rfArchive').dataset.view==='library')&&filter!==r.kind)window.dispatchEvent(new CustomEvent('rf-kind',{detail:r.kind}));fillPoster(r)}catch{$('err').textContent='Не удалось сохранить. Проверь хранилище браузера.'}
 }
 $('remove').onclick=()=>{if(confirm('Удалить запись?'))try{save(list.filter((x,i)=>i!==editing))}catch{$('err').textContent='Не удалось удалить'}}
 $('sort').onchange=$('find').oninput=draw

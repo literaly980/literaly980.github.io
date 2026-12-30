@@ -165,3 +165,111 @@
 @media(prefers-reduced-motion:reduce){
  #evening *,#pickDetail.tonight *{animation:none!important;transition:none!important}
 }
+/* Saved evening plans and the private goals view */
+#lifeGoals[hidden],#lifeDialog [hidden],#planFields[hidden],#planFields [hidden]{display:none!important}
+.lifeBar,#planTools,.lifeRoutes,.lifeHead,.lifeInfo,.lifeTabs{display:flex;align-items:center;gap:10px}
+.lifeBar{margin:0 0 14px;justify-content:space-between;white-space:nowrap}
+.eveSource{background:#1c1d22;border-radius:30px;display:flex;padding:3px}
+#for-you :where(.lifeBar,#planTools) button,#lifeGoals button,.lifeRoute,#lifeDialog button,#planDialog button{font:700 15px/1.15 Arial,sans-serif;letter-spacing:-.025em;background:none;color:#c1c0c8;border:none;border-radius:24px;min-height:44px;padding:0 16px;touch-action:manipulation}
+#for-you .eveSource button[aria-pressed=true],#lifeGoals .lifeTabs button[aria-pressed=true]{color:#17171b;background:#faf8f4}
+#planCount:not(:empty){font:700 .85em monospace;opacity:.74}
+#for-you .lifeBar button.lifeLink,#for-you #addPlan,#lifeGoals .lifeBack,#lifeDialog .lifeDel{color:#ff785c;padding:0}
+#planTools{margin:0 0 10px;justify-content:space-between}
+#for-you #viewPlans{background:#23232a;color:#fff}
+#planHelp{margin:0 0 26px;font-size:15px}
+#planFields{display:flex;gap:12px;flex-wrap:wrap}
+#planFields label{flex:1 1 176px;min-width:0}
+#planDialog,#lifeDialog{color:#f9f8f6;width:min(92vw,490px);padding:clamp(16px,3vw,26px);border-radius:22px;background:#17181e;border:1px solid #ffffff24;max-height:91dvh;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
+#planDialog::backdrop,#lifeDialog::backdrop{background:#020207bc;backdrop-filter:blur(7px)}
+#planDialog h2,#lifeDialog h2{font:700 27px/44px Arial,sans-serif;letter-spacing:-.055em;margin:0 0 12px}
+#planDialog .lifeClose,#lifeDialog .lifeClose{float:right;color:#c9c8ce;padding:0 0 0 8px}
+#planDialog .planRow{display:grid;text-align:left;gap:6px;width:100%;padding:12px 0;border-top:1px solid #ffffff19;border-radius:0;overflow-wrap:anywhere;color:#fff;font-size:18px}
+#planDialog small{color:#ff785c;font:500 14px Arial;text-transform:none;letter-spacing:0}
+#lifeGoals{scroll-margin-top:18px;color:#f9f8f5;margin-bottom:16px}
+#lifeGoals .lifeCompact{display:flex;gap:14px;width:100%;background:linear-gradient(100deg,#201b29 45%,#281c2b88),url(./summit.svg) 100% 39% / 245px auto no-repeat #16141c;padding:14px 18px;align-items:center;min-height:65px;border-radius:16px;text-align:left;color:white;font-size:18px;box-shadow:inset 0 0 0 1px #ffffff15}
+.lifeCompact strong{white-space:nowrap}
+.lifeCompact span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#e2d8e1}
+.lifeCompact i{font:22px Arial;margin-left:auto;color:#fff}
+.lifeHead{margin-bottom:18px;flex-wrap:wrap;gap:8px 24px}
+.lifeHead h2{font:bold clamp(27px,4vw,47px)/1.1 Arial,sans-serif;letter-spacing:-.063em;color:#fff8f1;margin:0 auto 0 0}
+.lifeHead h2:after{content:".";color:#ff5234}
+#lifeGoals .lifeNew,#lifeDialog .lifeNew{background:#ff603e;color:#160e0b;padding:0 18px}
+.lifeWrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.5vw,34px)}
+#lifeGoals .lifeHero{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:272px;overflow:hidden;gap:14px;padding:clamp(20px,2.4vw,32px);border-radius:23px;background:#151322;box-shadow:inset 0 0 0 1px #ffffff19;animation:none;overflow-wrap:anywhere}
+.lifeHero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#12121fed 0%,#161524b8 42%,#15132003 84%),linear-gradient(0deg,#10101ce8,transparent 62%),url(./summit.svg) right center/cover no-repeat}
+.lifeInfo{justify-content:space-between;width:100%}
+#lifeGoals .lifeEdit,#lifeDialog .lifeEdit{background:#16131bd9;box-shadow:inset 0 0 0 1px #ffffff38;color:white;font-size:13px;padding:0 13px;min-height:38px}
+.lifeHero small{color:#ffb39e;font:700 12px/1.1 monospace;text-transform:uppercase;letter-spacing:.08em}
+#lifeGoals h3{margin:0;font:700 25px/1.1 Arial,sans-serif;letter-spacing:-.045em}
+#lifeGoals .lifeHero h3{font-size:clamp(23px,2.2vw,30px);max-width:78%;text-shadow:0 1px 8px #15101c88}
+.lifeValue{font:700 clamp(32px,4.1vw,58px)/1.02 Arial,sans-serif;letter-spacing:-.065em;text-shadow:0 2px 18px #110b1b77}
+.lifeValue span{font-size:.45em;letter-spacing:-.035em;color:#f3e7e3;white-space:normal}
+#lifeGoals progress{display:block;position:static;appearance:none;width:100%;height:8px;background:#ffffff38;border:0;border-radius:8px;overflow:hidden;accent-color:#ff663f}
+#lifeGoals progress::-webkit-progress-bar{background:none}
+#lifeGoals progress::-webkit-progress-value{background:linear-gradient(100deg,#ff5430,#ffbb70);border-radius:10px}
+#lifeGoals progress::-moz-progress-bar{background:#ff663f}
+#lifeGoals .lifePace{margin:0;color:white;font:bold 16px/1.36 Arial,sans-serif;letter-spacing:-.022em;text-shadow:0 2px 7px #0009}
+.lifeRoutes{gap:7px;flex-wrap:wrap;margin-top:6px}
+#lifeGoals .lifeRoute{display:flex;align-items:center;background:#ffffff19;color:#fff;box-shadow:inset 0 0 0 1px #fff2;text-decoration:none}
+#lifeGoals .lifeMeta,#lifeDialog .lifeMeta,.lifeSync,.lifeStatus{font:400 14px/1.4 Arial,sans-serif;color:#bbb9c5;letter-spacing:-.012em;margin:0}
+#lifeGoals .lifeHero .lifeMeta{color:#e0d2d7}
+.lifeSync{margin:12px 0 26px;font-size:13px;color:#a3a1ad}
+.lifeStatus:not(:empty){margin-bottom:12px;color:#ffc6b7}
+.lifeStatus button{margin-left:12px}
+#lifeGoals .lifeStatus:empty{margin:0}
+.lifeTabs{gap:6px;overflow:auto;scrollbar-width:thin;margin-bottom:14px}
+#lifeGoals .lifeTabs button{background:#202027;white-space:nowrap;flex:none;max-width:85%;overflow:hidden;text-overflow:ellipsis}
+.lifeSteps{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;min-width:0;max-height:390px;overflow:auto;justify-content:safe center}
+#lifeGoals .lifeChoice{flex:1 0 auto;background:#1b1b23;display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:5px 10px;border:1px solid #ffffff12;padding:14px 19px;width:100%;text-align:left;border-radius:16px;color:#fffaf5}
+.lifeChoice strong{font-size:21px;letter-spacing:-.045em}
+.lifeChoice span{grid-row:2;font:400 14px/1.27 Arial,sans-serif;color:#bebdc5}
+.lifeChoice i{grid-column:2;grid-row:1/3;font:400 24px Arial;color:#ff714e}
+#lifeGoals .lifeStep{flex:none;display:flex;align-items:center;gap:12px;border-radius:0;text-align:left;width:100%;color:#fff;padding:10px 0 13px;background:transparent;border-bottom:1px solid #ffffff1c}
+.lifeStep i{display:grid;place-content:center;flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid #938c94;color:#201619}
+.lifeStep span{overflow-wrap:anywhere}
+.lifeStep[aria-pressed=true] i{background:#ff6947;border-color:#ff6947}
+.lifeStep[aria-pressed=true] span{text-decoration:line-through;color:#b4b1b8}
+#lifeDialog form,#lifeDialog fieldset{margin:0;border:0;padding:0;display:block;min-width:0}
+#lifeDialog label{display:block;color:#d5d4da;font:600 14px/1.3 Arial,sans-serif;margin:0 0 13px;min-width:0}
+#lifeDialog :is(input,select,textarea){display:block;width:100%;min-width:0;font:400 16px/1.2 Arial,sans-serif;letter-spacing:0;background:#24252e;color:white;border:1px solid #fff2;border-radius:11px;margin-top:5px;padding:11px 10px;min-height:44px}
+#lifeDialog .lifePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#lifeDialog .lifeMeta{margin-bottom:14px}
+#lifeDialog .lifeNew{width:100%;min-height:48px}
+#lifeDialog .lifeDel{margin-bottom:5px}
+#lifeGoals :is(button,a):hover,#planDialog button:hover,#lifeDialog button:hover{color:white;background-color:#35303c}
+@media(max-width:780px){
+ .lifeWrap{grid-template-columns:minmax(0,1fr)}
+ .lifeHead{gap:4px 10px}
+ #lifeGoals .lifeHead .lifeBack{width:100%;text-align:left}
+ #lifeGoals .lifeHero{min-height:212px;gap:12px}
+ .lifeHero:before{background-size:cover,cover,auto 100%;background-position:center,center,79% center}
+ .lifeHead h2{font-size:clamp(24px,6vw,32px)}
+ #lifeGoals .lifeSteps h3{font-size:22px;margin-top:4px}
+ #lifeGoals .lifeChoice{padding:13px 15px}
+ #lifeGoals .lifeChoice strong{font-size:19px}
+ .lifeRoutes{gap:6px}
+ #lifeGoals .lifeRoutes :is(a,button){font-size:14px;padding:0 12px}
+}
+@media(max-width:540px){
+ .lifeBar{gap:4px}
+ #for-you .lifeBar button.lifeLink{padding:0}
+ #for-you .lifeBar button{font-size:13px;padding:0 10px;min-height:42px}
+ .lifeSync{font-size:12px}
+ .lifeCompact span{font-size:13px}
+ #for-you .lifeBar button{padding-inline:8px}
+ #planDialog h2,#lifeDialog h2{font-size:24px}
+ #lifeGoals .lifeNew{padding:0 13px;font-size:14px}
+ #lifeDialog .lifePair{gap:0 6px}
+ #lifeDialog input[type=date]{padding:10px 4px;font-size:15px}
+}
+@media(max-width:365px){
+ #for-you .lifeBar .lifeLink span{display:none}
+ #for-you .lifeBar button{padding-inline:6px;font-size:12px}
+ #lifeDialog .lifePair{grid-template-columns:1fr}
+ #lifeGoals .lifeHero{padding:16px}
+ #lifeGoals .lifeHead h2{font-size:23px}
+ #lifeGoals .lifeHead .lifeNew{font-size:13px;padding:0 10px}
+}
+#evening .eveTimes:has(#planAny:not([hidden])){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));width:min(48%,430px)}
+#evening #planAny{grid-column:1/-1;color:#ffab91}
+@media(max-width:780px){#evening .eveTimes:has(#planAny:not([hidden])){width:100%}}

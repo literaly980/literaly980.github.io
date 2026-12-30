@@ -14,7 +14,7 @@
   // The diary also stores an empty string when an entry has no artwork.
   const posterId=r=>r.pickId||r.steam||String(r.poster||'').match(/\/(tt\d{5,12})\/|\/apps\/(\d+)\//)?.slice(1).find(Boolean)
   const traits={триллер:'thriller',ужас:'horror',хоррор:'horror',комеди:'comedy',мистик:'mystery',драм:'drama',детектив:'mystery',криминал:'crime',выжива:'survival',фантаст:'scifi',шутер:'shooter',сюжет:'story',стратег:'strategy',головолом:'puzzle',психолог:'psychological'}
-  function rank({catalog,library,entries,ratings,shows,blocked,day}){
+  function rank({catalog,library,entries,ratings,shows,blocked,day,plansOnly=false}){
     const cards=new Map(),index=new Map(),avoid=new Set(),knownNames=new Set()
     for(const [kind,id,name,tags,alias,year,minutes] of catalog){
       const key=kind+'-'+id
@@ -23,7 +23,7 @@
       cards.set(key,item)
       for(const n of [name,alias])if(n)index.set(byName(kind,n),item)
     }
-    const seeds=[]
+    const seeds=[],plans=[]
     for(const r of [...entries,...shows]){
       const key=byName(r.kind,r.name)
       knownNames.add(key)
@@ -32,12 +32,19 @@
       if(id)avoid.add(r.kind+'-'+id)
       if(item)avoid.add(item.key)
       const tags=item?.tags||(Array.isArray(r.pickTags)?r.pickTags:null)||Object.entries(traits).filter(([w])=>String(r.review||'').toLowerCase().includes(w)).map(([,g])=>g)
+      if(plansOnly&&r.stage===0&&!r.played){
+        const validId=r.kind===2?/^\d+$/:/^tt\d+$/
+        const code=item?.id||(validId.test(id)?String(id):'')
+        plans.push({...item,kind:r.kind,id:code,name:r.name,key:'plan-'+(item?.key||key),record:r,
+          tags,alt:item?.alt||tags.map(t=>label[t]).filter(Boolean).slice(0,2).join(' · '),
+          minutes:r.planMinutes||item?.minutes,mood:r.planMood})
+      }
       if(r.score&&tags.length)seeds.push({kind:r.kind,name:r.name,tags,value:impact(r.score)})
     }
     const buckets=[[],[],[],[]]
-    for(const item of cards.values()){
+    for(const item of plansOnly?plans:cards.values()){
       const {kind,key,name,alias,tags}=item
-      if(avoid.has(key)||blocked(key)||knownNames.has(byName(kind,name))||alias&&knownNames.has(byName(kind,alias)))continue
+      if(!plansOnly&&(avoid.has(key)||blocked(key)||knownNames.has(byName(kind,name))||alias&&knownNames.has(byName(kind,alias))))continue
       let score=0,best=0
       for(const seed of seeds){
         const common=tags.filter(g=>seed.tags.includes(g))
@@ -55,7 +62,7 @@
       item.score=score+hash(day+key)*.72
       buckets[kind].push(item)
     }
-    if(library){
+    if(library&&!plansOnly){
       const {tracks,saved=[],hidden=[],recent=[]}=library
       const played=new Set([...saved,...hidden,...recent,...ratings.map(r=>r.id)])
       const avoidSongs=new Set([...played].filter(i=>tracks[i]).map(i=>sameSong(tracks[i])))
