@@ -299,7 +299,40 @@
         fields.append(el('p','lifeMeta',p.title+' · до '+rub(p.cap)))
         const amount=field('expected','Сколько пойдёт на цель, ₽','number',estimate(p)/100)
         amount.step='0.01';amount.min='0.01';amount.max=p.cap;amount.required=true;amount.inputMode='decimal'
-        fields.append(el('p','lifeMeta','Только для этого расчёта. Укажи сумму после комиссии и расходов.'))
+        fields.append(el('p','lifeMeta','Это прогноз. На баланс не влияет.'))
+        const helper=el('details'),open=el('summary','lifeBack','Сколько останется за час?')
+        helper.append(open);fields.append(helper)
+        const inputs=[]
+        function addEstimate(name,label,value,max){
+          const x=field(name,label,'number',value)
+          x.min=0;x.max=max;x.step='0.01';x.inputMode='decimal'
+          helper.append(x.parentNode);inputs.push(x);return x
+        }
+        const gross=addEstimate('gross','Цена до удержаний, ₽',p.cap,p.cap)
+        const pct=addEstimate('cut','Удержания от цены, %',0,100)
+        const spend=addEstimate('expenses','Другие расходы, ₽',0,999999999)
+        const work=addEstimate('work','Часы работы','','9999')
+        const extra=addEstimate('edits','Переписка и правки, ч',0,9999)
+        const output=el('p','lifeMeta');output.setAttribute('role','status')
+        const use=button('Взять остаток для цели','lifeBack',()=>{
+          if(use.disabled)return
+          amount.value=String(net/100);helper.open=false;amount.focus()
+        })
+        let net=0
+        const recalc=()=>{
+          const time=+work.value + +extra.value
+          net=Math.round(+gross.value*(100-Number(pct.value)))-cents(+spend.value)
+          const valid=inputs.every(x=>x.value!==''&&x.validity.valid)&&+work.value>0&&+gross.value>0
+          use.disabled=!valid||net<=0||net>cents(p.cap)
+          output.textContent=!valid?'Укажи цену и часы работы. Включи комиссии в удержания.':
+            'Останется '+rub(net/100)+' · '+rub(net/100/time)+' за час'+(net<=0?' · заказ не покрывает расходы':'')
+        }
+        for(const x of inputs)x.oninput=recalc
+        helper.append(output,use);recalc()
+        helper.ontoggle=()=>{for(const x of inputs)x.disabled=!helper.open;if(helper.open)recalc()}
+        const full=el('a','lifeRoute','Расчёт на четыре недели ↗')
+        full.href='./price/#profit';full.target='_blank';full.rel='noopener noreferrer'
+        fields.append(full)
         show(()=>{
           if(cents(+amount.value)===cents(p.cap))plan.custom.delete(p.id)
           else plan.custom.set(p.id,cents(+amount.value))

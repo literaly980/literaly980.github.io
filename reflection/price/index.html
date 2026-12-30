@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101112">
+<title>Сравнить два прайса Excel и CSV по артикулам бесплатно · Reflection</title>
+<meta name="description" content="Проверьте цены и дубли в одном файле или сравните два прайса по артикулу. Скачайте отчёт Excel. До 10 000 строк, без регистрации и отправки файлов.">
+<link rel="canonical" href="https://literaly980.github.io/reflection/price/">
+<meta property="og:title" content="Что изменилось в прайсе? · Reflection"><meta property="og:description" content="Проверка артикулов, цен и остатков прямо в браузере. С отчётом для Excel.">
+<link rel="icon" href="../mark-0.png"><link rel="stylesheet" href="../cases/catalog-fonts.css"><link rel="stylesheet" href="style.css">
+<script defer src="../cases/catalog-xlsx.js"></script><script defer src="reader.js"></script><script defer src="rules.js"></script><script defer src="audit.js"></script><script defer src="services.js"></script><script defer src="ui.js"></script>
+</head><body>
+<a href="#main" class="skip">К содержимому</a>
+<header><a href="../projects.html" class="brand" aria-label="Reflection, проекты">R<span>//</span>F</a>
+<nav aria-label="Инструменты"><a href="#check">Прайсы</a><a href="#profit">Доход за час</a><a href="#order">Заказать работу</a></nav>
+<a href="../projects.html" class="back">Все проекты ↗</a></header>
+<main id="main">
+<noscript>Для расчётов в браузере включите JavaScript.</noscript>
+<section id="check">
+<div class="hero">
+<div><div class="kicker">Reflection &nbsp;/&nbsp; Таблицы</div>
+<h1>Сверка<br>прайсов<span>.</span></h1>
+<p>Загрузите один файл для проверки ошибок или два, чтобы увидеть изменения цен и остатков по артикулам.</p>
+<div class="actions"><button class="go" id="choose">Выбрать файл ↑</button><button id="demo">Посмотреть пример</button></div>
+</div>
+<svg class="art" viewBox="0 0 510 340" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#424447"/></pattern>
+<pattern id="bars" width="33" height="33" patternUnits="userSpaceOnUse"><path fill="#121314" d="M0 0h2v33H0z M5 0h5v33H5z M13 0h1v33h-1z M16 0h2v33h-2z M21 0h7v33h-7z M31 0h1v33h-1z"/></pattern>
+</defs>
+<rect width="510" height="340" fill="url(#grid)"/>
+<g transform="translate(40,87) rotate(-14)"><path d="M18 0H256L317 66V120L256 186H18Q0 186 0 168V18Q0 0 18 0" fill="#f1e8d9"/><text x="20" y="37">01 / A-108</text><text x="18" y="106" font-weight="800" font-size="45">950 ₽</text><path d="M15 88H208" stroke="#fe5234" stroke-width="6"/><rect x="23" y="131" width="130" height="30" fill="url(#bars)"/></g>
+<g transform="translate(173,76) rotate(12)"><path d="M20 0H258L318 70V124L258 196H20Q0 196 0 176V20Q0 0 20 0" fill="#ff613a"/><text x="22" y="39">02 / A-108</text><text x="18" y="113" font-weight="800" font-size="68">810 ₽</text><rect x="25" y="140" width="190" height="32" fill="url(#bars)"/><circle cx="277" cy="98" r="13" fill="#121314"/></g>
+<path d="M423 231C480 270 504 164 476 114C455 74 400 70 388 94" fill="none" stroke="#f4eddf" stroke-width="4" stroke-linecap="round"/>
+</svg></div>
+<div class="strip"><b>Только в вашем браузере</b><span>XLSX, CSV, TSV · до 5 МБ и 10 000 строк на файл</span></div>
+<div id="tables" class="split"></div>
+<div class="line" id="offerJump"><a href="#order/compare">Поручить сверку Богдану · от 3 000 ₽ ↗</a><a href="#order/catalog">Получить прайс с сайта · от 500 ₽ ↗</a></div>
+<div id="ops" class="actions" hidden><label><input type="checkbox" id="strict"> Учитывать регистр кодов</label><button id="swap">Поменять местами</button><button id="clear">Очистить всё</button></div>
+<p id="alert" role="alert"></p>
+<section id="output" aria-label="Результаты проверки" hidden>
+<div class="line"><h2 tabindex="-1" id="heading">Отчёт</h2><span class="pill" id="sample">Пример</span></div>
+<p id="totals" role="status"></p>
+<div id="metrics"></div>
+<div class="line tabs"><button id="diff">Сравнение</button><button id="errors">Замечания</button></div>
+<div class="filter">
+<label>Показать<select id="kind"></select></label>
+<label>Поиск<input id="search" type="search" maxlength="100" placeholder="Артикул или текст"></label>
+<label id="minLabel">Изменение от, %<input id="threshold" type="number" value="0" min="0" max="1000000" step="any"></label>
+<label>Сортировка<select id="sort"></select></label>
+</div>
+<div class="line"><span id="count" role="status"></span><button id="unfilter" class="quiet">Сбросить фильтры</button></div>
+<div id="result"></div>
+<div class="actions" id="pages"><button id="prev">← Назад</button><span id="num"></span><button id="next">Дальше →</button></div>
+<div class="actions"><button id="xlsx" class="go">Скачать Excel</button><button id="csv">CSV</button><button id="summary">Копировать итог</button><button id="print">Печать</button></div>
+<small id="exportNote">Скачиваются все отфильтрованные строки текущего раздела.</small>
+<div id="follow" class="callout"></div>
+</section>
+<details><summary>Как подготовить файл и прочитать результат</summary>
+<p>Первая строка — заголовки. Нужны артикул и цена. Их можно выбрать вручную. Скачайте <a href="before.csv" download>первый пример</a> и <a href="after.csv" download>второй пример</a>. Можно скопировать ячейки из таблицы и вставить как текст.</p>
+<p>Сохраняйте длинные коды и даты текстом. Для дат подойдёт ДД.ММ.ГГГГ. Формулы замените значениями. Пустые строки до шапки не считаются. Лимит 80 колонок и 180 000 ячеек. В Excel обрабатывается выбранный видимый лист, включая скрытые строки.</p>
+<p>Сравниваем цены за единицу. Сумма изменений — разница стоимости корзины из одной штуки каждого сопоставимого товара. Отсутствие валюты в обоих файлах означает расчёт в условных единицах. Пропуски, дубли и сомнительные цены не входят в итог. Проверяйте, что в обоих файлах одинаковые единицы, скидки и условия поставки.</p>
+<details><summary>Какие ещё столбцы распознаются</summary><p id="columns"></p></details>
+<details><summary>Все правила проверки</summary><ul id="guide"></ul></details>
+</details>
+<div class="line footnote"><a href="../cases/catalog.html">Сначала получить прайс с сайта ↗</a><button class="quiet" id="share">Поделиться инструментом</button></div>
+</section>
+<section id="profit" hidden>
+<div class="kicker">Reflection &nbsp;/&nbsp; Калькулятор</div>
+<h1>Сколько останется<span>?</span></h1><p>Оцените заказ с учётом переписки, правок и расходов. Ставки удержаний задаёте вы.</p>
+<div class="split"><div><div id="numbers" class="filter"></div><div class="actions"><button id="resetBudget">Пример</button><button id="save">Запомнить на устройстве</button><button id="forget">Забыть</button></div></div>
+<div class="ticket"><div id="calc" role="status"></div><button class="go" id="copyCalc">Скопировать расчёт</button></div></div>
+<details><summary>Как считаем</summary><p>Комиссия и налог в этой модели задаются как проценты от всей цены. Вычитаем их и расходы, делим остаток на все часы. Минимальную цену округляем вверх до рубля. План рассчитан на четыре недели одинаковых заказов. Это оценка при ваших вводных.</p></details>
+<div class="callout"><h2>Уже берёте заказы?</h2><p>В трекере можно записывать сроки, расходы и полученные оплаты. Посмотрите, как он работает, до покупки.</p><a class="go" href="https://literaly980.github.io/portfolio/?src=portfolio#tracker" rel="noreferrer">Демо трекера · полная версия 490 ₽ ↗</a></div>
+</section>
+<section id="order" hidden>
+<div class="kicker">Богдан Медведев &nbsp;/&nbsp; Kwork</div><h1>Обсудим задачу<span>.</span></h1><p>Выберите услугу и соберите короткое задание. Скопируйте его и отправьте в чате Kwork. Сайт сам ничего не отправляет.</p>
+<div class="split"><div id="menu"></div><div id="brief" class="ticket"></div></div>
+</section>
+<div role="status" id="notice" hidden></div>
+</main>
+<footer><a href="../projects.html">← Портфолио</a><span>Богдан Медведев · Reflection</span></footer>
+</body></html>
