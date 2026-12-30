@@ -84,7 +84,7 @@
       for(const [k,v] of Object.entries({ink,tone,light,pearl}))room.style.setProperty('--stage-'+k,v)
       const backdrop=find('mBackdrop')
       backdrop.innerHTML=album(current,t)
-      wakeStage()
+      if(!room.classList.contains('mQuiet'))wakeStage()
     }
   }
   function stageButton(expanded){
@@ -118,6 +118,7 @@
   }
   function closeStage(restore=true){
     if(!stage)return
+    clearSwipe()
     const old=stage
     stage=null
     clearTimeout(idleTimer)
@@ -144,24 +145,85 @@
   }
   window.addEventListener('pagehide',()=>closeStage(false))
   reduced.addEventListener?.('change',()=>wakeStage())
+  // Keep the embedded player's own controls usable. Its caption is a swipe surface too.
+  function clearSwipe(){
+    const drag=stage?.swipe
+    if(!drag)return
+    stage.swipe=null
+    drag.surface.style.removeProperty('transform')
+    if(room.hasPointerCapture(drag.id))room.releasePointerCapture(drag.id)
+  }
+  function finishGesture(e){
+    if(!stage)return
+    const drag=stage.swipe
+    if(drag&&drag.id!==e.pointerId)return
+    stage.dragging=false
+    if(!drag){wakeStage();return}
+    clearSwipe()
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    const dir=dx<0?1:-1
+    const moved=drag.moved||Math.max(Math.abs(dx),Math.abs(dy))>=10
+    if(!moved&&e.type==='pointerup'){wakeStage();return}
+    // A touch can generate a click on the new cover after pointerup.
+    stage.ignoreClick=true
+    if(e.type==='pointerup'&&drag.horizontal!==false&&drag.player===player&&drag.track===current&&
+       Math.abs(dx)>=drag.threshold&&Math.abs(dx)>Math.abs(dy)*1.5&&canStep(dir)){
+      move(dir)
+    }
+    if(!room.classList.contains('mQuiet'))wakeStage()
+    if(reduced.matches||!drag.surface.isConnected)return
+    const changed=current!==drag.track
+    const offset=changed?dir*46:drag.pull
+    if(offset)stage.slide=drag.surface.animate([
+      {transform:'translateX('+offset+'px)',opacity:changed ? .55 : 1},
+      {transform:'translateX(0)',opacity:1}
+    ],{duration:260,easing:'cubic-bezier(.2,.8,.25,1)'})
+  }
   room.addEventListener('pointermove',e=>{
     if(stage&&e.pointerType==='mouse')wakeStage()
+    const drag=stage?.swipe
+    if(!drag||e.pointerId!==drag.id)return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(!drag.moved){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<10)return
+      drag.moved=true
+      drag.horizontal=Math.abs(dx)>Math.abs(dy)*1.5
+      if(drag.horizontal)room.setPointerCapture(e.pointerId)
+    }
+    if(!drag.horizontal||reduced.matches)return
+    drag.pull=44*Math.tanh(dx/130)
+    drag.surface.style.transform='translateX('+drag.pull+'px)'
   })
   room.addEventListener('pointerdown',e=>{
     if(!stage)return
+    if(!e.isPrimary||stage.swipe){
+      stage.ignoreClick=true
+      clearSwipe()
+      return
+    }
     stage.dragging=true
-    stage.revealing=room.classList.contains('mQuiet')&&e.pointerType!=='mouse'
+    stage.ignoreClick=room.classList.contains('mQuiet')&&e.pointerType!=='mouse'
+    const surface=e.target.closest('#mVideo, #mNow')
+    if(surface&&e.pointerType==='touch'&&!e.button){
+      clearTimeout(idleTimer)
+      stage.slide?.cancel()
+      stage.swipe={surface,player,track:current,id:e.pointerId,x:e.clientX,y:e.clientY,
+        threshold:Math.max(42,Math.min(72,surface.clientWidth*.17))}
+      return
+    }
     wakeStage()
   })
-  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{
-    if(stage){stage.dragging=false;wakeStage()}
+  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,finishGesture)
+  room.addEventListener('lostpointercapture',e=>{
+    if(e.target===room&&stage?.swipe?.id===e.pointerId)finishGesture(e)
   })
   room.addEventListener('click',e=>{
     if(!stage)return
-    if(stage.revealing&&e.detail){
-      stage.revealing=false
+    if(stage.ignoreClick&&e.detail){
+      stage.ignoreClick=false
       e.preventDefault()
       e.stopImmediatePropagation()
+      return
     }
     wakeStage()
   },true)
@@ -746,6 +808,7 @@
     if(!switched)dock.paint()
   }
   function help(text) {
+    if(stage&&text)wakeStage()
     const el=find('mHelp')
     el.textContent=text
     el.hidden=!text
@@ -997,6 +1060,9 @@
   function nextFresh(){
     return nextTracks()[0]
   }
+  function canStep(dir){
+    return discovery||edited?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1
+  }
   function move(dir){
     if(!queue.length)return
     const at=queue.indexOf(current)
@@ -1040,7 +1106,7 @@
     }
     p.state=n
     p.playing=n===1
-    if(stage)wakeStage()
+    if(stage&&(!p.playing||!room.classList.contains('mQuiet')))wakeStage()
     rhythm()
     if(n===1) {
       p.since=performance.now()
@@ -1402,7 +1468,7 @@
     room,media,icon,waveArt,album,time,open,pick,preview,active,isMusic,canPause,transportStatus,
     track:()=>lib?.tracks[current],id:()=>current,player:()=>player,
     upcoming:()=>sheet.show(),
-    canStep:dir=>discovery||edited?(dir>0?!!nextFresh():queue.indexOf(current)>0):queue.length>1,
+    canStep,
     toggle,move,stop:()=>{sheet.clear();stop();modes();deck();list()},
     pause:p=>p.native?pauseNative(p):cmd(p,'pauseVideo'),
     resume:p=>{if(!sheet.blocked()){if(p.native)playNative(p);else cmd(p,'playVideo')}},

@@ -354,6 +354,10 @@ html.rfListening #rfMini{display:none!important}
 #musicRoom.mStage #mVideo .mPressing:after{background:radial-gradient(circle,#12111b 6%,var(--stage-pearl) 7% 9%,transparent 10%),linear-gradient(115deg,var(--stage-light) 57%,var(--stage-pearl) 57%)}
 #musicRoom.mStage.mFilm #mVideo{width:var(--video);height:max(200px,calc(var(--video)*.5625));background:#070709;overflow:hidden;border-radius:14px;box-shadow:0 20px 55px #0006}
 #musicRoom.mStage #mVideo iframe{display:block;min-height:0}
+#musicRoom.mStage #mVideo button,#musicRoom.mStage #mNow{
+  touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+#musicRoom.mStage #mVideo button img{-webkit-user-drag:none}
 #musicRoom.mStage .mCaption{display:contents}
 #musicRoom.mStage #mDeck #mNow{display:block;width:min(90%,840px);min-width:0;flex:none;padding:0;margin:var(--edge) 0 10px;text-align:center;order:1;transition:translate .55s cubic-bezier(.2,.8,.2,1)}
 #musicRoom.mStage #mNow strong{color:#fffaf7;font:700 clamp(28px,4.3vmin,62px)/1.08 Arial,sans-serif;letter-spacing:-.05em;margin:0 0 7px;
