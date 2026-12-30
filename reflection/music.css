@@ -330,7 +330,7 @@ html.rfListening #rfMini{display:none!important}
 #musicRoom.mStage #mBackdrop:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 33%,transparent 6%,#0806155e 85%),linear-gradient(#07061166,#0b071634 40%,#07070dd9 92%)}
 #musicRoom.mStage #mRhythm.live{position:absolute;background:none;z-index:-2}
 #musicRoom.mStage :is(.mShell,.mBody){display:contents;animation:none}
-#musicRoom.mStage .mShell>:not(.mBody),#musicRoom.mStage .mLibrary,
+#musicRoom.mStage .mShell>:not(.mBody,.mStageNote),#musicRoom.mStage .mLibrary,
 #musicRoom.mStage #mDeck>:is(#mExtras,#mFeel),#musicRoom.mStage:not(.mFilm) #mExternal,
 #musicRoom.mStage #mHelp[hidden]+#mExternal,#musicRoom.mStage #mExternal a+a,
 #musicRoom.mStage #mNow :is(button,.mKicker),#musicRoom.mStage #mTransport :is([data-action=again],[data-action=shuffle]),
@@ -358,6 +358,35 @@ html.rfListening #rfMini{display:none!important}
   touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
   -webkit-tap-highlight-color:transparent}
 #musicRoom.mStage #mVideo button img{-webkit-user-drag:none}
+#musicRoom.mStage #mNow{position:relative}
+#musicRoom.mStage #mHeart{
+  position:absolute;z-index:2;pointer-events:none;top:50%;left:calc(var(--sleeve)*.5);transform:translate(-50%,-50%);
+  width:clamp(80px,calc(var(--sleeve)*.36),180px);aspect-ratio:1;isolation:isolate}
+#musicRoom.mStage #mNow #mHeart{left:50%;width:68px}
+#musicRoom #mHeart span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#musicRoom #mHeart svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px #46021b80) drop-shadow(0 0 18px #ff37264d)}
+@media(prefers-reduced-motion:no-preference){
+  #musicRoom #mHeart svg{animation:mHeartBeat 1s ease-out both}
+  #musicRoom #mHeart:before{content:'';position:absolute;inset:0;border:2px solid #fff0d8;border-radius:50%;animation:mHeartRing .62s ease-out both}
+  #musicRoom #mHeart i{position:absolute;left:43%;top:43%;width:14%;height:14%;background:#fff7df;
+    clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%);
+    animation:mHeartStar .72s .055s ease-out both}
+  #musicRoom #mHeart i:nth-child(even){background:#ff9272;animation-delay:.13s}
+}
+@keyframes mHeartBeat{
+  0%{transform:scale(.18) rotate(-18deg);opacity:0}
+  19%{transform:scale(1.18) rotate(5deg);opacity:1}
+  31%{transform:scale(.94) rotate(-2deg)}
+  46%{transform:scale(1.05)}
+  68%{transform:scale(1);opacity:1}
+  100%{transform:translateY(-23%) scale(.72);opacity:0}
+}
+@keyframes mHeartRing{from{transform:scale(.45);opacity:.95}to{transform:scale(1.9);opacity:0}}
+@keyframes mHeartStar{
+  0%{transform:rotate(var(--angle)) translateY(-230%) scale(.1);opacity:0}
+  30%{transform:rotate(var(--angle)) translateY(-500%) scale(1);opacity:1}
+  100%{transform:rotate(var(--angle)) translateY(-740%) scale(.2);opacity:0}
+}
 #musicRoom.mStage .mCaption{display:contents}
 #musicRoom.mStage #mDeck #mNow{display:block;width:min(90%,840px);min-width:0;flex:none;padding:0;margin:var(--edge) 0 10px;text-align:center;order:1;transition:translate .55s cubic-bezier(.2,.8,.2,1)}
 #musicRoom.mStage #mNow strong{color:#fffaf7;font:700 clamp(28px,4.3vmin,62px)/1.08 Arial,sans-serif;letter-spacing:-.05em;margin:0 0 7px;

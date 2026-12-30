@@ -78,6 +78,8 @@
     if(!t){closeStage();return}
     room.classList.toggle('mFilm',!!player&&!player.native)
     if(stage.track!==current){
+      cancelTap()
+      clearHeart()
       stage.track=current
       stage.colors=RfCover.palette(current)
       const [ink,tone,light,pearl]=stage.colors
@@ -118,6 +120,8 @@
   }
   function closeStage(restore=true){
     if(!stage)return
+    cancelTap()
+    clearHeart()
     clearSwipe()
     const old=stage
     stage=null
@@ -145,6 +149,65 @@
   }
   window.addEventListener('pagehide',()=>closeStage(false))
   reduced.addEventListener?.('change',()=>wakeStage())
+  function clearHeart(){
+    clearTimeout(stage.heartTimer)
+    find('mHeart')?.remove()
+  }
+  function showHeart(view,id){
+    if(stage!==view||current!==id||!active())return
+    clearHeart()
+    find('mToast').hidden=true
+    const burst=document.createElement('div')
+    burst.id='mHeart'
+    burst.setAttribute('role','status')
+    burst.innerHTML=`<span>В избранном</span>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="mHeartTint" x2=".4" y2="1">
+          <stop stop-color="#ffbaa0"/><stop offset=".38" stop-color="#ff5142"/><stop offset="1" stop-color="#ed124b"/>
+        </linearGradient></defs>
+        <path fill="url(#mHeartTint)" stroke="#fff8ee" stroke-width="3" d="M50 91C39 83 6 61 6 35C6 10 35 3 50 24C65 3 94 10 94 35C94 61 61 83 50 91Z"/>
+        <path d="M16 35Q18 21 31 21" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>
+      </svg>`
+    if(!reduced.matches){
+      for(let i=0;i<8;i++){
+        const spark=document.createElement('i')
+        spark.style.setProperty('--angle',i*45+12+'deg')
+        burst.append(spark)
+      }
+    }
+    // Leave the embedded video and its controls unobstructed.
+    find(room.classList.contains('mFilm')?'mNow':'mVideo').append(burst)
+    stage.heartTimer=setTimeout(()=>burst.remove(),1050)
+  }
+  function cancelTap(){
+    clearTimeout(stage.tap?.timer)
+    stage.tap=null
+  }
+  function tapCover(drag,ended){
+    stage.ignoreClick=true
+    if(current!==drag.track||drag.player!==player||!active())return
+    const first=drag.first
+    if(first&&drag.started-first.ended<=320&&first.surface===drag.surface&&first.track===current&&first.player===player&&
+       Math.hypot(first.x-drag.x,first.y-drag.y)<42){
+      if(guest)toast('Войди в «Моё», чтобы сохранять треки')
+      else if(lib.saved.includes(current))showHeart(stage,current)
+      else update('save',current,stage)
+      if(!room.classList.contains('mQuiet'))wakeStage()
+      return
+    }
+    // A single tap must not pause playback before the second touch can arrive.
+    const {surface,track,player:source,quiet,x,y}=drag
+    // A paused canvas can delay input delivery during its fade. Judge the pair
+    // by event timestamps but allow queued touches to arrive before resuming.
+    const delay=drag.touch&&!source?.playing?520:300
+    const timer=setTimeout(()=>{
+      stage.tap=null
+      if(document.hidden||!active()||current!==track||player!==source)return
+      wakeStage()
+      if(!quiet&&surface.id==='mVideo')toggle()
+    },delay)
+    stage.tap={timer,surface,track,player:source,x,y,ended}
+  }
   // Keep the embedded player's own controls usable. Its caption is a swipe surface too.
   function clearSwipe(){
     const drag=stage?.swipe
@@ -163,10 +226,10 @@
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y
     const dir=dx<0?1:-1
     const moved=drag.moved||Math.max(Math.abs(dx),Math.abs(dy))>=10
-    if(!moved&&e.type==='pointerup'){wakeStage();return}
+    if(!moved&&e.type==='pointerup'){tapCover(drag,e.timeStamp);return}
     // A touch can generate a click on the new cover after pointerup.
     stage.ignoreClick=true
-    if(e.type==='pointerup'&&drag.horizontal!==false&&drag.player===player&&drag.track===current&&
+    if(e.type==='pointerup'&&drag.touch&&drag.horizontal!==false&&drag.player===player&&drag.track===current&&
        Math.abs(dx)>=drag.threshold&&Math.abs(dx)>Math.abs(dy)*1.5&&canStep(dir)){
       move(dir)
     }
@@ -187,7 +250,7 @@
     if(!drag.moved){
       if(Math.max(Math.abs(dx),Math.abs(dy))<10)return
       drag.moved=true
-      drag.horizontal=Math.abs(dx)>Math.abs(dy)*1.5
+      drag.horizontal=drag.touch&&Math.abs(dx)>Math.abs(dy)*1.5
       if(drag.horizontal)room.setPointerCapture(e.pointerId)
     }
     if(!drag.horizontal||reduced.matches)return
@@ -196,6 +259,8 @@
   })
   room.addEventListener('pointerdown',e=>{
     if(!stage)return
+    const first=stage.tap
+    cancelTap()
     if(!e.isPrimary||stage.swipe){
       stage.ignoreClick=true
       clearSwipe()
@@ -204,10 +269,11 @@
     stage.dragging=true
     stage.ignoreClick=room.classList.contains('mQuiet')&&e.pointerType!=='mouse'
     const surface=e.target.closest('#mVideo, #mNow')
-    if(surface&&e.pointerType==='touch'&&!e.button){
+    if(surface&&!e.button){
       clearTimeout(idleTimer)
       stage.slide?.cancel()
-      stage.swipe={surface,player,track:current,id:e.pointerId,x:e.clientX,y:e.clientY,
+      stage.swipe={surface,player,track:current,id:e.pointerId,x:e.clientX,y:e.clientY,first,
+        quiet:stage.ignoreClick,touch:e.pointerType==='touch',started:e.timeStamp,
         threshold:Math.max(42,Math.min(72,surface.clientWidth*.17))}
       return
     }
@@ -229,6 +295,7 @@
   },true)
   window.addEventListener('keydown',e=>{
     if(!stage||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return
+    cancelTap()
     e.stopPropagation()
     wakeStage(e.key==='Tab')
     if(e.key==='Tab'){
@@ -440,6 +507,7 @@
   function toast(text,action,label) {
     if (!active()) return
     const box=find('mToast')
+    box.classList.toggle('mStageNote',!!stage&&!action)
     box.innerHTML=escape(text)+(action?`<button data-action="${action}">${label}</button>`:'')
     box.hidden=false
     clearTimeout(toastTimer)
@@ -1180,7 +1248,7 @@
     if(e.status===403)lock()
     else toast('Нет связи. Изменения не сохранены.','refresh','Обновить')
   }
-  function update(action,id) {
+  function update(action,id,heartView=null) {
     if(guest)return
     const g=generation
     const saved=action==='save'
@@ -1188,21 +1256,28 @@
     change++
     writes=writes.then(async()=>{
       if(g!==generation||!active())return
+      if(heartView&&lib.saved.includes(id))return showHeart(heartView,id)
       try{
         const data=await send({music:action,id})
         if(g!==generation||!active())return
+        if(heartView&&!data.saved?.includes(id))throw new Error('Track was not saved')
         lib=data
         change++
         if(!player&&current===id&&action==='hide')prep()
         if(action==='hide' && queue.includes(id) && current!==id) queue=queue.filter(k=>k!==id)
         reorder();modes();deck();list(true)
-        if(saved)toast('Сохранено в «Моё»','saved','Открыть')
+        if(heartView)showHeart(heartView,id)
+        else if(saved)toast('Сохранено в «Моё»','saved','Открыть')
         else if(action==='restore') toast('Трек снова в рекомендациях')
         else {
           undo={id,action:action==='hide'?'restore':'save'}
           toast(action==='hide'?'Будет меньше похожих':'Убрано из сохранённых','undo','Вернуть')
         }
-      }catch(e){if(g===generation)failure(e)}
+      }catch(e){
+        if(g!==generation)return
+        if(heartView&&stage===heartView&&e.status!==403)toast('Не удалось сохранить трек. Попробуй ещё раз')
+        else failure(e)
+      }
     })
   }
   async function refresh(fresh=false){
