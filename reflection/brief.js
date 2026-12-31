@@ -51,11 +51,40 @@
   return {rid,kind,iv:base(iv),key:base(wrapped),data:base(data)}
  }
  let busy=false,packet=null,last='',opener
+ const viewport=window.visualViewport
+ let frame=0
+ function fitViewport(){
+  if(!d.open)return
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(()=>{
+   if(!d.open)return
+   const mobile=innerWidth<=760&&viewport&&viewport.scale===1
+   const height=mobile?viewport.height:innerHeight
+   const compact=mobile&&(height<innerHeight-70||height<520)
+   d.classList.toggle('rfCompact',!!compact)
+   if(!compact)return
+   d.style.setProperty('--rfHeight',Math.floor(height)+'px')
+   d.style.setProperty('--rfTop',Math.floor(viewport.offsetTop)+'px')
+   const active=document.activeElement
+   if(!form.contains(active)||!active.matches('textarea,[name=contact],[name=consent]'))return
+   const box=active.closest('label').getBoundingClientRect()
+   const top=d.getBoundingClientRect().top+9, bottom=send.getBoundingClientRect().top-12
+   if(box.top<top||box.bottom>bottom)d.scrollTop+=box.top-top
+  })
+ }
+ function trackViewport(on){
+  const method=on?'addEventListener':'removeEventListener'
+  viewport?.[method]('resize',fitViewport)
+  viewport?.[method]('scroll',fitViewport)
+  form[method]('focusin',fitViewport)
+ }
  function open(btn){
   if(d.open)return
   opener=btn
   d.showModal()
   d.scrollTop=0
+  trackViewport(true)
+  fitViewport()
   if(!busy&&!done.hidden)done.querySelector('button').focus()
  }
  triggers.forEach(btn=>btn.addEventListener('click',()=>open(btn)))
@@ -65,6 +94,9 @@
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
  d.addEventListener('click',e=>{if(e.target!==d)return;const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close()})
  d.addEventListener('close',()=>{
+  trackViewport(false)
+  cancelAnimationFrame(frame)
+  d.classList.remove('rfCompact')
   if(location.hash==='#brief')history.replaceState(history.state,'',location.pathname+location.search)
   if(!done.hidden){form.reset();form.hidden=false;done.hidden=true;form.oninput()}
   if(opener?.isConnected)opener.focus({preventScroll:true})

@@ -84,7 +84,7 @@ $('choose').onclick=()=>{let n=files.indexOf(null);if(n<0)$(data?'heading':'tabl
 const balanceRows=[
  [['A-108','Кружка',950],['B-243','Кофейник',2100],['C-120','Чашка',1100]],
  [['C-120','Чашка',1100],['B-243','Кофейник',2240],['A-108','Кружка',810]]
-].map(rows=>[['Артикул','Название','Цена, ₽'],...rows]);
+].map(rows=>[['Артикул','Название','Цена, ₽','Ед изм'],...rows.map(r=>[...r,'шт'])]);
 function balanceExample(){
  const box=$('balanceHelp'),bar=el('div',null,'actions');
  box.hidden=false;
@@ -98,7 +98,7 @@ function balanceExample(){
    el('p','Строки переставлены. Если сравнить цены по артикулу, видно, как одна разница погасила другую.'),
    ...corrections.map(t=>el('div',t)));
  for(const [i,rows] of [a,b].entries())bar.append(btn((i?'Второй':'Первый')+' XLSX ↓',()=>{
-  const url=URL.createObjectURL(window.makeCatalogBook(rows,['sku','title','price']));
+  const url=URL.createObjectURL(window.makeCatalogBook(rows,['sku','title','price','unit']));
   const a=link('',url);a.download='Reflection-'+(i+1)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }));
  bar.append(link('Заказать сверку ↗','#order/compare','go'));box.append(bar);
@@ -129,6 +129,15 @@ function run(){
   if(diff&&files.every(f=>Number.isInteger(f.example)&&f.map.sku===0&&f.map.price===2)){
    balanceExample();
    $('totals').textContent='Две цены изменились. Общая разница 0 ₽.';
+  }
+  const duplicates=issues.filter(x=>x.id==='dup'),review=$('reviewDuplicates');
+  review.hidden=!duplicates.length;
+  if(duplicates.length){
+   review.textContent='Строк с повтором артикула · '+duplicates.length+' — проверить ↓';
+   review.onclick=()=>{
+    selectTab('errors');$('kind').value=duplicates[0].title;filter();
+    $('errors').focus({preventScroll:true});$('errors').scrollIntoView({block:'start'})
+   }
   }
   $('metrics').replaceChildren();
   const stats=diff?['Дороже','Дешевле','Новый','Исчез'].map(k=>[({Новый:'Новых',Исчез:'Исчезло'})[k]||k,diff.items.filter(o=>o.status===k).length]):[['Строк без блокировок',count-blocked],['Повторы',issues.filter(x=>x.id==='dup').length],['Без цены',issues.filter(x=>x.id==='blank').length],['Правил для файла',audits[0].loaded+3]];
@@ -162,6 +171,10 @@ function filter(){
  if(sort==='delta'||sort==='percent'){let k=sort==='delta'?'delta':'pct';filtered.sort((a,b)=>(b[k]==null?-1:Math.abs(b[k]))-(a[k]==null?-1:Math.abs(a[k])))}
  page=0;paint()
 }
+function sideValue(side){
+ if(!side)return 'Нет позиции';
+ return fmt(side.price)+' '+({RUB:'₽',EUR:'€',USD:'$'}[side.currency]||side.currency||'без валюты')+(side.unit?' / '+side.unit:' · ед. не указана')
+}
 function paint(all=false){
  let diff=tab==='diff',n=filtered.length,root=$('result');root.replaceChildren();
  $('count').textContent='Отобрано '+n+' из '+(diff?data.diff.items.length:data.issues.length);
@@ -170,29 +183,36 @@ function paint(all=false){
  for(let id of ['csv','xlsx','print'])$(id).disabled=!n;
  if(!n){root.append(el('p',!diff&&!data.issues.length?'Замечаний по распознанным полям нет.':'Нет строк по этим условиям. Попробуйте сбросить фильтры.'));return}
  const row=(header=false)=>el('div',null,'row'+(diff?'':' issue')+(header?' headings':''));
- let h=row(true);for(let t of diff?['Артикул','Статус','Было → стало','Разница']:['Файл · строка','Артикул','Замечание','Что сделать'])h.append(el('span',t));root.append(h);
+ let h=row(true);for(let t of diff?['Артикул','Статус','Было','Стало','Разница']:['Файл · строка','Артикул','Замечание','Что сделать'])h.append(el('span',t));root.append(h);
  for(let o of filtered.slice(all?0:page*pageSize,all?filtered.length:(page+1)*pageSize)){
   let line=row(),a=el('div'),b=el('div'),c=el('div'),d=el('div');
   if(diff){
    a.append(el('b',o.key),el('span',o.name,'sub'));
    b.append(el('span',o.status,o.delta>0?'warn':o.delta<0?'ok':''),el('span',o.tag.join(' · '),'sub'));
-   let priceUnit=o.status==='Валюта'?'валюты различаются':o.cur;
-   c.append(fmt(o.a)+' → '+fmt(o.b)+' '+priceUnit,el('span','Строки '+(o.from||'—')+' → '+(o.to||'—'),'sub'));
-   if(o.delta!=null)d.append(sign(o.delta)+' · '+sign(o.pct)+'%');
+   for(const [i,side] of o.sides.entries()){
+    const chunk=el('div',null,'sourceSide');
+    chunk.append(el('span',(i?'Стало':'Было')+(side?' · стр. '+side.line:''),'sub'),el('b',sideValue(side)));
+    c.append(chunk)
+   }
+   if(o.delta!=null)d.append(sign(o.delta)+(o.cur?' '+(o.cur==='RUB'?'₽':o.cur):'')+' · '+sign(o.pct)+'%');
    else d.append(['Единицы','Валюта'].includes(o.status)?'Сверить вручную':'—');
    if(o.stock)d.append(el('span','Остаток '+sign(o.stock),'sub'))
   }else{
    a.append(o.label+' · стр. '+o.line,el('span',o.level==='stop'?'Исключена':'Проверить',o.level==='stop'?'warn sub':'sub'));
    b.append(el('b',o.key||'—'));c.append(o.title,el('span',String(o.value).slice(0,160),'sub'));d.append(o.tip)
   }
-  line.append(a,b,c,d);root.append(line)
+  if(diff){
+   d.className='difference';
+   line.append(a,b,...Array.from(c.children),d)
+  }else line.append(a,b,c,d);
+  root.append(line)
  }
 }
 $('unfilter').onclick=resetFilters;for(let id of ['sort','kind','threshold','search'])$(id).oninput=filter;
 for(let id of ['diff','errors'])$(id).onclick=()=>selectTab(id);
 for(let id of ['next','prev'])$(id).onclick=()=>{page+=id==='prev'?-1:1;paint();$('count').scrollIntoView()};
 function saveExport(type){
- const diff=tab==='diff',rows=diff?[['Артикул','Статус','Было','Стало','Разница, единица, детали'],...filtered.map(o=>[o.key,o.status,o.a??'',o.b??'',[o.delta==null?'—':sign(o.delta)+' / '+sign(o.pct)+'%',o.status==='Валюта'?'сверить валюту':o.cur,o.name,...o.tag,o.stock?'остаток '+sign(o.stock):'','стр. '+(o.from||'—')+' → '+(o.to||'—')].filter(Boolean).join(' · ')])]:[['Файл / строка','Артикул','Замечание','Значение','Что сделать'],...filtered.map(o=>[o.label+' / '+o.line,o.key,(o.level==='stop'?'Исключена · ':'')+o.title,o.value,o.tip])];
+ const diff=tab==='diff',rows=diff?[['Артикул','Статус','Было','Стало','Разница, единица, детали'],...filtered.map(o=>[o.key,o.status,o.a??'',o.b??'',[o.delta==null?'—':sign(o.delta)+' / '+sign(o.pct)+'%',...o.sides.map((s,i)=>(i?'Стало ':'Было ')+sideValue(s)),o.name,...o.tag,o.stock?'остаток '+sign(o.stock):'','стр. '+(o.from||'—')+' → '+(o.to||'—')].filter(Boolean).join(' · ')])]:[['Файл / строка','Артикул','Замечание','Значение','Что сделать'],...filtered.map(o=>[o.label+' / '+o.line,o.key,(o.level==='stop'?'Исключена · ':'')+o.title,o.value,o.tip])];
  try{
   const file=type==='xlsx'?window.makeCatalogBook(rows.map(r=>r.map(x=>typeof x==='string'?x.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').slice(0,32767):x)),['sku','title','price','available','link']):new Blob([reportCSV(rows)],{type:'text/csv;charset=utf-8'});
   let url=URL.createObjectURL(file),a=link('',url);a.download='Reflection-'+(diff?'prices':'issues')+'.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
@@ -235,34 +255,17 @@ $('save').onclick=()=>{try{let values=budget();economics(values);localStorage.se
 $('forget').onclick=()=>{try{localStorage.removeItem(key);initBudget();notify('Сохранённый расчёт удалён')}catch{notify('Хранилище недоступно')}};
 $('copyCalc').onclick=()=>copy(Object.entries(budget()).map(([k,v])=>model[k][0]+' — '+v).join('\n')+'\n'+$('calc').innerText);
 const drafts=new Map();
-function service(id){
- let v=services.find(s=>s.id===id)||services.find(s=>s.id==='compare'),host=$('brief');
- $('menu').replaceChildren();host.replaceChildren();
- for(let x of ['compare','catalog','excel','telegram','landing','qa','android']){
-  const s=services.find(s=>s.id===x),a=btn(s.title,()=>{location.hash='order/'+s.id;if(innerWidth<=760)host.scrollIntoView()},'menuitem');
-  a.append(el('span','от '+rub(s.price)));a.setAttribute('aria-pressed',s===v);$('menu').append(a)
- }
+function prepareDraft(v){
+ const host=$('brief');host.replaceChildren();
  let vals=drafts.get(v.id)||{answers:['','',''],text:null};drafts.set(v.id,vals);
  let out=el('textarea');out.rows=7;out.oninput=()=>vals.text=out.value;
- let controls=[];
  function build(){return ['Здравствуйте! '+v.start,...vals.answers.map((s,i)=>s.trim()?v.questions[i]+' — '+s.trim():'')].filter(Boolean).join('\n')}
- host.append(el('h3',v.title),el('p',v.desc));
+ host.append(el('h2','Задание для Kwork'),el('strong',terms(v),'briefTerms'),el('p','Заполните нужные поля и скопируйте текст в чат. Сайт ничего не отправляет.'));
  for(let [i,k] of v.questions.entries()){
-  let f=el('input');f.maxLength=220;f.placeholder='По желанию';f.value=vals.answers[i];f.oninput=()=>{vals.answers[i]=f.value;if(vals.text===null)out.value=build()};controls.push(f);host.append(field(k,f))
+  let f=el('input');f.maxLength=220;f.placeholder='По желанию';f.value=vals.answers[i];f.oninput=()=>{vals.answers[i]=f.value;if(vals.text===null)out.value=build()};host.append(field(k,f))
  }
  out.value=vals.text??build();host.append(field('Сообщение для Kwork',out));
  const bar=el('div',null,'actions');
- bar.append(btn('Копировать',()=>out.value.trim()?copy(out.value):notify('Сначала добавьте текст')),btn('Собрать заново',()=>{out.value=build();vals.text=null}),btn('Очистить',()=>{drafts.delete(v.id);service(v.id)}));
- host.append(bar,link('Открыть услугу на Kwork ↗',v.url,'go'),el('small','Цены от '+rub(v.price)+'. Перед заказом сверьте объём, цену и срок в карточке. Для другой задачи черновик сохранится до закрытия или обновления вкладки.'))
+ bar.append(btn('Копировать',()=>out.value.trim()?copy(out.value):notify('Сначала добавьте текст')),btn('Собрать заново',()=>{out.value=build();vals.text=null}),btn('Очистить',()=>{drafts.delete(v.id);prepareDraft(v)}));
+ host.append(bar,link('Открыть услугу на Kwork ↗',v.url,'go'),el('small','Сверьте условия на Kwork. Черновики хранятся до обновления или закрытия вкладки.'))
 }
-function route(){
- $('notice').hidden=true;
- const [hash,item]=location.hash.slice(1).split('/'),active=['profit','order'].includes(hash)?hash:'check';
- for(let id of ['profit','check','order'])$(id).hidden=id!==active;
- for(let a of document.querySelectorAll('nav a'))if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
- if(active==='order')service(item);
- if(['balance','demo'].includes(hash)&&files.every(f=>!f||f.demo))demo(hash==='balance');
- else if(!(active==='order'&&item&&innerWidth<=760))window.scrollTo(0,0);
- else $('brief').scrollIntoView()
-}
-window.addEventListener('hashchange',route);renderFiles();route();

@@ -32,7 +32,10 @@ function analyse(table,map,label,strict=false){
  }
  for(let r of rows){
   const ctx={rep:rep.get(r.key)||0,shared:(ean.get(codeDigits(r.ean||''))?.size||0)>1,kg:['вес кг','масса кг'].includes(heads[map.weight])};
-  for(let a of loaded)if(a.test(r,ctx))note(r,a.title,a.tip,a.level,a.id,a.field);
+  for(let a of loaded)if(a.test(r,ctx)){
+   note(r,a.title,a.tip,a.level,a.id,a.field);
+   if(a.id==='dup')issues.at(-1).value=[r.price,r.currency,r.unit].filter(Boolean).join(' · ')||'Цена не указана'
+  }
   if(r.key)byCode.set(r.key,r)
  }
  if(!rows.length)fail('Нет строк с данными.');
@@ -45,6 +48,7 @@ function compare(a,b){
   let x=a.byCode.get(key),y=b.byCode.get(key),cur=y?.currency||x?.currency||'';
   let o={key,name:y?.name||x?.name||'',a:x?.num,b:y?.num,cur,from:x?.line,to:y?.line,tag:[],delta:null,pct:null};
   if(x?.block||y?.block){blocked++;continue}
+  o.sides=[x,y].map(r=>r?{line:r.line,price:r.num,unit:r.unit?.trim()||'',currency:r.currency}:null);
   if(!x)o.status='Новый';
   else if(!y)o.status='Исчез';
   else if(x.currency!==y.currency)o.status='Валюта';

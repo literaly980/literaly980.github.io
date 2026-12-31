@@ -105,3 +105,21 @@ body #rfBrief{height:fit-content;max-width:96vw}
 }
 @media(min-width:681px) and (max-width:760px){#projects .workReel .sectionName h1{font-size:75px}}
 @media(max-width:374px){#rfBrief .rfPulse{left:58%;bottom:-20%}}
+@media(max-width:760px){
+ #rfBrief form{gap:13px;padding:15px}
+ #rfBrief .rfArt{min-height:0;padding:12px 15px}
+ #rfBrief .rfArt h2{margin-top:5px;font-size:clamp(29px,9vw,38px)}
+ #rfBrief .rfBlock :is(textarea,input){padding:10px 11px}
+ #rfBrief .rfBlock textarea{height:76px}
+ body #rfBrief.rfCompact{
+  position:fixed;inset:calc(var(--rfTop) + 4px) 0 auto;margin:0 auto;
+  max-height:calc(var(--rfHeight) - 8px);scroll-padding:8px 0 70px
+ }
+ #rfBrief.rfCompact form{padding-bottom:8px}
+ #rfBrief.rfCompact form .rfSend{
+  position:sticky;bottom:8px;z-index:2;min-height:46px;
+  box-shadow:0 12px 0 8px #111217,0 -5px 0 1px #111217
+ }
+ #rfBrief.rfCompact .rfBlock textarea{max-height:max(56px,calc(var(--rfHeight) - 122px))}
+ #rfBrief.rfCompact .rfDone{min-height:0}
+}
