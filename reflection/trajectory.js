@@ -4,6 +4,17 @@ globalThis.RfTrajectory=(()=>{
   const dayMs=86400000
   const span=(from,to)=>Math.round((Date.parse(to)-Date.parse(from))/dayMs)
   const shift=(d,n)=>new Date(Date.parse(d)+n*dayMs).toISOString().slice(0,10)
+  // Count selected days inclusively. For legacy goals keep the original deadline convention.
+  function workdays(start,end,week){
+    const days=span(start,end)+1
+    if(days<=0||!Number.isFinite(days))return 0
+    if(!Array.isArray(week))return days
+    const first=(new Date(start+'T00:00Z').getUTCDay()+6)%7
+    const selected=new Set(week.filter(x=>Number.isInteger(x)&&x>=0&&x<7))
+    let remaining=Math.floor(days/7)*selected.size
+    for(let i=0;i<days%7;i++)if(selected.has((first+i)%7))remaining++
+    return remaining
+  }
   const cash=n=>Math.round(n*100)
   const money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
   const label=(d,today)=>new Date(d+'T12:00Z').toLocaleDateString('ru-RU',{
@@ -34,11 +45,12 @@ globalThis.RfTrajectory=(()=>{
     const net=balance-history[0]
     const left=Math.max(0,target-balance)
     const due=g.due?span(today,g.due):null
-    const need=due!==null&&due>=0&&left?Math.ceil(left/Math.max(1,due)):null
+    const planned=Array.isArray(g.week)&&due!==null&&due>=0?workdays(today,g.due,g.week):null
+    const need=due!==null&&due>=0&&left&&planned!==0?Math.ceil(left/(planned??Math.max(1,due))):null
     const reason=!left?'done':positive<2?'payments':count<7?'history':net<=0?'negative':''
     const daysLeft=reason?null:Math.ceil(left*count/net)
     const eta=daysLeft&&daysLeft<=365?shift(today,daysLeft):null
-    return {start,today,target,balance,history,left,positive,count,net,due,need,reason,daysLeft,eta,
+    return {start,today,target,balance,history,left,positive,count,net,due,need,planned,reason,daysLeft,eta,
       shortfall:!reason&&due>0?Math.max(0,left-Math.floor(net*due/count)):null}
   }
   function simulate(model,amount,period){
@@ -298,12 +310,14 @@ globalThis.RfTrajectory=(()=>{
         const deficit=result?.shortfall
         let line
         if(m.due<0)line='Срок прошёл '+fmt(g.due)+'. Можно выбрать новую дату.'
+        else if(m.planned===0)line='До срока нет рабочих дней. Измени дни или дату цели.'
+        else if(m.planned!==null)line='До '+fmt(g.due)+' · рабочих дней '+m.planned+' · по '+money(m.need)+' за рабочий день, включая сегодня, если он выбран.'
         else if(!m.due)line='Срок сегодня. Осталось '+money(m.left)+'.'
         else if(deficit===0)line='К '+fmt(g.due)+' можно успеть при таком темпе.'
         else if(deficit>0)line='К '+fmt(g.due)+' может не хватить '+money(deficit)+'. Нужно по '+money(m.need)+' в день.'
         else line='Чтобы успеть к '+fmt(g.due)+', нужно по '+money(m.need)+' в день.'
         note.append(node('p','',line))
-        note.dataset.tone=m.due<=0||deficit>0?'late':deficit===0?'ok':''
+        note.dataset.tone=m.due<=0||m.planned===0||deficit>0?'late':deficit===0?'ok':''
       }
       actions.replaceChildren()
       if(m.left)actions.append(jump)
@@ -314,5 +328,5 @@ globalThis.RfTrajectory=(()=>{
     paint()
     return section
   }
-  return {measure,simulate,shortlist,panel}
+  return {measure,simulate,shortlist,panel,workdays}
 })()

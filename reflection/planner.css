@@ -1,0 +1,49 @@
+/* One quiet row on an empty day. Client obligations move above search. */
+#lifeGoals .dpWrap{--c:#ff996d;--grey:#c2bfc9;--pad:clamp(15px,2.1vw,26px);font:400 16px/1.42 Arial,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere;min-width:0}
+.dpWrap *,.dpWeek *,.dpStep *{box-sizing:border-box;min-width:0}
+.dpDay,.dpJobs{background:linear-gradient(105deg,#201f29,#17171e);border:1px solid #ffffff1b;border-radius:20px;margin:0 0 18px;padding:0 var(--pad)}
+.dpDay>summary{list-style:none;display:flex;align-items:center;gap:14px;cursor:pointer;padding:18px 0}
+.dpDay>summary::-webkit-details-marker{display:none}
+.dpTitle:after{content:'+';font:bold 23px/1 Arial;color:var(--c)}
+.dpDay[open]>.dpTitle:after{content:'−'}
+.dpTitle strong{font-size:21px;letter-spacing:-.04em}
+.dpTitle span{color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpTitle b{font-size:15px;margin-left:auto;white-space:nowrap;color:#ffe1c9}
+.dpDay[open]{padding-bottom:18px}
+.dpWrap :is(.dpJob,.dpLine,.dpBar,.dpButtons){display:flex;align-items:center;gap:12px;justify-content:space-between}
+.dpWrap :is(.dpJob,.dpLine){padding:15px 0;border-top:1px solid #ffffff1c}
+.dpWrap :is(.dpJob,.dpLine) strong{display:block;font:bold 20px/1.28 Arial;letter-spacing:-.03em}
+.dpWrap :is(.dpJob,.dpLine) small{display:block;font:600 13px/1.4 Arial;color:var(--c);padding-bottom:3px}
+.dpWrap .dpLine span,.dpWrap .dpBar span,.dpWrap .dpHint,.dpWrap .dpPractice p{display:block;font-size:15px;color:var(--grey);margin:5px 0 0}
+.dpWrap .dpButtons{gap:7px;flex-shrink:0;justify-content:flex-start;flex-wrap:wrap}
+.dpWrap .dpJobs{background:linear-gradient(108deg,#39232a,#211c24);border-color:#ff996d44;padding-block:var(--pad)}
+#lifeGoals .dpJobs h3{margin:0 0 13px;font-size:clamp(22px,2vw,29px)}
+.dpJobs p{color:#e2dce4;margin:4px 0 0}
+#lifeGoals .dpWrap button,#lifeDialog .dpWeek button,#lifeGoals .dpSetup{font:600 15px/1.2 Arial;background:#ffffff0b;border:1px solid #ffffff28;border-radius:13px;color:white;min-height:44px;padding:8px 13px;cursor:pointer;white-space:normal;flex-shrink:0}
+#lifeGoals .dpWrap .dpDone,#lifeGoals .dpAnswer button,#lifeDialog .dpWeek button[aria-pressed=true]{background:#ff825f;color:#240e09;border-color:transparent}
+#lifeGoals .dpWrap button:hover,#lifeDialog .dpWeek button:hover,#lifeGoals .dpSetup:hover{background:#ffb18e;color:#2e1818}
+.dpWrap progress{display:block;height:6px;border-radius:9px;width:100%;margin:12px 0 18px;background:#ffffff18;color:#ff9166;accent-color:#ff9166;border:none;overflow:hidden}
+.dpWrap progress::-webkit-progress-bar{background:transparent}
+.dpWrap progress::-webkit-progress-value{background:linear-gradient(to right,#ff6349,#ffb16d)}
+.dpWrap :is(.dpExercise,.dpLater)>summary{padding:10px 0;font-weight:bold;cursor:pointer}
+.dpWrap :is(.dpExercise,.dpLater)>summary::marker{color:var(--c)}
+.dpWrap .dpHint{font-size:14px;margin:12px 0 2px}
+.dpWrap .dpSuccess{color:#ace6b8}
+.dpAnswer{display:flex;align-items:center;gap:10px;margin:12px 0}
+.dpAnswer input{width:128px;border:1px solid #ffffff42;min-height:44px;padding:9px 13px;border-radius:12px;font:400 16px Arial;color:#fff;background:#14141b}
+.dpStep{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:9px 0;border-bottom:1px solid #ffffff20}
+#lifeGoals .dpStep .lifeStep{border:none}
+.dpStep small{grid-column:1/-1;color:#c4c0ce;font:400 14px/1.35 Arial;overflow-wrap:anywhere;margin:1px 0 4px 36px}
+#lifeDialog .dpWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:-5px 0 18px}
+#lifeDialog .dpWeek button{width:100%;padding:6px 0;font-size:14px;border-radius:10px}
+:is(.dpWrap,.dpWeek,.dpStep) :focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:780px){
+  .dpDay>summary{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;padding:14px 0}
+  .dpTitle span{grid-row:2;grid-column:1/-1;font-size:15px}
+  .dpTitle b{font-size:14px}
+  .dpTitle strong{font-size:19px}
+  .dpWrap :is(.dpLine,.dpJob){align-items:flex-start;flex-direction:column;gap:10px}
+  .dpWrap .dpBar{align-items:flex-start;flex-wrap:wrap}
+  #lifeGoals .dpWrap .dpButtons button{padding-inline:10px;font-size:14px}
+  #lifeDialog .dpWeek{gap:3px}
+}

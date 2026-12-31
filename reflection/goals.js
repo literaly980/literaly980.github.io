@@ -116,7 +116,7 @@
   async function pack(rows,clients){
     const iv=crypto.getRandomValues(new Uint8Array(12))
     // Keep legacy notebooks untouched until time or attribution has actually been recorded.
-    const doc=clients.distinct?.length||Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
+    const doc=clients.dayPlan||clients.distinct?.length||Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
     const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(doc)))
     let binary=''
     for(const v of iv)binary+=String.fromCharCode(v)
@@ -133,7 +133,7 @@
     return {rows,clients}
   }
   async function refresh(options){
-    if(!active()||reading||saving||(!options?.desk&&area.querySelector('.wdForm input:focus'))||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within'))return
+    if(!active()||reading||saving||(!options?.desk&&area.querySelector('.wdForm input:focus'))||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within,.dpAnswer:focus-within'))return
     const id=epoch,oldRev=rev
     reading=true
     try{
@@ -263,7 +263,11 @@
     if(error)msg.append(button('Повторить','lifeBack',refresh))
     area.append(msg)
     if(!ready)return
-    area.append(RfWorkdesk.render({el,button,link,income:income||{},ui:clientUI,practice:pitchFor,sync:()=>refresh({desk:true})}))
+    const plan=RfDayplan.render({today:day(),goals,selected:goal,diary:clientBook,income,ui:clientUI,el,button,link,form,warn,
+      update:updateStep,edit:editStep,save:next=>commit(goals,selectedId,next),names:RfClients.names})
+    const desk=RfWorkdesk.render({el,button,link,income:income||{},ui:clientUI,practice:pitchFor,sync:()=>refresh({desk:true})})
+    if(plan.urgent)area.append(plan.wrap,desk)
+    else area.append(desk,plan.wrap)
     if(goals.length>1){
       const nav=el('div','lifeTabs')
       for(const g of goals){
@@ -316,10 +320,11 @@
       else if(left!==null)lines.push(g.kind===2?'Осталось шагов — '+left:'Осталось '+fmt(left))
       if(missing)lines.push('Нужно ещё '+rub(missing))
       if(g.due){
-        const days=1+(Date.parse(g.due)-Date.parse(day()))/86400000
-        lines.push((days<=0&&(left||missing)?'Срок прошёл · ':'до ')+dateLabel(g.due))
+        const days=RfTrajectory.workdays(day(),g.due,g.week)
+        const past=g.due<day()
+        lines.push((past&&(left||missing)?'Срок прошёл · ':'до ')+dateLabel(g.due))
         const balance=g.kind===2?missing:left
-        if(balance&&days>0&&!trend)lines.push('по '+rub(Math.ceil(balance/days))+' в день')
+        if(balance&&!past&&!trend)lines.push(days?'по '+rub(Math.ceil(cents(balance)/days)/100)+(g.week?' за рабочий день':' в день'):'Нет рабочих дней до срока')
       }
       if(lines.length)hero.append(el('p','lifePace',lines.join(' · ')))
       const routes=el('div','lifeRoutes')
@@ -341,12 +346,15 @@
       for(const [i,task] of g.steps.entries()){
         const b=button('','lifeStep',()=>{
           if(saving)return
-          const steps=g.steps.map((t,n)=>n===i?{...t,done:!t.done}:t)
-          commit(goals.map(r=>r===g?{...g,steps}:r),g.id)
+          updateStep(g,i,{done:!task.done,finished:task.done?'':day(),spent:task.done?0:task.minutes||20,after:''})
         })
         b.setAttribute('aria-pressed',String(task.done))
         b.append(el('i','',task.done?'✓':''),el('span','',task.text))
-        side.append(b)
+        const row=el('div','dpStep')
+        const setup=button('Этап','dpSetup',()=>editStep(g,i))
+        setup.setAttribute('aria-label','Настроить этап «'+task.text+'»')
+        row.append(b,setup,el('small','',RfDayplan.meta(task)))
+        side.append(row)
       }
       if(!g.steps.length)side.append(el('p','lifeMeta','Запиши первое действие, которое приблизит тебя к цели.'))
       side.append(button('＋ Добавить шаг','lifeBack',()=>editor(g,g.kind,true)))
@@ -666,7 +674,8 @@
       }
       if(order.length){
         const projected=Math.max(0,gap)
-        const effect=trend?.due>0&&projected?' Тогда с завтрашнего дня потребуется '+rub(Math.ceil(projected/trend.due)/100)+' в день.':''
+        const days=trend?.due>0?RfTrajectory.workdays(RfDayplan.tomorrow(day()),goal.due,goal.week):0
+        const effect=days&&projected?' Тогда с завтрашнего дня потребуется '+rub(Math.ceil(projected/days)/100)+(goal.week?' за рабочий день.':' в день.'):''
         note.textContent='Если оплатят выбранные заказы, на цель пойдёт до '+rub(sum/100)+'.'+effect+' Это только расчёт.'
         const meter=el('div','bundleMeter')
         const full=Math.max(remaining,cents(goal.target))
@@ -716,6 +725,26 @@
     }
     return {fields,field,show}
   }
+  function updateStep(goal,index,patch){
+    if(saving||!goals.includes(goal))return
+    const steps=goal.steps.map((step,i)=>index===i?{...step,...patch}:step)
+    return commit(goals.map(g=>g===goal?{...goal,steps}:g),selectedId||goals[0]?.id)
+  }
+  function editStep(g,i){
+    if(saving)return
+    const t=g.steps[i]
+    const {fields,field,show}=form('Настроить этап')
+    fields.append(el('p','lifeMeta',t.text))
+    const time=field('minutes','Сколько минут нужно','number',t.minutes||20)
+    time.max=1440;time.required=true
+    const price=field('price','Плановая сумма, ₽','number',t.price||'','Необязательно')
+    price.min=0
+    const accept=field('accept','Как проверить результат','textarea',t.accept||'','Например, заявка с телефона пришла один раз')
+    accept.maxLength=260;accept.rows=3
+    const after=field('after','Включить в план с даты','date',t.after||'')
+    fields.append(el('p','lifeMeta','Сумма нужна для планирования. Завершение этапа не добавит доход.'))
+    show(()=>updateStep(g,i,{minutes:+time.value,price:+price.value,accept:accept.value.trim(),after:after.value}))
+  }
   function editor(g=null,kind=g?.kind??0,focusSteps=false){
     if(!ready||saving)return
     const {fields,field,show}=form(g?'Изменить цель':'Новая цель')
@@ -735,6 +764,8 @@
     const due=field('due','Срок, если есть','date',g?.due||'')
     const tip=el('p','lifeMeta')
     fields.append(money,tip)
+    const week=RfDayplan.weekInput(g?.week,el,button)
+    fields.append(el('p','lifeMeta','Рабочие дни для плана и расчёта до срока'),week.row)
     const steps=field('steps','Шаги · по одному в строке','textarea',g?.steps.map(t=>t.text).join('\n')||'')
     steps.maxLength=2500;steps.rows=3
     function update(){
@@ -770,7 +801,8 @@
       if(k===2&&!labels.length){warn('Запиши хотя бы один шаг');return}
       if(new Set(labels).size!==labels.length){warn('Есть одинаковые шаги. Уточни их.');return}
       const item={id:g?.id||crypto.randomUUID(),kind:k,name:name.value.trim(),due:due.value,
-        steps:labels.map(text=>({text,done:g?.steps.find(t=>t.text===text)?.done||false}))}
+        steps:RfDayplan.stepsFor(g?.steps||[],labels)}
+      if(!g||g.week||week.value().length<7)item.week=week.value()
       if(target.value)item.target=+target.value
       if(k===0){item.start=start.value;item.source=source.selectedIndex}
       if(k!==0&&item.target)item.saved=+saved.value
