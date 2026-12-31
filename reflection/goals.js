@@ -25,9 +25,7 @@
     return a
   }
   let office='',key,epoch=0,rev=0,goals=[],income=null,selectedId='',ready=false,reading=false,saving=false,error='',editRev
-  let alertGoal='',market='',openJobs=false,openReplies=false,showLimited=false
-  const taskNames={exam:'Проверить задание',prepare:'Подготовиться к этапу',form:'Заполнить анкету',suggested:'Изучить условия',meeting:'Уточнить время встречи',offer:'Проверить предложение',waiting:'Жду ответа',submitted:'Анкета принята',defer:'Вернуться позже',work:'В работе'}
-  const phase=r=>r.next||r.state
+  let alertGoal='',market='',openJobs=false,showLimited=false
   const marketHosts={kw:'kwork.ru',fr:'freelance.ru',fl:'www.fl.ru',fj:'www.freelancejob.ru',lz:'lolz.team'}
   function offer(job,now){
     if(!/^(kw|fr|fl|fj|lz)-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<0||!Number.isFinite(job.expires)||job.expires<=now)return
@@ -134,8 +132,8 @@
     if(!Array.isArray(rows)||!rows.every(g=>g&&types[g.kind]&&typeof g.name==='string'&&Array.isArray(g.steps)))throw Error()
     return {rows,clients}
   }
-  async function refresh(){
-    if(!active()||reading||saving||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within'))return
+  async function refresh(options){
+    if(!active()||reading||saving||(!options?.desk&&area.querySelector('.wdForm input:focus'))||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within'))return
     const id=epoch,oldRev=rev
     reading=true
     try{
@@ -147,6 +145,7 @@
       const changed=alertGoal!==(data.alert?.goal||'')||!ready||!!error||rev!==data.rev||income?.at!==data.income?.at
       alertGoal=data.alert?.goal||'';goals=next.rows;clientBook=next.clients;rev=data.rev;income=data.income;ready=true;error=''
       if(changed)render()
+      return true
     }catch{
       if(id!==epoch||saving||rev!==oldRev)return
       income=null;error='Нет связи с целями. Проверь подключение и повтори.';render()
@@ -171,6 +170,7 @@
       const data=await RfTV.send({life:'sync',rev,payload,alert:rule(rows.find(g=>g.id===alertGoal))})
       if(id!==epoch)return
       if(data.rev!==rev+1)throw Error()
+      if(nextId&&!goals.some(g=>g.id===nextId))clientUI.goalOpen=true
       alertGoal=data.alert?.goal||'';goals=rows;rev=data.rev;income=data.income;chooseGoal(nextId);error=''
       clientBook=clients
       if(venue)clientUI.src=venue
@@ -255,6 +255,7 @@
     if(error)msg.append(button('Повторить','lifeBack',refresh))
     area.append(msg)
     if(!ready)return
+    area.append(RfWorkdesk.render({el,button,link,income:income||{},ui:clientUI,practice:pitchFor,sync:()=>refresh({desk:true})}))
     if(goals.length>1){
       const nav=el('div','lifeTabs')
       for(const g of goals){
@@ -268,6 +269,7 @@
     const wrap=el('div','lifeWrap'),hero=el('div','lifeHero'),side=el('div','lifeSteps')
     const trend=RfTrajectory.measure(goal,income?.days,day())
     for(const id of paceStates.keys())if(!goals.some(g=>g.id===id))paceStates.delete(id)
+    let summary
     if(!goal){
       hero.append(el('small','','Заработано за месяц'),el('strong','lifeValue',income?rub(total(first(),0)):'Нет данных'),
         el('p','lifeMeta',income?'С '+dateLabel(first())+' · после расходов':'Поступления временно недоступны'))
@@ -286,6 +288,9 @@
       const fmt=g.kind===2?String:rub
       const left=amount===null?null:Math.max(0,cents(target)-cents(amount))/100
       const ratio=left===null?0:Math.min(1,Math.max(0,amount/target))
+      summary=el('summary','wdGoalTitle')
+      const detail=left===null?'Нет данных':left===0?'Цель достигнута':g.kind===2?'Шаги · '+done+' / '+target:'Осталось '+rub(left)
+      summary.append(el('strong','',g.name),el('span','',detail))
       const info=el('div','lifeInfo')
       info.append(el('small','',types[g.kind]),button('Изменить','lifeEdit',()=>editor(g)))
       hero.append(info,el('h3','',g.name))
@@ -338,6 +343,14 @@
       if(!g.steps.length)side.append(el('p','lifeMeta','Запиши первое действие, которое приблизит тебя к цели.'))
       side.append(button('＋ Добавить шаг','lifeBack',()=>editor(g,g.kind,true)))
     }
+    let group=area
+    if(summary){
+      group=el('details','wdGoal')
+      group.open=!!clientUI.goalOpen
+      group.ontoggle=()=>{if(group.isConnected)clientUI.goalOpen=group.open}
+      group.append(summary)
+      area.append(group)
+    }
     if(trend){
       if(!paceStates.has(goal.id))paceStates.set(goal.id,{})
       const state=paceStates.get(goal.id)
@@ -354,15 +367,15 @@
       tasks.append(heading,side)
       tasks.open=!!state.steps
       tasks.ontoggle=()=>{if(tasks.isConnected)state.steps=tasks.open}
-      area.append(wrap,tasks)
+      group.append(wrap,tasks)
     }else{
-      wrap.append(hero,side);area.append(wrap)
+      wrap.append(hero,side);group.append(wrap)
     }
     const sync=el('p','lifeSync',income?'Работа · '+new Date(income.at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vladivostok'})+' · обновление каждые 2 мин':'Сверка оплат недоступна')
     const board=income?.board
     if(income){
       const offers=(income.feed?.items||[]).map(p=>offer(p,Date.now()/1000)).filter(Boolean)
-      const panel=RfClients.render({el,button,link,data:income.clients,manager:income.manager,checks:income.feed?.checks,diary:clientBook,ui:clientUI,
+      const panel=RfClients.render({el,button,link,board,data:income.clients,manager:income.manager,checks:income.feed?.checks,diary:clientBook,ui:clientUI,
         offers,today:day(),draftFor,form,warn,save:(next,venue)=>commit(goals,selectedId,next,venue)})
       area.append(panel)
       if(jumpToClients&&['#work&clients','#work&manager','#work&experiment'].includes(location.hash)){
@@ -373,54 +386,17 @@
         })
       }
     }
-    if(board){
-      const panel=el('div','workNext')
-      const card=(name,hint,route,label)=>{
-        const item=el('article')
-        item.append(el('strong','',name),el('p','',hint))
-        const a=link(label,route)
-        if(route==='demo')a.href='./price/#demo'
-        item.append(a);panel.append(item)
-      }
-      const priority=['offer','meeting','exam','form','suggested','prepare']
-      const action=priority.map(stage=>board.queue.find(r=>phase(r)===stage)).find(Boolean)
-      const waiting=board.queue.filter(r=>['waiting','submitted'].includes(phase(r)))
-      const active=income.clients?.records?.filter(r=>r[2]==='work').length??(income.pipeline||[]).filter(r=>r.state==='work').length
-      const first=income.feed?.items?.filter(p=>offer(p,Date.now()/1000)&&p.delivery!=='history'&&!p.restricted&&p.cap>0)
-        .sort((a,b)=>Number(b.starter)-Number(a.starter)||b.score-a.score||b.posted-a.posted)[0]
-      const learn=first?pitchFor(first):['Сверь два прайса с одинаковым итогом.',null,'./price/#balance']
-      card('Что сделать',action?[taskNames[phase(action)],action.name,action.when].filter(Boolean).join(' · '):first?'Проверить условия заказа «'+first.title+'»':'Проверить свежие предложения и ответы.',action?'inbox':'vacancies',action?'Входящие':'Вакансии')
-      if(!action&&first){
-        const a=panel.querySelector('a')
-        a.href=offer(first,0).url;a.textContent='Условия заказа ↗'
-      }
-      card('В процессе',[active?'В работе · '+active:'Нет принятых заказов',waiting.length?'Жду ответа · '+waiting.length:'',board.waiting?'В очереди · '+board.waiting:''].filter(Boolean).join(' / '),'sent','Мои отклики')
-      card('Чему научиться',learn[0],'demo','Посмотреть пример')
-      panel.lastElementChild.querySelector('a').href=learn[2]
-      area.append(panel)
-      if(board.queue.length){
-        const replies=el('details','regularJobs responseQueue')
-        replies.open=openReplies;replies.ontoggle=()=>{if(replies.isConnected)openReplies=replies.open}
-        replies.append(el('summary','','Ответы и встречи · '+board.queue.length))
-        for(const r of board.queue){
-          const item=el('p')
-          item.append(el('b','',r.name),el('span','',[taskNames[phase(r)]||'Проверить',r.when].filter(Boolean).join(' · ')))
-          replies.append(item)
-        }
-        replies.append(link('Перейти к переписке','inbox'));area.append(replies)
-      }
-    }
     area.append(suggestions(goal,trend))
     if(board){
       const jobs=el('details','regularJobs')
       jobs.open=openJobs;jobs.ontoggle=()=>{if(jobs.isConnected)openJobs=jobs.open}
       jobs.append(el('summary','','Постоянная работа и занятия'))
-      const active=board.sent.filter(r=>['work','offer','meeting'].includes(r.stage))
+      const active=(board.sent||[]).filter(r=>['work','offer','meeting'].includes(r.stage))
       if(!active.length)jobs.append(el('p','lifeMeta','Подтверждённой занятости пока нет.'))
       const names={work:'Работаю',meeting:'Собеседование',offer:'Предложение',sent:'Отклик отправлен',viewed:'Просмотрено'}
       const teach=t=>/преподав|репетитор|педагог|учитель|наставник|информатик/i.test(t)
       for(const group of [true,false]){
-        const match=board.sent.filter(r=>['HH','Хабр Карьера'].includes(r.source)&&teach(r.name)===group)
+        const match=(board.sent||[]).filter(r=>['HH','Хабр Карьера'].includes(r.source)&&teach(r.name)===group)
         jobs.append(el('strong','',group?'Репетиторство':'Программирование и другие вакансии'))
         for(const r of match.slice(0,4))jobs.append(el('p','lifeMeta',r.name+' · '+names[r.stage]+' · '+r.source))
         if(!match.length)jobs.append(el('p','lifeMeta','Пока нет активных откликов.'))
@@ -812,7 +788,7 @@
     clientBook=RfClients.book();clientUI={};jumpToClients=false;discreet=false
     paceStates.clear()
     drafts.clear()
-    alertGoal=market='';openJobs=openReplies=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
+    alertGoal=market='';openJobs=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
     area.replaceChildren();dialog.close();dialog.replaceChildren();dialog.removeAttribute('aria-busy')
   }

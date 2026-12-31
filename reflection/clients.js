@@ -247,7 +247,7 @@ globalThis.RfClients=(()=>{
     left.append(tools)
     const right=el('div','cpNext')
     const offer=a.offers.slice().sort((x,y)=>priority(y)-priority(x)||y.posted-x.posted)[0]
-    const check=offers.filter(o=>(!src||o.channel===src)&&(o.restricted||!o.cap))
+    const check=offers.filter(o=>(!src||o.channel===src)&&(o.restricted||!o.cap)&&o.delivery!=='history'&&!ctx.manager?.recent?.[o.id]&&!diary.pitches?.[o.id])
     const manage=()=>{
       const goto=el('a','cpAction','Мои заказы в Telegram ↗')
       goto.href='https://t.me/searchjob1q_bot?start=orders';goto.target='_blank';goto.rel='noopener noreferrer'
@@ -296,11 +296,18 @@ globalThis.RfClients=(()=>{
         bid.append(record)
         right.insertBefore(bid,go)
       }
+    }else if(check.length){
+      const item=check.find(r=>r.review)||check[0]
+      const open=el('a','cpAction','Проверить условия ↗')
+      open.href=item.url;open.target='_blank';open.rel='noopener noreferrer'
+      action(item.title,[names[item.channel],item.review||'Сначала уточни бюджет, объём и условия доступа.'].join(' · '),open)
     }else if(a.waiting||a.reply){
-      action('Проверь переписку','Сверь последний ответ и договорённости перед следующим сообщением.',link('Входящие','inbox'))
+      const queue=ctx.board?.queue||[]
+      const follow=queue.find(r=>['prepare','exam','form','meeting','offer'].includes(r.next||r.state))
+      const hint=follow?[follow.name,follow.when].filter(Boolean).join(' · '):'Проверь, кто уже ответил. Не дублируй отправленные сообщения.'
+      action(follow?'Сверь ближайший этап':'Ответы по откликам · '+a.reply,hint,link('Входящие','inbox'))
     }else{
-      action('Подготовь пример',src?'На этой площадке пока нет подходящих предложений с ценой.':'Свежих предложений с доступной ценой пока нет.',el('a','cpAction','Пример сверки прайсов ↗'))
-      right.lastChild.href='./price/#demo'
+      action('Начни с поиска',src?'В этом разделе пока нет подходящих заказов.':'Поищи по одному навыку, например QA или Python.',button('К поиску','cpAction',()=>document.querySelector('.wdForm input')?.focus()))
     }
     if(a.offers.length)right.append(el('p','cpAvailable','Открытых предложений с ценой · '+a.offers.length))
     if(check.length&&!ctx.manager){

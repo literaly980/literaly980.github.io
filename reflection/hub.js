@@ -143,7 +143,7 @@
     $('toMedia').setAttribute('aria-pressed',String(!workPage))
 
     sample.hidden=!workPage||!work.hidden
-    const mode=sample.hidden?'':verifying&&!preview?'pending':'sample'
+    const mode=sample.hidden?'':verifying&&!preview?'pending':office?'preview':'locked'
     if(sample.dataset.mode!==mode){
       sample.dataset.mode=mode
       sample.replaceChildren()
@@ -152,7 +152,7 @@
         status.setAttribute('role','status')
         status.textContent='Открываю работу…'
         sample.append(status)
-      }else if(mode==='sample')sample.append(RfEarnings.example())
+      }else if(mode)sample.append(RfEarnings.locked(!!office,()=>office?go('work'):connect()))
     }
 
     ratings.hidden=section!=='ratings'

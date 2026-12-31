@@ -1,0 +1,138 @@
+/* A public target shares the summit illustration with the private monthly report. */
+#guestEarnings .guestLocked .earnScene{min-height:clamp(245px,27vw,375px);justify-content:center;padding-block:42px}
+#guestEarnings .guestLocked .earnScene:before{background-position:right 39%;background-size:max(74%,530px) auto}
+#guestEarnings .guestLocked .earnScene:after{background:linear-gradient(0deg,#13121c 0%,transparent 42%),linear-gradient(95deg,#13121cbb,transparent 70%)}
+.guestDoor{display:flex;align-items:center;gap:18px;padding:10px var(--edge) 34px}
+.guestDoor strong{font:bold clamp(18px,2vw,24px)/1.2 Arial,sans-serif;letter-spacing:-.03em}
+.guestDoor p{margin:5px 0 0;color:#c5c4d2;font:400 16px/1.45 Arial,sans-serif}
+.guestLock{display:grid;place-items:center;position:relative;width:52px;height:52px;border-radius:16px;background:#ffffff0b;flex:none;color:#ffa486;border:1px solid #ffffff15}
+.guestLock:before{content:'';border:2px solid;border-radius:4px;width:18px;height:14px;transform:translateY(4px)}
+.guestLock:after{content:'';position:absolute;top:11px;width:10px;height:9px;border:2px solid;border-bottom:0;border-radius:10px 10px 0 0}
+#guestEarnings .guestEnter{min-height:50px;cursor:pointer;margin-left:auto;border:0;border-radius:22px;padding:0 28px;background:#fbf8f2;color:#15151a;font:bold 16px Arial;flex:none}
+#guestEarnings .guestEnter:hover{background:#ff987e}
+#lifeGoals .wd{--sub:#c0bfca;--peach:#ff956f;--pad:clamp(18px,2.2vw,30px);display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:16px;align-items:start;color:#fffaf6;font:400 16px/1.4 Arial,sans-serif;margin:0 0 20px;letter-spacing:-.015em}
+.wd :is(h3,p,form,button,summary){margin:0}
+.wd *{min-width:0;box-sizing:border-box}
+.wd :is(a,button,summary){cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.wd :focus-visible,.guestEnter:focus-visible,.wdGoalTitle:focus-visible{outline:2px solid white;outline-offset:3px}
+.wd :is(a,button,summary,input){scroll-margin-block:50px 150px}
+.wd [hidden]{display:none!important}
+.wd svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;width:21px;height:21px}
+.wd :is(.wdFinder,.wdCalendar,.wdMatches){border:1px solid #ffffff1c;background:#17171f;border-radius:24px;padding:var(--pad);overflow-wrap:anywhere}
+.wd .wdFinder{background:radial-gradient(ellipse at 86% 0%,#39395288,transparent 65%),#15161e}
+.wd .wdCalendar{background:radial-gradient(ellipse at 100% -30%,#672f2b77,transparent 72%),#19171e}
+.wd :is(.wdFinder,.wdCalendar){min-height:353px}
+.wdHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#lifeGoals .wdHead h3{margin:0 auto 0 0;font:700 clamp(23px,2.35vw,32px)/1.09 Arial,sans-serif;letter-spacing:-.052em;color:#fffbf6}
+.wdHow{font-size:14px;color:var(--sub)}
+.wdHow[open]{flex:1 0 100%}
+.wdHow summary{padding:9px 0}
+.wdHow summary:hover,.wdExtra a:hover{color:white}
+.wdHow p{max-width:57ch;margin:4px 0 6px}
+.wdForm{display:flex;gap:10px;align-items:center;padding:5px 5px 5px 16px;border:1px solid #ffffff30;background:#0d0e15c7;border-radius:17px}
+#lifeGoals .wdForm{margin:18px 0 14px}
+.wdForm:focus-within{border-color:var(--peach)}
+.wdForm svg{color:#c6c7d7}
+#lifeGoals .wdForm input{background:none;min-height:44px;flex:1;outline:none;border:none;color:white;width:100%;margin:0;padding:0;font:400 16px/1.25 Arial,sans-serif}
+.wdForm input::placeholder{color:#aaaebb}
+#lifeGoals .wdSubmit{border:none;background:#ff643f;border-radius:13px;color:#1b0905;font:bold 16px Arial;padding:0 22px;min-height:46px}
+#lifeGoals .wdSubmit:hover{background:#ff8868}
+.wdSources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lifeGoals .wdSource{--tone:#9ed99b;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:15px;text-align:left;border-radius:18px;background:linear-gradient(125deg,#22272a,#1a2424);border:1px solid #ffffff1e;color:white;font:inherit;width:100%}
+#lifeGoals .wdSource.hh{--tone:#ff9082;background:linear-gradient(135deg,#31242e,#2c1e26)}
+#lifeGoals .wdSource:is(:hover,[aria-pressed=true]){border-color:var(--tone);box-shadow:0 0 0 1px var(--tone) inset}
+.wdBrand{display:flex;align-items:center;gap:9px}
+.wdBrand strong{font:bold 20px Arial;letter-spacing:-.045em}
+.wdBrand b{display:grid;place-items:center;background:#b8ef97;color:#182418;border-radius:10px;height:34px;width:34px;font:900 23px Arial}
+.hh .wdBrand b{border-radius:50%;background:#df252c;color:#fff;font:bold 18px Arial;letter-spacing:-.06em}
+.wdBrand svg{color:var(--tone);margin-left:auto}
+.wdTask{font-weight:bold;font-size:16px;margin-top:8px}
+.wdTime,.wdWarning,.wdQuery{font-size:14px;line-height:1.35;color:var(--sub)}
+.wdWarning{margin-top:5px;color:#ffd2ae}
+.wdExtra{display:flex;gap:0 16px;flex-wrap:wrap;margin:10px 0 -12px}
+#lifeGoals .wdExtra a{display:inline-flex;align-items:center;font:600 14px/1.3 Arial;color:#d4d3e2;background:none;min-height:44px;border:0;padding:0;text-decoration:none}
+#lifeGoals .wdExtra a:hover{text-decoration:underline;color:white}
+.wdCalendar .wdHead svg{color:var(--peach);width:25px;height:25px}
+.wdEvent{display:grid;justify-items:start;gap:8px;margin:24px 0 14px}
+.wdEvent small,.wdHit small{display:block;color:var(--peach);font:600 14px/1.35 Arial}
+.wdEvent strong{font:bold clamp(19px,1.95vw,26px)/1.1 Arial;letter-spacing:-.036em}
+.wdDate{color:#ffe0cc;background:#783b294f;border-radius:9px;padding:5px 10px;font-weight:bold}
+.wd :is(.wdEvent,.wdTimeline,.wdHit) p{font-size:15px;color:var(--sub);line-height:1.44}
+#lifeGoals .wdCalendar a{font:bold 15px Arial;background:#ffffff0f;color:white;display:inline-flex;align-items:center;min-height:45px;padding:10px 15px;border-radius:13px;white-space:normal;text-decoration:none}
+#lifeGoals .wdCalendar a:hover{background:#ffffff24}
+.wdTimeline{border-top:1px solid #ffffff20;margin-top:20px}
+.wdTimeline summary,.wdNoTime{padding:16px 0 0;font-weight:bold;font-size:15px;min-height:44px;color:#f8dfd3}
+.wdTimeline summary::marker,.wdHow summary::marker{color:var(--peach)}
+.wdTimeline[open] summary{margin-bottom:10px}
+.wdTimeline .wdEvent{border-left:2px solid #c78d7647;padding-left:14px;margin:15px 0}
+.wdTimeline .wdEvent strong{font-size:17px;line-height:1.25}
+.wdMatches{grid-column:1/-1;scroll-margin-block:30px 135px}
+#lifeGoals .wdMatches .wdHead h3{font-size:24px}
+.wdMatches .wdQuery{margin:4px 0 12px}
+.wdHit{padding:15px 0;border-top:1px solid #ffffff1a}
+#lifeGoals .wdHit a{display:inline-block;color:white;font:bold clamp(17px,2vw,21px)/1.23 Arial;letter-spacing:-.025em;text-decoration:none;padding:6px 0}
+#lifeGoals .wdHit a:hover{color:#ff9978}
+.wdStudy summary{padding:10px 0;color:var(--peach);font-weight:bold;font-size:15px}
+#lifeGoals .wdStudy a{font-size:15px}
+#lifeGoals .wdExtra a.lifeRoute{box-shadow:none;border:0;border-radius:0}
+#lifeGoals :is(.wdClose,.wdMore){min-height:44px;padding:0 15px;color:white;background:#ffffff0d;border:1px solid #ffffff21;border-radius:13px;font:600 15px Arial}
+#lifeGoals .wdClose{display:grid;place-items:center;width:44px}
+.wdGoal{border:1px solid #ffffff20;border-radius:19px;background:#15151d;margin:0 0 22px}
+.wdGoalTitle{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:78px;border-radius:inherit;padding:14px 22px;background:linear-gradient(90deg,#18171ff2 15%,#1d1b25a6 56%,#191921e6 82%),url(./summit.svg) 68% 40%/60% auto no-repeat;list-style:none}
+.wdGoalTitle::-webkit-details-marker{display:none}
+.wdGoalTitle strong{font:bold clamp(18px,2vw,24px)/1.2 Arial;letter-spacing:-.038em;overflow-wrap:anywhere}
+.wdGoalTitle span{margin-left:auto;font:bold 17px/1.25 Arial;color:#ffbb98}
+.wdGoalTitle:after{content:'';width:8px;height:8px;border:solid #fff;border-width:2px 2px 0 0;transform:rotate(135deg);margin:0 6px 4px;flex:none}
+.wdGoal[open] .wdGoalTitle:after{transform:rotate(-45deg)}
+.wdGoal[open]{padding-bottom:12px}
+.wdGoal .targetTasks{margin-inline:16px}
+@media(max-width:920px){
+  #lifeGoals .wd{grid-template-columns:minmax(0,1fr)}
+  .wd :is(.wdFinder,.wdCalendar){min-height:0}
+  .wdMatches{grid-row:2}
+}
+@media(max-width:610px){
+  #guestEarnings .guestLocked .earnScene{justify-content:flex-end;min-height:280px;padding:112px var(--edge) 22px}
+  #guestEarnings .guestLocked .earnScene:before{background-position:82% 15%;background-size:120% auto;mask-image:none}
+  #guestEarnings .guestLocked .earnScene:after{background:linear-gradient(0deg,#13121c 4%,#151320dd 28%,transparent 70%)}
+  .guestDoor{display:grid;gap:14px;grid-template-columns:auto minmax(0,1fr);padding-bottom:22px}
+  .guestDoor p{font-size:15px}
+  .guestLock{zoom:.8}
+  #guestEarnings .guestEnter{grid-column:1/-1;width:100%}
+  #lifeGoals .wd{--pad:14px;gap:12px}
+  .wd :is(.wdFinder,.wdMatches,.wdCalendar){border-radius:18px}
+  .wdHead{gap:4px 10px}
+  #lifeGoals .wdHead h3{font-size:22px}
+  .wdHow{font-size:13px}
+  #lifeGoals .wdForm{margin-top:12px;gap:6px;padding-left:10px}
+  #lifeGoals .wdForm input::placeholder{font-size:14px}
+  #lifeGoals .wdSubmit{font-size:15px;padding:0 13px}
+  .wdForm svg{width:17px}
+  .wdSources{gap:8px}
+  #lifeGoals .wdSource{padding:11px;border-radius:14px}
+  .wdBrand strong{font-size:17px}
+  .wdBrand b{width:27px;height:27px;font-size:17px}
+  .hh .wdBrand b{font-size:15px}
+  .wdBrand{gap:6px}
+  .wdBrand svg{width:16px}
+  .wdTask{font-size:15px}
+  .wdTime,.wdWarning{font-size:13px}
+  .wdExtra{gap:0 12px;margin:4px 0 -6px}
+  #lifeGoals .wdExtra a{font-size:13px;min-height:42px}
+  .wdEvent{margin:18px 0 12px}
+  .wdGoalTitle{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:15px;background-size:auto,100% auto}
+  .wdGoalTitle span{margin:0;font-size:15px}
+  .wdGoalTitle:after{grid-column:2;grid-row:1/3}
+}
+@media(max-width:370px){
+  .wdSources{grid-template-columns:minmax(0,1fr)}
+  #lifeGoals .wdSource{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .wdBrand svg{display:none}
+  .wdTime,.wdWarning{grid-column:1/-1}
+  .wdTask{margin-top:0;font-size:14px}
+  .wdForm svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .wdMatches:not([hidden]){animation:wdReveal .24s ease-out}
+ @keyframes wdReveal{from{opacity:0;transform:translateY(5px)}}
+}

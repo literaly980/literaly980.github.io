@@ -174,15 +174,15 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','open26')
+    url.searchParams.set('ui','work27')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
     const content=doc.getElementById('rfArchive')
     if(!content)throw Error('archive')
     const style=doc.querySelector('style')
-    const scripts=['diary','sync','watch-api','portals','download','earnings','hub','rank','evening','picks','trajectory','experiment','manager','clients','goals','office','visits']
-    const styles=['watch','library','owner','hub','picks','earnings','trajectory','manager','clients']
+    const scripts=['diary','sync','watch-api','portals','download','earnings','hub','rank','evening','picks','trajectory','experiment','manager','clients','workdesk','goals','office','visits']
+    const styles=['watch','library','owner','hub','picks','earnings','trajectory','manager','clients','workdesk']
     const assets=Array.from(doc.querySelectorAll('script[src],link[rel=stylesheet]'),tag=>
       new URL(tag.getAttribute('src')||tag.getAttribute('href'),base))
     const asset=name=>{
