@@ -53,6 +53,18 @@ globalThis.RfExperiment=(()=>{
     }
     return {a,units:[...units.values()].sort((x,y)=>y.at-x.at),unmatched}
   }
+  // Check a whole order, including all its installments. Use the same cohort for both rates.
+  function sensitive(a,units){
+    if(a.A.sent<2||a.B.sent<2)return false
+    const gap=a.A.net/a.A.sent-a.B.net/a.B.sent
+    if(!gap)return false
+    return units.some(u=>{
+      if(!u.paid)return false
+      const m=a[u.arm],other=u.arm==='A'?a.B:a.A
+      const without=(m.net-u.net)/(m.sent-1)-other.net/other.sent
+      return Math.sign(without)!==Math.sign(u.arm==='A'?gap:-gap)
+    })
+  }
   function manualMark(p,ctx,edit,note){
     const {el,button,diary,save}=ctx
     const b=button('Отметить отправку','lifeBack',()=>{
@@ -122,8 +134,12 @@ globalThis.RfExperiment=(()=>{
         const diff=a.A.net/a.A.sent-a.B.net/a.B.sent
         const deals=a.A.ordered/a.A.sent-a.B.ordered/a.B.sent
         const credit=d=>d>0?'A':d<0?'B':'поровну'
-        status='По доле заказов · '+credit(deals)+'. По деньгам на отклик · '+credit(diff)+
-          (Math.abs(diff)>=1?' (разница '+money(Math.round(Math.abs(diff)))+')':'')+'. Это предварительное сравнение. Оба стиля остаются в работе.'
+        status=a.A.ordered+a.B.ordered?'По доле заказов · '+credit(deals)+'.':'Заказов пока нет.'
+        status+=a.A.paid+a.B.paid?' По деньгам на отклик · '+credit(diff)+
+          (Math.abs(diff)>=1?' (разница '+money(Math.round(Math.abs(diff)))+')':'')+'.':' Подтверждённых оплат пока нет.'
+        if(sensitive(a,units))status+=' Результат зависит от одной сделки. Если убрать её из сравнения, преимущество по деньгам исчезнет.'
+        if(manual&&!src&&new Set(units.map(u=>source(u.id))).size>1)status+=' Здесь несколько площадок. Сравни стили внутри каждой по отдельности.'
+        status+=' Это предварительное сравнение. Оба стиля остаются в работе.'
       }
       progress.append(el('b','','Полные 14 дней · A '+a.A.mature+' / B '+a.B.mature),el('p','mgrHint',status))
       wrap.append(progress)
@@ -154,5 +170,5 @@ globalThis.RfExperiment=(()=>{
     }
     draw();return wrap
   }
-  return {compare,panel,manualMark,label}
+  return {compare,panel,manualMark,label,sensitive}
 })()

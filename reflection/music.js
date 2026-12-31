@@ -43,6 +43,39 @@
   media.crossOrigin='anonymous'
   media.preload='metadata'
   const levelKey='rf-volume-1'
+  const soundKey='rf-sound-25'
+  let separate=true,motion='auto',levels={}
+  try{
+    const sound=JSON.parse(localStorage.getItem(soundKey))
+    separate=sound?.separate!==false
+    if(['auto','soft','off'].includes(sound?.motion))motion=sound.motion
+    if(sound?.levels&&typeof sound.levels==='object')levels=sound.levels
+  }catch{}
+  function keepSound(){
+    try{localStorage.setItem(soundKey,JSON.stringify({separate,motion,levels}))}catch{}
+  }
+  function switchLevel(key){
+    if(!separate||!loudness)return
+    const n=levels[key]
+    if(Number.isInteger(n)&&n>0&&n<=100)loudness=lastLoudness=n
+    drawLevel()
+  }
+  function intensity(){
+    return reduced.matches||motion==='off'?'off':motion==='soft'||navigator.connection?.saveData?'soft':'auto'
+  }
+  function soundSettings(){
+    const pref=find('mMotion')
+    pref.value=motion
+    pref.onchange=()=>{motion=pref.value;keepSound();rhythm()}
+    const split=find('mSplit')
+    split.checked=separate
+    split.onchange=()=>{
+      separate=split.checked
+      if(separate&&loudness)levels[lib.tracks[player?.id||current]?.mode||mode]=loudness
+      keepSound()
+    }
+    room.dataset.rhythm=intensity()
+  }
   let loudness=65, lastLoudness=65, audioBus, gain
   try{
     const saved=JSON.parse(localStorage.getItem(levelKey))
@@ -369,9 +402,17 @@
     cancelAnimationFrame(frameId)
     const canvas=find('mRhythm')
     if(!canvas)return
+    room.classList.toggle('mBackgroundTab',document.hidden)
     const p=player
-    const running=p?.playing&&isMusic()&&!document.hidden&&!reduced.matches&&loudness>0
+    const strength=intensity()
+    room.dataset.rhythm=strength
+    const running=p?.playing&&isMusic()&&!document.hidden&&strength!=='off'&&loudness>0
     canvas.classList.toggle('live',!!running)
+    if(strength==='off'){
+      canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)
+      const ink=room.querySelector('.jacketSignal')
+      if(ink)ink.getContext('2d')?.clearRect(0,0,ink.width,ink.height)
+    }
     if(!running)return
     const ctx=canvas.getContext('2d')
     if(!ctx)return
@@ -388,7 +429,7 @@
       if(player!==p||!p.playing||!isMusic()||document.hidden||reduced.matches||!loudness){canvas.classList.remove('live');return}
       frameId=requestAnimationFrame(draw)
       const dt=Math.min(64,t-lastDraw)
-      if(dt<32)return
+      if(dt<(strength==='soft'?62:32))return
       lastDraw=t
       const w=Math.min(innerWidth*1.2,1500)|0,h=Math.min(innerHeight*1.1,1050)|0
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -399,8 +440,9 @@
       low+=(bass-low)*(bass>low ? .68 : .17)
       mid+=((measured?band(6,48):.28)-mid)*.32
       high+=((measured?band(48,180):.13)-high)*.23
-      phase+=dt*(.00054+low*.0013+high*.0009)
-      const amp=Math.min(h*.23,125)*(.3+low*.82+mid*.55)
+      const scale=strength==='soft' ? .38 : 1
+      phase+=dt*(.00054+low*.0013+high*.0009)*scale
+      const amp=Math.min(h*.23,125)*(.3+low*.82+mid*.55)*scale
       ctx.clearRect(0,0,w,h)
       if(stage){paintStage(ctx,w,h,measured);return}
       ctx.globalCompositeOperation='lighter'
@@ -476,6 +518,10 @@
   function setLevel(value,fromYoutube=false){
     loudness=Math.max(0,Math.min(100,Math.round(value)))
     if(loudness)lastLoudness=loudness
+    if(loudness&&separate&&lib){
+      levels[lib.tracks[player?.id||current]?.mode||mode]=loudness
+      keepSound()
+    }
     if(player?.playing)rhythm()
     drawLevel()
     if(!fromYoutube){
@@ -568,6 +614,10 @@
           <div id="mVolume"><button id="mMute" type="button"></button><input id="mLevel" type="range" min="0" max="100" step="1" aria-label="Громкость музыки"><output id="mPercent" for="mLevel"></output></div>
           <div id="mFeel"></div>
           <div id="mExtras">${sheet.buttons}</div>
+          <details id="mSoundPrefs"><summary>Звук и фон</summary>
+            <label>Движение фона<select id="mMotion"><option value="auto">Авто</option><option value="soft">Тихое</option><option value="off">Выключено</option></select></label>
+            <label><input id="mSplit" type="checkbox">Своя громкость для каждой подборки</label>
+          </details>
           <div id="mHelp" hidden role="status"></div>
           <div id="mExternal"></div>
         </section>
@@ -618,7 +668,32 @@
   function freshOrder(p=group()){
     const ids=unheard(p)
     const n=rotations[p.id]||0
-    return rotate(ids,n)
+    const next=rotate(ids,n)
+    // Keep the relative rank of the other tracks and never edit a hand-built queue.
+    const artist=id=>(lib.tracks[id]?.artist||id).trim().toLowerCase().replaceAll('ё','е')
+    const groups=new Map(),recent=[],result=[]
+    next.forEach((id,i)=>{
+      const key=artist(id)
+      if(!groups.has(key))groups.set(key,{key,indices:[],head:0})
+      groups.get(key).indices.push(i)
+    })
+    while(result.length<next.length){
+      let best,priority=Infinity,rank=Infinity
+      const left=next.length-result.length
+      for(const row of groups.values()){
+        const n=row.indices.length-row.head
+        // A frequent artist needs enough slots left to fit two others between songs.
+        const urgent=(n-1)*3>=left-3
+        const cost=recent[0]===row.key?3:recent[1]===row.key?2:urgent?0:1
+        const pos=row.indices[row.head]
+        if(cost<priority||cost===priority&&pos<rank){best=row;rank=pos;priority=cost}
+      }
+      result.push(next[rank])
+      recent.unshift(best.key)
+      recent.length=Math.min(2,recent.length)
+      if(++best.head===best.indices.length)groups.delete(best.key)
+    }
+    return result
   }
   // Guests may pick up the queue after a reload in this same tab. No device key,
   // playback URL or other account data is written to the queue snapshot.
@@ -1104,6 +1179,7 @@
     if(from?.includes(id))queue=[...from]
     if(!queue.includes(id))queue=[id]
     const track=lib.tracks[id]
+    switchLevel(track.mode)
     if(track.audio)return startNative(track,zero,reveal)
     const frame=document.createElement('iframe')
     const seconds=zero?0:pos(id)
@@ -1352,7 +1428,7 @@
         const ids=freshOrder()
         if(ids.length>1&&player&&ids[0]===current)ids.push(ids.shift())
         if(!ids.length){
-          stop();prep();modes();deck();showTab('queue')
+          stop();prep();switchLevel(mode);modes();deck();showTab('queue')
           help('Новые треки закончились. Здесь можно выбрать любой трек вручную.')
           break
         }
@@ -1464,6 +1540,8 @@
       controls()
       drawLevel()
       find('mLevel').oninput=e=>setLevel(+e.target.value)
+      soundSettings()
+      switchLevel(mode)
       find('mMute').onclick=()=>setLevel(loudness?0:lastLoudness)
       if(!guest)find('mInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';uploadFiles(files)}
       find('mSeek').querySelector('input').oninput=e=>{
@@ -1521,7 +1599,7 @@
       }else if(playSong&&!canPause(player))toggle()
     }else if(mix&&lib.modes.some(m=>m.id===mix)){
       mode=mix
-      if(!player)prep()
+      if(!player){prep();switchLevel(mode)}
       modes();deck();showTab('radio')
     }
     if(player||mix)find('mDeck').scrollIntoView({block:'start'})

@@ -16,6 +16,13 @@
 .mgrLine a:hover{color:#ff8966}
 .mgrLine{align-items:baseline}
 .mgrRow{padding:14px 0;border-top:1px solid #ffffff1a;break-inside:avoid}
+.mgrScope summary,.mgrNoTime>summary{cursor:pointer;min-height:44px;padding:12px 0;font-size:14px;font-weight:650;color:#edeaf3}
+.mgrScope[open]{margin-bottom:10px;padding-bottom:12px;border-bottom:1px solid #ffffff16}
+.mgrTime{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.mgrTime select{border:1px solid #ffffff24;background:#1b1c22;color:#fefcf9;font:inherit;border-radius:12px;padding:8px 12px;min-height:44px;max-width:100%}
+.mgrLimit,.mgrNoTime{grid-column:1/-1;color:#ced0dd;font-size:14px}
+.mgrLimit{justify-content:space-between}
+.mgrFit{overflow-wrap:anywhere}
 .mgrHint,.mgrRecord{font-size:14px;line-height:1.45;color:#babcce;margin:5px 0}
 .mgrDemo summary{cursor:pointer;color:#ff8869;font-size:15px;line-height:1.2;font-weight:700;padding:13px 0;list-style:none}
 .mgrDemo summary:before{content:'▶';font-size:11px;margin-right:9px}
@@ -81,4 +88,24 @@
   .mgr .mgrLine{gap:10px}
   .mgrDemo iframe{height:495px}
   .mgrHead span,.mgrStatus,.mgrHint{font-size:13px}
+}
+#orderManager .mgrZoom{width:auto;min-width:0;max-width:100%;margin:0;padding:0 6px;min-height:44px;background:transparent;color:#cacbd4;border:0;font:inherit;font-size:13px;cursor:pointer}
+#orderManager .mgrZoom option{background:#1b1b20;color:white}
+.mgrHead,.mgrStatus{flex-wrap:wrap}
+.mgrStatus strong{color:#ffa184}
+#orderManager .mgrTime select{width:auto;min-width:88px;margin:0}
+#orderManager :is(button,a,summary,select,textarea){scroll-margin-block:72px 145px}
+#orderManager.mgrLarge{overflow-wrap:anywhere;line-height:1.4}
+#orderManager.mgrLarge :is(.mgrLine,.abMetric,.abReceipt){flex-wrap:wrap}
+#orderManager.mgrLarge :is(.mgrList,.abGrid){grid-template-columns:minmax(0,1fr)}
+#orderManager.mgrLarge :is(.mgrLine a,.mgrHint,.mgrRecord,.mgrStatus,.mgrPin,.mgrFilters button,select,.mgrLimit,summary,textarea,.abExample,.abMetric,.abMetric b,.abStyle small,.abHelp p,.abProgress,.abReceipt){font-size:calc(14px * var(--reading));white-space:normal;line-height:1.35;max-width:100%;height:auto}
+#orderManager.mgrLarge :is(.mgrHead h3,.abStyle h4){font-size:calc(19px * var(--reading))}
+#orderManager.mgrLarge .abNet{font-size:calc(24px * var(--reading));white-space:normal;overflow-wrap:anywhere}
+#orderManager.mgrLarge .abStyle h4 b{width:1.5em;height:1.5em}
+#orderManager.mgrLarge .mgrZoom{font-size:calc(13px * var(--reading))}
+#orderManager.mgrLarge .abTools select{flex:1 0 100%;width:100%;min-height:2.2em;white-space:nowrap;font-size:min(calc(14px * var(--reading)),6.9vw)}
+#orderManager.mgrLarge .mgrTime select{min-height:2.1em;white-space:nowrap}
+@media(max-width:600px){
+  #orderManager.mgrLarge .mgrLine a{flex-basis:100%}
+  #orderManager.mgrLarge .mgrLine .mgrPin{margin-left:auto}
 }

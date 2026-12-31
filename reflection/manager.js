@@ -130,6 +130,15 @@ globalThis.RfManager=(()=>{
       '<title>Reflection · '+title+'</title><style>*{box-sizing:border-box}body{background:#12151c;color:#faf8f3;font:15px/1.45 system-ui;margin:0;padding:20px;overflow-wrap:anywhere}main{max-width:620px;margin:0 auto}small{color:#ff9472;font-weight:700;letter-spacing:.07em}h1{font-size:clamp(22px,6vw,32px);line-height:1.04;letter-spacing:-.04em;margin:15px 0 8px}p,label{color:#c5c6cf}form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}label{flex:1 1 95px;font-size:12px}input,button{padding:10px 12px;min-height:44px;font:inherit;border:1px solid #444756;color:white;background:#20232b;border-radius:10px;width:100%;margin-top:5px;font-size:16px}button{background:#ff8262;color:#151211;border:0;cursor:pointer;font-weight:700}input[aria-invalid]{border-color:#ff5b37}output{display:block;color:#a6f1c6;white-space:pre-line;padding-top:14px;font-variant-numeric:tabular-nums}</style>'+
       '<main><small>R/F　·　ДЕМО НА ТЕСТОВЫХ ДАННЫХ</small><h1></h1><div>'+title+'</div><p></p><form><button>Проверить</button></form><output aria-live="polite"></output></main><script>('+play.toString()+')('+json+')</script></html>'
   }
+  const stagesBySkill={
+    sheet:['Сверка таблиц','Сверить два образца по одному ключу. Отдать таблицу из десяти позиций с прежней и новой ценой и проверить одну строку вручную.'],
+    post:['Автоматизация публикаций','Подготовить одну запись из одного источника. Проверить предпросмотр и защиту от повторов без публикации.'],
+    memory:['Работа с данными','Сохранить одну тестовую запись. Проверить доступ из двух интерфейсов и отсутствие записи в соседнем проекте.'],
+    flow:['Сценарии бота','Собрать один путь от команды до результата. Проверить правильный ввод и одну ошибку на тестовых данных.'],
+    web:['Вёрстка формы','Сверстать одну форму на телефоне. Проверить пустое поле и успешную отправку в тестовый приёмник.'],
+    qa:['Проверка сайта','Пройти один сценарий на телефоне и ПК. Передать шаги и снимок с фактическим результатом на каждом экране.'],
+    study:['Обучение','Разобрать одну задачу с учеником и проверить понимание на похожей задаче с другими данными.']
+  }
   function render(ctx,src,model,names,money){
     const {manager,diary,ui,el,button,save,offers,draftFor,link}=ctx
     const box=el('section','mgr')
@@ -150,9 +159,21 @@ globalThis.RfManager=(()=>{
       settled.set(id,s)
     }
     const header=el('div','mgrHead')
-    header.append(el('h3','','Менеджер заказов'),el('span','',live.length+' демо'))
+    const zoom=el('select','mgrZoom')
+    zoom.setAttribute('aria-label','Размер текста в менеджере заказов')
+    for(const n of [100,125,150,200])zoom.add(new Option('Аа · '+n+'%',String(n)))
+    try{zoom.value=localStorage.getItem('rfManagerSize')||'100'}catch{}
+    if(!zoom.value)zoom.value='100'
+    function resize(){
+      box.classList.toggle('mgrLarge',zoom.value!=='100')
+      box.style.setProperty('--reading',String(Number(zoom.value)/100))
+    }
+    zoom.onchange=()=>{resize();try{localStorage.setItem('rfManagerSize',zoom.value)}catch{}}
+    resize()
+    header.append(el('h3','','Менеджер заказов'),zoom)
     box.append(header)
     const status=el('div','mgrStatus')
+    status.append(el('strong','',live.length+' демо'))
     for(const [id,label] of [['kw','Kwork'],['hh','HH']]){
       if(!src||src===id)status.append(el('span',gate[id]==='check'?'ok':'',label+' · '+(gates[gate[id]]||'проверить доступ')))
     }
@@ -183,9 +204,30 @@ globalThis.RfManager=(()=>{
       head.append(ref,pin(o))
       const context=describe(o.id)||gates[o.delivery]||'проверка условий'
       const cap=o.cap?'до '+money(Math.round(o.cap*100)):'бюджет неизвестен'
-      row.append(head,el('p','mgrHint',names[o.channel]+' · №'+o.id.split('-')[1]+' · '+cap))
+      const [skill,step]=stagesBySkill[o.sample.kind]||[o.role||'Обработка данных','Обработать один небольшой пример. Сверить вход и результат с согласованным образцом и передать расхождения.']
+      const plan=diary.estimates?.[o.id]
+      row.append(head,el('p','mgrHint',names[o.channel]+' · №'+o.id.split('-')[1]+' · '+(plan?plan.minutes/60+' ч по плану':'объём не оценён')))
       const state=o.review&&o.delivery==='review'&&!describe(o.id)?o.review:context
-      row.append(el('p','mgrHint',state))
+      row.append(el('p','mgrHint mgrFit',skill+' · '+cap+' · '+state))
+      const scope=el('details','mgrScope')
+      scope.append(el('summary','','Первый платный этап'),el('p','mgrHint',step))
+      if(!plan&&Number.isFinite(o.net)&&o.net>0){
+        const time=el('select')
+        time.setAttribute('aria-label','Часы на весь заказ №'+o.id.split('-')[1])
+        for(const h of [1,2,4,8,16,24,40])time.add(new Option(h+' ч',String(h)))
+        time.value='2'
+        const note=el('output','mgrHint')
+        time.onchange=()=>{note.textContent='До '+money(Math.round(100*o.net/Number(time.value)))+' за час с учётом резерва.'}
+        time.onchange()
+        const record=button('Запомнить план','mgrPin',()=>{
+          const saved={net:Math.round(100*o.net),minutes:60*Number(time.value)}
+          save({...diary,estimates:{...diary.estimates,[o.id]:saved}})
+        })
+        const line=el('div','mgrTime')
+        line.append(time,record)
+        scope.append(el('p','mgrHint','Твоя оценка на весь заказ'),line,note)
+      }else if(!o.cap)scope.append(el('p','mgrHint','Сначала уточни бюджет с заказчиком.'))
+      row.append(scope)
       const demo=el('details','mgrDemo')
       demo.append(el('summary','','Демо · '+o.sample.label))
       demo.ontoggle=()=>{
@@ -257,9 +299,25 @@ globalThis.RfManager=(()=>{
         list.append(el('p','mgrHint','Отчёт по всем записям выбранного периода. Без переписки, контактов и номеров заказов.'),exportReport)
         return
       }
-      let count=0
+      let count=0,unknown=0
+      const limit=mode==='all'?ui.maxHours||0:0
+      if(mode==='all'&&live.length){
+        const line=el('label','mgrTime mgrLimit','Время на заказ')
+        const time=el('select')
+        for(const h of [0,1,2,4,8])time.add(new Option(h?'До '+h+' ч':'Любое',String(h)))
+        time.value=String(limit)
+        time.onchange=()=>{ui.maxHours=Number(time.value);draw(mode);list.querySelector('.mgrLimit select')?.focus({preventScroll:true})}
+        line.append(time)
+        list.append(line)
+      }
+      const unrated=el('details','mgrNoTime')
       for(const o of live){
         if(mode==='saved'&&!marked.has(o.id))continue
+        if(limit){
+          const minutes=diary.estimates?.[o.id]?.minutes
+          if(!minutes){unrated.append(card(o));unknown++;continue}
+          if(minutes>limit*60)continue
+        }
         const row=card(o)
         if(++count>4)row.hidden=true
         list.append(row)
@@ -268,6 +326,11 @@ globalThis.RfManager=(()=>{
         for(const row of list.querySelectorAll('.mgrRow'))row.hidden=false
         e.currentTarget.remove()
       }))
+      if(limit&&!count&&live.length)list.append(el('p','mgrHint','Пока нет заказов с оценкой до '+limit+' ч.'))
+      if(unknown){
+        unrated.prepend(el('summary','','Объём не оценён · '+unknown))
+        list.append(unrated)
+      }
       if(mode==='saved')for(const o of saved){
         if(!matches(o.id)||live.some(j=>j.id===o.id))continue
         const row=el('div','mgrLine')

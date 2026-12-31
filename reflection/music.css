@@ -432,3 +432,13 @@ html.rfListening #rfMini{display:none!important}
 @media(prefers-reduced-motion:reduce){
   #musicRoom.mStage #mDeck :is(#mVolume,#mExpand,#mSeek,#mTransport,#mNow,#mVideo){transition:none}
 }
+#musicRoom #mSoundPrefs{margin:4px 18px 12px;border-top:1px solid #ffffff17;font-size:14px;color:#dedee8}
+#musicRoom #mSoundPrefs summary{padding:14px 0;font-weight:650;cursor:pointer;min-height:44px}
+#musicRoom #mSoundPrefs label{display:flex;align-items:center;gap:12px;min-height:48px;line-height:1.35;cursor:pointer}
+#musicRoom #mSoundPrefs select{margin-left:auto;background:#20212a;color:white;padding:8px 10px;min-height:44px;border:1px solid #ffffff30;border-radius:10px;font:inherit;width:auto}
+#musicRoom #mSoundPrefs input{width:18px;height:18px;flex:none;accent-color:#ff7251;appearance:auto}
+#musicRoom.mStage #mSoundPrefs{display:none}
+#musicRoom[data-rhythm=soft] #mRhythm.live{opacity:.52}
+#musicRoom[data-rhythm=off] :is(#mRhythm,.jacketSignal){display:none}
+#musicRoom[data-rhythm=off] :is(.mSleeve,.mJacketFog,#mBackdrop,.mWaves rect){animation:none}
+#musicRoom.mBackgroundTab *,#musicRoom.mBackgroundTab ::before,#musicRoom.mBackgroundTab ::after{animation-play-state:paused!important}
