@@ -25,7 +25,7 @@
     return a
   }
   let office='',key,epoch=0,rev=0,goals=[],income=null,selectedId='',ready=false,reading=false,saving=false,error='',editRev
-  let alertGoal='',market='',openJobs=false,showLimited=false
+  let alertGoal='',market='',showLimited=false
   const marketHosts={kw:'kwork.ru',fr:'freelance.ru',fl:'www.fl.ru',fj:'www.freelancejob.ru',lz:'lolz.team'}
   function offer(job,now){
     if(!/^(kw|fr|fl|fj|lz)-\d+$/.test(job.id)||!Number.isFinite(job.cap)||job.cap<0||!Number.isFinite(job.expires)||job.expires<=now)return
@@ -116,7 +116,7 @@
   async function pack(rows,clients){
     const iv=crypto.getRandomValues(new Uint8Array(12))
     // Keep legacy notebooks untouched until time or attribution has actually been recorded.
-    const doc=clients.dayPlan||clients.distinct?.length||Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
+    const doc=clients.sessions?.length||clients.dayPlan||clients.distinct?.length||Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
     const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(doc)))
     let binary=''
     for(const v of iv)binary+=String.fromCharCode(v)
@@ -133,7 +133,7 @@
     return {rows,clients}
   }
   async function refresh(options){
-    if(!active()||reading||saving||(!options?.desk&&area.querySelector('.wdForm input:focus'))||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within,.dpAnswer:focus-within'))return
+    if(!active()||reading||saving||(!options?.desk&&area.querySelector('.wdForm input:focus,.wsSkills[open]:focus-within,.wsExercise[open]:focus-within'))||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within,.dpAnswer:focus-within'))return
     const id=epoch,oldRev=rev
     reading=true
     try{
@@ -317,9 +317,12 @@
     if(!ready)return
     const plan=RfDayplan.render({today:day(),goals,selected:goal,diary:clientBook,income,ui:clientUI,el,button,link,form,warn,
       update:updateStep,edit:editStep,save:next=>commit(goals,selectedId,next),names:RfClients.names})
-    const desk=RfWorkdesk.render({el,button,link,income:income||{},ui:clientUI,practice:pitchFor,sync:()=>refresh({desk:true})})
+    const sessions=RfSessions.render({board:income?.board,diary:clientBook,today:day(),ui:clientUI,el,button,link,form,warn,
+      save:next=>commit(goals,selectedId,next)})
+    const desk=RfWorkdesk.render({el,button,link,sessions,income:income||{},ui:clientUI,practice:pitchFor,sync:()=>refresh({desk:true})})
     if(plan.urgent)area.append(plan.wrap,desk)
     else area.append(desk,plan.wrap)
+    area.append(sessions.panel)
     if(goals.length>1){
       const nav=el('div','lifeTabs')
       for(const g of goals){
@@ -455,23 +458,6 @@
       }
     }
     area.append(suggestions(goal,trend))
-    if(board){
-      const jobs=el('details','regularJobs')
-      jobs.open=openJobs;jobs.ontoggle=()=>{if(jobs.isConnected)openJobs=jobs.open}
-      jobs.append(el('summary','','Постоянная работа и занятия'))
-      const active=(board.sent||[]).filter(r=>['work','offer','meeting'].includes(r.stage))
-      if(!active.length)jobs.append(el('p','lifeMeta','Подтверждённой занятости пока нет.'))
-      const names={work:'Работаю',meeting:'Собеседование',offer:'Предложение',sent:'Отклик отправлен',viewed:'Просмотрено'}
-      const teach=t=>/преподав|репетитор|педагог|учитель|наставник|информатик/i.test(t)
-      for(const group of [true,false]){
-        const match=(board.sent||[]).filter(r=>['HH','Хабр Карьера'].includes(r.source)&&teach(r.name)===group)
-        jobs.append(el('strong','',group?'Репетиторство':'Программирование и другие вакансии'))
-        for(const r of match.slice(0,4))jobs.append(el('p','lifeMeta',r.name+' · '+names[r.stage]+' · '+r.source))
-        if(!match.length)jobs.append(el('p','lifeMeta','Пока нет активных откликов.'))
-      }
-      jobs.append(link('Все вакансии','vacancies'),link('Отклики','sent'))
-      area.append(jobs)
-    }
     area.append(sync)
   }
 
@@ -885,7 +871,7 @@
     clientBook=RfClients.book();clientUI={};jumpToClients=false;discreet=false
     paceStates.clear()
     drafts.clear()
-    alertGoal=market='';openJobs=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
+    alertGoal=market='';showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
     area.replaceChildren();dialog.close();dialog.replaceChildren();dialog.removeAttribute('aria-busy')
   }

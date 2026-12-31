@@ -1,0 +1,81 @@
+/* The private calendar sits under the daily plan. Its closed state is a single row. */
+#lifeGoals .wsBoard{border-block:1px solid #ffffff24;color:#fffaf6;margin:0 0 20px;scroll-margin:20px;overflow-wrap:anywhere;letter-spacing:normal}
+#lifeGoals .wsBoard summary,#lifeGoals .wsExercise summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:bold 16px/1.26 Arial,sans-serif;letter-spacing:-.02em;color:#fffaf6;list-style:none;padding:12px 0}
+#lifeGoals :is(.wsBoard,.wsExercise) summary::-webkit-details-marker{display:none}
+#lifeGoals .wsBoard>summary{padding:18px 0;gap:8px 18px}
+#lifeGoals .wsBoard>summary strong{font:700 clamp(19px,2.4vw,25px)/1.08 Arial;letter-spacing:-.045em}
+#lifeGoals .wsBoard>summary span{color:#c3c0cc;font:14px/1.3 Arial;letter-spacing:0}
+#lifeGoals :is(.wsBoard,.wsList,.wsHistory,.wsExercise)>summary:after{content:'+';color:#ff896d;font:500 24px/1 Arial;margin-left:auto}
+#lifeGoals :is(.wsBoard,.wsList,.wsHistory,.wsExercise)[open]>summary:after{content:'−'}
+#lifeGoals .wsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,58px);padding:20px 0 26px}
+#lifeGoals .wsCell{min-width:0}
+#lifeGoals .wsCell h3{margin:0 0 5px;font:700 22px/1.12 Arial;letter-spacing:-.045em}
+#lifeGoals .wsBoard small,#lifeGoals .wsExercise small,#lifeDialog .wsRate small{display:block;color:#b9b8c5;font:14px/1.4 Arial;text-transform:none;letter-spacing:0}
+#lifeGoals .wsCell>small{margin-bottom:16px}
+#lifeGoals :is(.wsBoard,.wsExercise) p{font:15px/1.45 Arial,sans-serif;letter-spacing:normal;color:#d4d1dc;margin:10px 0}
+#lifeGoals .wsBar,#lifeGoals .wdActions,#lifeGoals .wsLinks{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+#lifeGoals .wsLinks{margin-top:8px}
+#lifeGoals :is(.wsButton,.wsText,.wsJump){font:700 15px/1.22 Arial,sans-serif;letter-spacing:-.02em;color:#ff997d;background:transparent;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left}
+#lifeGoals .wsButton{color:white;border-radius:12px;padding:11px 15px;background:#282831;text-align:center}
+#lifeGoals :is(.wsAdd,.wsCheck button){color:#231410;background:#ff7959}
+#lifeGoals .wsButton:hover{filter:brightness(1.13)}
+#lifeGoals :is(.wsText,.wsJump):hover{color:white}
+#lifeGoals .wsLine{border-top:1px solid #ffffff24;padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:start}
+#lifeGoals .wsRepeat{border-left:2px solid #ffa673;padding-left:13px;background:linear-gradient(90deg,#ff775313,transparent)}
+#lifeGoals .wsInfo{display:grid;gap:4px;min-width:0}
+#lifeGoals .wsInfo span,#lifeGoals .wsFlag{font:15px/1.35 Arial;color:#c1bfca}
+#lifeGoals .wsInfo strong{font:700 17px/1.22 Arial;letter-spacing:-.025em}
+#lifeGoals .wsInfo .wsFee,#lifeGoals .wsFlag{color:#ffb391}
+#lifeGoals :is(.wsList,.wsHistory){border-top:1px solid #ffffff24}
+#lifeGoals .wsList .wsInfo{padding:10px 0}
+#lifeGoals .wsList .wsInfo+.wsInfo{border-top:1px solid #ffffff12}
+#lifeGoals .wsRate,#lifeDialog .wsRate{padding:16px;background:linear-gradient(120deg,#302331,#42241f);border-radius:16px;margin:6px 0 15px;display:grid;gap:4px;color:#fff7f0;min-width:0;overflow-wrap:anywhere}
+#lifeGoals .wsRate strong,#lifeDialog .wsRate strong{font:bold 23px/1.12 Arial;letter-spacing:-.04em}
+#lifeGoals .wsRate span,#lifeDialog .wsRate span{font:15px/1.36 Arial;color:#ffcfb4}
+#lifeDialog .wsEditor h2{line-height:1.13;font-size:clamp(22px,6.6vw,27px);overflow-wrap:anywhere;margin:5px 0 22px}
+#lifeDialog .wsEditor .lifeClose{float:right;min-height:36px;padding:0 0 0 6px}
+#lifeDialog .wsEditor .lifePair{align-items:end}
+#lifeDialog .wsEditor :is(label,input,select,textarea){max-width:100%;min-width:0}
+#lifeDialog .wsEditor input:disabled{opacity:.55}
+#lifeDialog .wsAlert{font:600 14px/1.4 Arial;color:#ffc9a9;margin:0 0 14px;overflow-wrap:anywhere;border-left:2px solid #ff7b5c;padding-left:12px}
+#lifeDialog .wsAlert:empty{display:none}
+#lifeDialog .wsEditor button:disabled{opacity:.48;cursor:default}
+#lifeGoals .wsExercise{grid-column:1/-1;width:100%;min-width:0;max-width:620px;overflow-wrap:anywhere}
+#lifeGoals .wsExercise>summary{color:#ff9979;font-size:15px;justify-content:flex-start;gap:8px}
+#lifeGoals .wsExercise>summary:after{margin:0;font-size:19px}
+#lifeGoals .wsExercise[open]{margin-bottom:10px}
+#lifeGoals .wsExercise strong{display:block;font:700 18px/1.3 Arial;letter-spacing:-.03em}
+#lifeGoals .wsExercise .wsMethod{display:block;font:14px/1.45 Arial;color:#ffbb9b;margin-top:6px}
+#lifeGoals .wsExercise code{color:#faebd9;display:block;padding:12px 14px;background:#ffffff0b;border-left:2px solid #ff7759;font:15px/1.4 monospace;margin:10px 0}
+#lifeGoals .wsCheck{display:flex;align-items:end;gap:10px;margin-bottom:12px}
+#lifeGoals .wsCheck label{font:600 15px/1.4 Arial;flex:auto;min-width:0}
+#lifeGoals .wsCheck input{border:1px solid #ffffff32;color:white;background:#20212a;font:16px/1.2 Arial;border-radius:12px;width:100%;min-width:0;display:block;padding:10px;min-height:44px;margin:10px 0 0}
+#lifeGoals .wsExercise .wsVerdict{color:#ffc19d}
+#lifeGoals .wsExercise .wsRight{color:#97ecc2}
+#lifeGoals .wsVerdict:empty{display:none}
+#lifeGoals .wsSkills{max-width:620px}
+#lifeGoals .wsSkills summary{color:#d8d6e5;min-height:44px;padding:10px 0;font:600 15px/1.35 Arial}
+#lifeGoals .wsSkills small{font:14px/1.4 Arial;text-transform:none;color:#b9b8c5}
+#lifeGoals .wsSkills label{display:block;color:white;font:600 14px/1.4 Arial;margin:14px 0 8px}
+#lifeGoals .wsSkills textarea{display:block;width:100%;min-width:0;margin-top:8px;padding:12px;border:1px solid #ffffff24;background:#25262e;color:white;font:16px/1.35 Arial;border-radius:12px;resize:vertical}
+#lifeGoals .wsProof{display:grid;justify-items:start;gap:4px;padding-top:12px;margin:12px 0;border-top:1px solid #ffffff20;font:15px/1.4 Arial;color:#c5c3cc;overflow-wrap:anywhere}
+#lifeGoals .wsProof b{color:#fffaf6}
+#lifeGoals .wsProof a{font-size:15px;color:#ff9878}
+@media(max-width:780px){
+ #lifeGoals .wsGrid{grid-template-columns:minmax(0,1fr)}
+ #lifeGoals .wsBoard>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+ #lifeGoals .wsBoard>summary span{grid-row:2}
+ #lifeGoals .wsBoard>summary:after{grid-column:2;grid-row:1/3}
+ #lifeGoals .wsCheck{align-items:stretch;flex-direction:column}
+ #lifeGoals .wsBar{gap:7px}
+ #lifeGoals .wsButton{padding-inline:12px}
+ #lifeDialog .wsEditor input:is([type=date],[type=time]){padding-inline:6px;font-size:15px}
+ #lifeDialog .wsEditor label{margin-bottom:10px}
+ #lifeDialog .wsEditor .lifeMeta{font-size:14px;line-height:1.35;margin-bottom:12px}
+ #lifeDialog .wsEditor .wsRate{padding:10px 12px;margin:0 0 10px}
+ #lifeDialog .wsEditor h2{margin-bottom:14px;font-size:21px}
+}
+@media(max-width:365px){
+ #lifeDialog .wsEditor .lifePair{grid-template-columns:minmax(0,1fr)}
+ #lifeGoals .wsBar .wsButton{flex:auto}
+}

@@ -64,7 +64,7 @@ globalThis.RfWorkdesk=(()=>{
       .sort((a,b)=>index(a)-index(b)||(a.slot||Infinity)-(b.slot||Infinity))
     return {active,other:rows.filter(r=>!active.includes(r))}
   }
-  function render({el,button,link,ui,income,sync,practice}){
+  function render({el,button,link,ui,income,sync,practice,sessions}){
     const now=Math.floor(Date.now()/1000)
     const board=income.board||{}, feed=income.feed
     const rows=listFor(income,now)
@@ -136,6 +136,7 @@ globalThis.RfWorkdesk=(()=>{
       const title=r.slot&&r.slot<now?'Встреча прошла':names[r.stage]||'Проверить статус'
       item.append(el('small','',[channel[r.src]||r.src,title].filter(Boolean).join(' · ')),el('strong','',r.name))
       if(date)item.append(el('span','wdDate',date))
+      if(sessions?.teach(r))item.append(sessions.exercise(r,true))
       return item
     }
     const first=active[0]
@@ -152,6 +153,7 @@ globalThis.RfWorkdesk=(()=>{
     const actions=el('div','wdActions')
     const inbox=link(first?'Открыть приглашение во входящих':'Входящие','inbox')
     actions.append(inbox)
+    if(sessions)actions.append(sessions.reminder)
     cal.append(actions)
     const all=el('details','wdTimeline')
     const meetings=active.filter(r=>r.stage==='meeting').length
@@ -200,10 +202,11 @@ globalThis.RfWorkdesk=(()=>{
           learn.append(el('summary','','Что потренировать'),el('p','',exercise),outside('Открыть упражнение',href))
           line.append(learn)
         }
+        if(row.src==='hh'&&sessions)line.append(sessions.exercise(row,sessions.teach(row)),sessions.skills(row))
         result.append(line)
       }
       if(filtered.length>state.limit)result.append(button('Ещё '+Math.min(filtered.length-state.limit,5),'wdMore',()=>{
-        const n=state.limit;state.limit+=5;results();result.querySelectorAll('.wdHit a')[n]?.focus()
+        const n=state.limit;state.limit+=5;results();result.querySelectorAll('.wdHit > a')[n]?.focus()
       }))
       const routes=el('div','wdExtra')
       if(all||state.scope==='kw')routes.append(outside('Открыть биржу Kwork','https://kwork.ru/projects'))
