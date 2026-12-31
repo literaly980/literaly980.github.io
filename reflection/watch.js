@@ -24,6 +24,9 @@
  const flag=text=>{$('saved').textContent=text;cinema.setSync(text)}
  let items=[],active,busy=false,editing=false,block=false,pending,ready=false,loading=false
  let playerURL='',subtitleURL='',generation=0,flushTimer=0,authSession,refreshing=false
+ // Replaying the last seconds for context must never move a synced bookmark backwards.
+ let resumePoint=0
+ const inLeadIn=sec=>resumePoint>0&&sec>=resumePoint-3&&sec<resumePoint
  let guest=false,screening=null,guestQuery=false
  const signal=playbackSignal(send)
  function signalPlay(position,immediate=false){
@@ -53,6 +56,7 @@
  }
  function stop(){
    signal.stop()
+   resumePoint=0
    generation++
    ready=false
    video.pause()
@@ -127,10 +131,11 @@
    items[items.findIndex(i=>i.id===row.id)]=row
    active=row
  }
- function conflict(row){
+ function conflict(row,local){
    pending=null;block=true;cinema.dismiss();stop();editing=false
    $('conflict').hidden=false
-   $('conflictText').textContent='На другом устройстве уже есть новая отметка — '+row.season+' сезон, '+row.episode+' серия, '+clock(mark(row).seconds)+'.'
+   const describe=x=>x.season+' сезон · '+x.episode+' серия · '+clock(x.seconds??mark(x).seconds)
+   $('conflictText').textContent='Сохранено — '+describe(row)+'\nЗдесь — '+describe(local)+'\nОставил новую отметку.'
    flag('Новая отметка');$('conflict').scrollIntoView({block:'center'})
    $('loadFresh').onclick=()=>{block=false;$('conflict').hidden=true;replace(row);select(row.id);refresh()}
  }
@@ -166,7 +171,7 @@
        if(auto&&key(x)===key(row)&&mark(x).seconds===change.seconds&&mark(x).duration===change.duration){
          replace(x);paint();flag('Сохранено ✓');return true
        }
-       conflict(x)
+       conflict(x,{...row,...change})
      }
      else if(err.status===403)lock(true)
      else if(err.status===400){forgetDraft(row.id,draft);note('Проверь номер серии, время или формат ссылки.');flag('Не сохранено')}
@@ -201,7 +206,7 @@
      if(changed)select(row.id)
      else{
        paint()
-       if(ready&&Math.abs(video.currentTime-b.seconds)>1)video.currentTime=b.seconds
+       if(ready&&Math.abs(video.currentTime-b.seconds)>1){resumePoint=0;video.currentTime=b.seconds}
      }
      flag('Обновлено ✓')
    }catch(err){if(err.status===403)lock(true);else flag('Нет связи')}
@@ -211,6 +216,9 @@
    if(cinema.open()){cinema.save(true);return}
    if(!ready||block||!active||!Number.isFinite(video.duration)||video.seeking||editing)return
    const duration=Math.ceil(video.duration),seconds=Math.floor(video.currentTime)
+   if(inLeadIn(seconds))return
+   if(resumePoint)$('playerInfo').textContent='Автосохранение включено'
+   resumePoint=0
    if(!duration||seconds<0||(!busy&&!pending&&mark(active).seconds===seconds&&mark(active).duration===duration))return
    store({seconds,duration},true)
  }
@@ -222,7 +230,7 @@
    }
    const previous=active
    if(ready){
-     const seconds=Math.floor(video.currentTime), duration=Math.ceil(video.duration)
+     const current=Math.floor(video.currentTime),seconds=inLeadIn(current)?resumePoint:current,duration=Math.ceil(video.duration)
      stop()
      if(Number.isFinite(duration)&&seconds!==mark(active).seconds&&!await store({seconds,duration})){paint();return}
    }else stop()
@@ -249,13 +257,16 @@
  video.onloadedmetadata=()=>{
    if(!video.hasAttribute('src'))return
    const sec=mark(active).seconds
-   if(sec>0&&sec<video.duration-1)video.currentTime=sec
+   if(sec>0&&sec<video.duration-1){
+     resumePoint=sec
+     video.currentTime=Math.max(0,sec-3)
+   }
    else if(sec>0&&sec>=video.duration-1&&Math.abs(mark(active).duration-video.duration)<=1)video.currentTime=0
    else if(sec>0&&sec>=video.duration){
      video.pause();help('Эта запись короче сохранённой отметки. Проверь файл и серию.');return
    }
    ready=true
-   $('playerInfo').textContent='Автосохранение включено'
+   $('playerInfo').textContent=resumePoint?'С '+clock(Math.max(0,sec-3))+' · отметка '+clock(sec):'Автосохранение включено'
  }
  video.onerror=()=>{if(video.hasAttribute('src')){ready=false;help('Не удалось воспроизвести видео. Проверь доступ к файлу и формат. Лучше всего MP4 с H.264.');$('playerInfo').textContent='Видео недоступно'}}
  for(const evt of ['pause','seeked','ended'])video.addEventListener(evt,checkpoint)
@@ -264,7 +275,22 @@
  const canRead=()=>!guest&&!block&&active&&authSession&&authSession===localStorage.getItem(ownerKey)
  const episodeId=x=>x.id+'/'+key(x)
  const status=text=>$('copyStatus').textContent=text
- let shownCopy='',namespace
+ let shownCopy='',namespace,copyVersion=0
+ function size(bytes){
+   if(bytes<1024)return bytes+' Б'
+   const unit=bytes>=1073741824?3:bytes>=1048576?2:1
+   return (bytes/1024**unit).toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+['','КБ','МБ','ГБ'][unit]
+ }
+ async function space(){
+   try{
+     const {quota,usage}=await navigator.storage.estimate()
+     if(Number.isFinite(quota)&&Number.isFinite(usage)&&quota>=0&&usage>=0)return Math.max(0,quota-usage)
+   }catch{}
+   return null
+ }
+ function showSpace(available){
+   $('copySpace').textContent=available===null?'Браузер не сообщил, сколько места доступно.':'В браузере свободно около '+size(available)
+ }
  async function copy(id,action='get',file){
    if(!canRead())throw Error()
    namespace??=crypto.subtle.digest('SHA-256',new TextEncoder().encode('reflection:video:'+authSession))
@@ -293,15 +319,20 @@
    if(!canRead()||id===shownCopy)return
    shownCopy=id
    $('ownLabel').textContent=x.season+' сезон · '+x.episode+' серия'
-   $('playCopy').hidden=$('forgetCopy').hidden=true
+   const version=++copyVersion
+   const current=()=>version===copyVersion&&canRead()&&id===shownCopy
+   $('playCopy').hidden=$('forgetCopy').hidden=$('exportCopy').hidden=true
+   $('copySpace').textContent=''
+   space().then(free=>{if(current())showSpace(free)})
    $('adFree').textContent=m.url||m.path?'▶ Своя серия':'Свой файл · без рекламы'
    status('')
-   copy(id,'getKey').then(found=>{
-     if(!canRead()||id!==shownCopy||!found)return
-     $('playCopy').hidden=$('forgetCopy').hidden=false
+   copy(id).then(found=>{
+     if(!current()||!found)return
+     $('playCopy').hidden=$('forgetCopy').hidden=$('exportCopy').hidden=false
+     $('exportCopy').textContent='Скачать копию · '+size(found.size)
      $('adFree').textContent='▶ Копия без рекламы'
      status('Копия готова. «Продолжить» откроет её автоматически.')
-   }).catch(()=>{if(id===shownCopy)status('Хранилище недоступно. Можно открыть файл один раз.')})
+   }).catch(()=>{if(current())status('Хранилище недоступно. Можно открыть файл один раз.')})
  }
  function openBox(){
    $('playerBox').open=true
@@ -330,6 +361,19 @@
  $('ownOption').onclick=()=>{$('closePlayer').click();openBox()}
  $('useEmbed').addEventListener('click',()=>{if(ready){video.pause();checkpoint()}stop()},true)
  $('keepFile').onclick=()=>$('keepInput').click()
+ $('exportCopy').onclick=async()=>{
+   if(!canRead())return
+   const id=episodeId(active)
+   const file=await copy(id).catch(()=>null)
+   if(!canRead()||id!==episodeId(active))return
+   if(!file)return status('Копия недоступна. Выбери файл ещё раз.')
+   const a=document.createElement('a')
+   const ext=file.name?.match(/\.(mp4|m4v|webm|mov|mkv)$/i)?.[0]||''
+   a.download='S'+pad(active.season)+'E'+pad(active.episode)+ext
+   a.href=URL.createObjectURL(file)
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }
  $('keepInput').onchange=async()=>{
    const file=$('keepInput').files[0]
    $('keepInput').value=''
@@ -337,14 +381,24 @@
    if(loading||busy||pending||editing)return note('Сначала дождись сохранения отметки.')
    if(!file.size||!file.type.startsWith('video/')&&!/\.(mp4|m4v|webm|mov|mkv)$/i.test(file.name))return status('Выбери видео, например MP4.')
    const id=episodeId(active)
-   localVideo(file)
-   status('Сохраняю серию в этом браузере…')
+   const version=++copyVersion
+   const current=()=>canRead()&&id===episodeId(active)&&version===copyVersion
+   status('Проверяю место для '+size(file.size)+'…')
    $('keepFile').disabled=$('forgetCopy').disabled=true
    try{
+     const free=await space()
+     if(!current())return
+     showSpace(free)
+     if(free!==null&&file.size>free){
+       status('Недостаточно места для '+size(file.size)+'. Освободи ещё '+size(file.size-free)+' или выбери «Открыть один раз».')
+       return
+     }
+     localVideo(file)
+     status('Сохраняю серию · '+size(file.size))
      await copy(id,'put',file)
-     if(canRead()&&episodeId(active)===id){shownCopy='';refreshCopy(active,mark(active))}
+     if(current()){shownCopy='';refreshCopy(active,mark(active))}
    }catch{
-     if(id===shownCopy)status('Копия не сохранилась. Проверь свободное место. Сейчас видео открыто один раз.')
+     if(current())status('Копия не сохранилась. Проверь свободное место. Сейчас видео открыто один раз.')
    }finally{$('keepFile').disabled=$('forgetCopy').disabled=false}
  }
  $('forgetCopy').onclick=async()=>{
@@ -437,7 +491,7 @@
    const seconds=getTime($('stamp').value.trim()),duration=mark(active).duration
    if(!Number.isFinite(seconds)||seconds>86400)return note('Введи минуты и секунды, например 12:35 или 1235.')
    if(duration&&seconds>duration)return note('Видео короче этой отметки.')
-   if(await store({seconds,duration})&&ready)video.currentTime=seconds
+   if(await store({seconds,duration})&&ready){resumePoint=0;video.currentTime=seconds}
  }
  $('season').onchange=()=>jump(+$('season').value,1)
  $('episode').onchange=()=>jump(active.season,+$('episode').value)

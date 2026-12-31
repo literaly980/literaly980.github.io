@@ -139,7 +139,7 @@
     const token=session
     const owner=connected()
     byId('saveName').textContent=episode?episode.title+' · '+episode.season+' сезон · '+episode.episode+' серия':'Фильм или серия'
-    byId('saveTip').textContent='Подойдёт прямая HTTPS-ссылка на видео'+(owner?' или общая ссылка Яндекс Диска':'')+'. Встроенный плеер не отдаёт файл для скачивания.'
+    byId('saveTip').textContent='Подойдёт прямая HTTPS-ссылка на видео'+(owner?' или общая ссылка Яндекс Диска':'')+'. Внешний плеер доступен только для просмотра.'+(episode?' Для просмотра онлайн закрой окно и выбери серию.':'')
     modal.showModal()
     if(episode&&owner){
       RfTV.send({watch:'load'}).then(data=>{

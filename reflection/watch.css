@@ -126,3 +126,10 @@
 @keyframes rfOn{from{opacity:0;transform:translateY(4px) scale(.93)}to{opacity:1;transform:none}}
 @keyframes rfAura{0%,100%{box-shadow:inset 0 0 0 1px #ff604566,0 0 12px #fb301516}50%{box-shadow:inset 0 0 0 1px #ff7256aa,0 0 24px #fa3b252e}}
 @media(prefers-reduced-motion:reduce){.rfAir em,#rfNow .tvShows .rfAir,.rfScreen .rfAir,#rfNow .tvShows a.hasAir{animation:none!important}.rfAir em:nth-child(odd){transform:scaleY(.55)}}
+
+.rfScreen #conflict{background:#241b19;border-left:3px solid #ff643d;padding:18px;border-radius:4px 12px 12px 4px;line-height:1.55}
+.rfScreen #conflict strong{font-size:18px;color:#fff4ec}
+.rfScreen #conflictText{white-space:pre-line;font-variant-numeric:tabular-nums;margin:8px 0 14px}
+.rfScreen #conflict button{padding:10px 14px;border:0;border-radius:8px;background:#ffeede;color:#1b1715;min-height:44px;font-weight:700}
+.rfScreen #playerBox #copySpace{display:block;color:#ffb798;margin:10px 0 15px}
+.rfScreen #playerBox #exportCopy{color:#c4e6d3;font-variant-numeric:tabular-nums}
