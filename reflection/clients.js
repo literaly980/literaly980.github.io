@@ -200,6 +200,7 @@ globalThis.RfClients=(()=>{
     left.append(tools)
     const right=el('div','cpNext')
     const offer=a.offers.slice().sort((x,y)=>priority(y)-priority(x)||y.posted-x.posted)[0]
+    const check=offers.filter(o=>(!src||o.channel===src)&&(o.restricted||!o.cap))
     const manage=()=>{
       const goto=el('a','cpAction','Мои заказы в Telegram ↗')
       goto.href='https://t.me/searchjob1q_bot?start=orders';goto.target='_blank';goto.rel='noopener noreferrer'
@@ -248,6 +249,22 @@ globalThis.RfClients=(()=>{
       right.lastChild.href='./price/#demo'
     }
     if(a.offers.length)right.append(el('p','cpAvailable','Открытых предложений с ценой · '+a.offers.length))
+    if(check.length){
+      const list=el('details','cpReview')
+      list.open=ui.checkOpen??(!a.offers.length&&!a.work&&!a.open)
+      list.ontoggle=()=>{if(list.isConnected)ui.checkOpen=list.open}
+      list.append(el('summary','','Нужно проверить условия · '+check.length))
+      for(const o of check){
+        const row=el('div')
+        const go=el('a','',o.title+' ↗')
+        go.href=o.url;go.target='_blank';go.rel='noopener noreferrer'
+        const amount=o.cap?'до '+money(Math.round(100*o.cap)):'без цены'
+        const reason=o.review||(o.restricted?'Проверь доступ к отклику.':'Сначала уточни бюджет.')
+        row.append(go,el('p','',names[o.channel]+' · '+amount+' · '+reason))
+        list.append(row)
+      }
+      right.append(list)
+    }
     layout.append(left,right);box.append(layout)
 
     details.open=!!ui.details

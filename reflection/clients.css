@@ -97,5 +97,10 @@
 #clientPath .cpBid output{display:inline-block;color:#ffce89;font-weight:bold}
 #clientPath .cpBid small{color:#bbbcc8;font:13px/1.4 Arial;margin:4px 0;text-transform:none;letter-spacing:normal}
 #clientPath .cpNext:has(.cpBid) .cpAction{margin-right:12px}
+#clientPath .cpReview summary{cursor:pointer;color:#ffce89;font:bold 15px/1.35 Arial;padding:12px 0}
+#clientPath .cpReview div{border-top:1px solid var(--cp-rule);padding:10px 0}
+#clientPath .cpReview a{color:inherit;text-decoration:none;font-weight:bold}
+#clientPath .cpReview a:hover{text-decoration:underline}
+#clientPath .cpReview p{margin:4px 0 0;color:var(--cp-muted);font:14px/1.45 Arial}
 #guestEarnings .sampleJobs button:focus-visible{outline:2px solid #ffab89}
 #guestEarnings .sampleJob:hover{color:#ffab89}
