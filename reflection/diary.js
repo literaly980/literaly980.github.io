@@ -106,4 +106,48 @@ $('sort').onchange=$('find').oninput=draw
 for(let [id,n] of [['next',1],['prev',-1]])$(id).onclick=()=>$('shelf').scrollBy({left:n*($('shelf').firstElementChild?.offsetWidth+18||300),behavior:'smooth'})
 $('backup').onclick=()=>{const a=document.createElement('a');a.download='Reflection-'+today()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 $('restore').onclick=()=>$('file').click()
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!valid(data))throw Error();if(confirm('Заменить текущий дневник копией? Записей в копии — '+data.length)){filter=-1;save(data,true)}}catch{$('msg').textContent='Не удалось восстановить копию. Дневник сохранён без изменений.'}e.target.value=''}
+let importRun=0
+function closePreview(){
+ importRun++
+ const modal=$('restoreCheck')
+ if(modal){modal.close();modal.remove()}
+}
+window.addEventListener('pagehide',closePreview)
+window.addEventListener('storage',e=>{if(!e.key||e.key===ownerKey)closePreview()})
+$('file').onchange=async e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ if(!file||RfNotebook.restoring()||!document.body.classList.contains('editor'))return
+ const run=++importRun,owner=localStorage.getItem(ownerKey)
+ function current(){return run===importRun&&localStorage.getItem(ownerKey)===owner&&document.body.classList.contains('editor')}
+ let rows
+ try{
+  rows=JSON.parse((await file.text()).replace(/^\uFEFF/,''))
+  if(!valid(rows)||!RfNotebook.readable(rows))throw Error()
+ }catch{
+  if(current())RfNotebook.preview([],[],null,'Нужен JSON дневника с корректными названиями, датами и оценками. Ничего не изменилось.')
+  return
+ }
+ if(!current())return
+ const snapshot=JSON.stringify(list),baseline=localStorage.getItem(key),revision=localStorage.getItem(revKey)
+ RfNotebook.preview(list,rows,next=>{
+  if(!current()||localStorage.getItem(key)!==baseline||JSON.stringify(list)!==snapshot||localStorage.getItem(revKey)!==revision)
+   return 'Дневник изменился. Открой файл ещё раз, чтобы сверить заново.'
+  if(!$('merge').hidden)return 'Сначала объедини версии дневника на двух устройствах.'
+  if(!valid(next))return 'Данные не прошли проверку.'
+  const pending=localStorage.getItem(dirtyKey)
+  try{
+   if(baseline&&!locked)localStorage.setItem('rfPrevious',baseline)
+   if(cipher)localStorage.setItem(dirtyKey,'1')
+   localStorage.setItem(key,JSON.stringify(next))
+  }catch{
+   if(cipher&&!pending)localStorage.removeItem(dirtyKey)
+   return 'Не удалось сохранить копию. Проверь свободное место в браузере.'
+  }
+  list=next;locked=false;filter=stageFilter=-1
+  $('find').value='';$('msg').textContent=''
+  draw()
+  notice.textContent='Дневник обновлён · записей '+list.length
+  if(cipher){isSynced=false;setTimeout(sync,0)}
+ })
+}

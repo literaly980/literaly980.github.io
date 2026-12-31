@@ -19,16 +19,16 @@ async function request(data){
  return res.json()
 }
 async function sync(){
- if(!cipher||!auth||syncBusy||locked||dialog.open||document.hidden)return
+ if(!cipher||!auth||syncBusy||locked||dialog.open||$('restoreCheck')?.open||document.hidden)return
  syncBusy=true
  try{
  const remote=await request({})
- if(dialog.open)return
+ if(dialog.open||$('restoreCheck')?.open)return
  const prev=Number(localStorage.getItem(revKey)||0),pending=localStorage.getItem(dirtyKey)
  if(remote.rev&&remote.rev!==prev){
   const baseline=JSON.stringify(list),buf=bytes64(remote.payload)
   const rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},cipher,buf.slice(12))))
-  if(!valid(rows))throw Error();if(dialog.open||baseline!==JSON.stringify(list))return
+  if(!valid(rows))throw Error();if(dialog.open||$('restoreCheck')?.open||baseline!==JSON.stringify(list))return
   if((pending||!prev)&&localStorage.getItem(key)&&JSON.stringify(rows)!==JSON.stringify(list)){
    notice.textContent='Есть две версии. Выбери, как сохранить записи.'
    $('merge').hidden=false

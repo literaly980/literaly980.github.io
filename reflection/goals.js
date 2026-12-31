@@ -155,9 +155,32 @@
     const msg=dialog.open?$('lifeWarn'):$('lifeStatus')
     if(msg)msg.textContent=text
   }
-  async function commit(rows,nextId,clients=clientBook,venue){
+  function compareEdit(edit){
+    if(!dialog.open||!office||!ready)return
+    const current=goals.find(g=>g.id===edit.base.id),version=rev
+    RfNotebook.showChanges(dialog,edit.base,edit.draft,current,row=>saveEdit(current,row,version))
+  }
+  function saveEdit(base,draft,version=editRev){
+    if(!dialog.open||saving||!ready||!base)return
+    const edit={base,draft,version}
+    if(version!==rev||!goals.includes(base))return compareEdit(edit)
+    return commit(goals.map(g=>g===base?draft:g),base.id,clientBook,undefined,edit)
+  }
+  async function reloadEdit(id,edit){
+    const oldRev=rev
+    const data=await RfTV.send({life:'sync',rev:oldRev})
+    if(id!==epoch||!dialog.open)return
+    if(!Number.isSafeInteger(data.rev)||data.rev<=oldRev)throw Error()
+    const next=await unpack(data.payload)
+    if(id!==epoch||!dialog.open||rev!==oldRev)return
+    goals=next.rows;clientBook=next.clients;rev=data.rev;income=data.income
+    alertGoal=data.alert?.goal||'';error=''
+    render()
+    compareEdit(edit)
+  }
+  async function commit(rows,nextId,clients=clientBook,venue,edit){
     if(!office||!ready||saving)return
-    if(dialog.open&&editRev!==rev){
+    if(dialog.open&&(edit?.version??editRev)!==rev){
       warn('Данные изменились на другом устройстве. Открой форму заново.');return
     }
     const id=epoch
@@ -178,6 +201,11 @@
     }catch(e){
       if(id!==epoch)return
       const conflict=e.status===409
+      if(conflict&&edit&&dialog.open){
+        try{await reloadEdit(id,edit)}
+        catch{if(id===epoch)warn('Не удалось получить изменения. Твоя правка здесь. Повтори сохранение после подключения.')}
+        return
+      }
       if(conflict)editRev=-1
       warn(conflict?'Есть изменения с другого устройства. Открой форму заново.':'Сохранение не подтверждено. Проверь связь и попробуй ещё раз.')
       if(conflict)setTimeout(refresh,0)
@@ -729,6 +757,7 @@
 
   function form(title){
     editRev=rev
+    dialog.setAttribute('aria-labelledby','lifeTitle')
     const f=el('form'),fields=el('fieldset'),h=el('h2','',title),note=el('p','lifeStatus')
     h.id='lifeTitle';note.id='lifeWarn';note.setAttribute('role','status')
     const close=button('Закрыть','lifeClose',()=>{if(!saving)dialog.close()})
@@ -750,8 +779,9 @@
     return {fields,field,show}
   }
   function updateStep(goal,index,patch){
-    if(saving||!goals.includes(goal))return
+    if(saving||!dialog.open&&!goals.includes(goal))return
     const steps=goal.steps.map((step,i)=>index===i?{...step,...patch}:step)
+    if(dialog.open)return saveEdit(goal,{...goal,steps})
     return commit(goals.map(g=>g===goal?{...goal,steps}:g),selectedId||goals[0]?.id)
   }
   function editStep(g,i){
@@ -830,7 +860,8 @@
       if(target.value)item.target=+target.value
       if(k===0){item.start=start.value;item.source=source.selectedIndex}
       if(k!==0&&item.target)item.saved=+saved.value
-      commit(g?goals.map(t=>t===g?item:t):[item,...goals],item.id)
+      if(g)return saveEdit(g,item)
+      commit([item,...goals],item.id)
     })
     if(focusSteps){if(steps.value)steps.value+='\n';steps.focus();steps.setSelectionRange(steps.value.length,steps.value.length)}
     else name.focus()
