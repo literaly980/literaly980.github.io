@@ -9,6 +9,9 @@ globalThis.RfManager=(()=>{
     const saved=diary.marks[r.id]?.project
     const candidates=new Map([...diary.saved||[],...offers].map(o=>[o.id,o.title]))
     for(const id of Object.keys(manager?.recent||{}))if(!candidates.has(id))candidates.set(id,'')
+    for(const id of [...Object.keys(manager?.test25?.sent||{}),...Object.keys(diary.pitches||{}),...Object.keys(diary.estimates||{})]){
+      if(!candidates.has(id))candidates.set(id,'')
+    }
     if(saved&&!candidates.has(saved))candidates.set(saved,'')
     if(!candidates.size)return
     const select=field('project','Связать с заказом','select')
@@ -156,6 +159,7 @@ globalThis.RfManager=(()=>{
     box.append(status)
     const filters=el('div','mgrFilters'),list=el('div','mgrList')
     const modes=[['all','Все'],['saved','Отложено'],['sent','История'],['sources','Поиск']]
+    if(manager.test25)modes.splice(1,0,['experiment','A/B'])
     const toggleSave=o=>{
       if(marked.has(o.id)){
         save({...diary,saved:saved.filter(r=>r.id!==o.id)})
@@ -180,7 +184,7 @@ globalThis.RfManager=(()=>{
       const context=describe(o.id)||gates[o.delivery]||'проверка условий'
       const cap=o.cap?'до '+money(Math.round(o.cap*100)):'бюджет неизвестен'
       row.append(head,el('p','mgrHint',names[o.channel]+' · №'+o.id.split('-')[1]+' · '+cap))
-      const state=o.review&&o.delivery==='review'&&!describe(o.id)?'Проверить · '+o.review:context
+      const state=o.review&&o.delivery==='review'&&!describe(o.id)?o.review:context
       row.append(el('p','mgrHint',state))
       const demo=el('details','mgrDemo')
       demo.append(el('summary','','Демо · '+o.sample.label))
@@ -199,13 +203,18 @@ globalThis.RfManager=(()=>{
         demo.append(frame,download,el('p','mgrHint',o.sample.question))
       }
       row.append(demo)
-      if(!recent[o.id]&&!o.restricted&&o.cap)row.append(draftFor(o))
+      if(diary.pitches?.[o.id])row.append(el('p','mgrHint','Отмечен вручную · '+diary.pitches[o.id].arm))
+      else if(!recent[o.id]&&o.delivery!=='history'&&!o.restricted&&o.cap)row.append(draftFor(o))
       return row
     }
     const draw=mode=>{
       ui.managerTab=mode
       list.replaceChildren()
       for(const b of filters.children)b.setAttribute('aria-pressed',String(b.value===mode))
+      if(mode==='experiment'&&manager.test25){
+        list.append(RfExperiment.panel(ctx,src,names,money))
+        return
+      }
       if(mode==='sources'){
         for(const key of ['kw','lz','fr','fl','fj']){
           if(src&&key!==src)continue
@@ -271,7 +280,7 @@ globalThis.RfManager=(()=>{
       const b=button(label,'',()=>draw(mode))
       b.value=mode;filters.append(b)
     }
-    draw(ui.managerTab||'all')
+    draw(modes.some(([mode])=>mode===ui.managerTab)?ui.managerTab:'all')
     box.append(filters,list)
     return box
   }

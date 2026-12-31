@@ -58,10 +58,14 @@
   const drafts=new Map()
   function draftFor(p){
     const box=el('details','pitchDraft')
+    if(clientBook.pitches?.[p.id])return el('p','mgrHint','Отклик отмечен вручную · '+clientBook.pitches[p.id].arm)
+    if(p.delivery==='history')return el('p','mgrHint','В истории · повторная отправка исключена')
+    if(p.pitch&&p.channel==='kw')return el('p','mgrHint','Автопроверка Kwork · '+p.pitch.arm+' · '+RfExperiment.label[p.pitch.arm])
     const title=el('summary','','Подготовить отклик')
+    if(p.pitch?.text)title.textContent=p.pitch.arm+' · '+RfExperiment.label[p.pitch.arm]
     const edit=el('textarea')
     edit.setAttribute('aria-label','Черновик для '+p.title)
-    edit.value=drafts.get(p.id)??(p.sample?'Здравствуйте! По задаче «'+p.title+'» подготовил пример на тестовых данных. '+p.sample.line+' '+p.sample.question:pitchFor(p)[1]);edit.rows=6;edit.maxLength=1800
+    edit.value=drafts.get(p.id)??p.pitch?.text??(p.sample?'Здравствуйте! По задаче «'+p.title+'» подготовил пример на тестовых данных. '+p.sample.line+' '+p.sample.question:pitchFor(p)[1]);edit.rows=6;edit.maxLength=1800
     edit.dataset.pitch=p.id
     edit.oninput=()=>{
       drafts.set(p.id,edit.value)
@@ -79,6 +83,7 @@
     go.href=p.url;go.target='_blank';go.rel='noopener noreferrer'
     box.ontoggle=()=>{if(!box.open&&box.isConnected)refresh()}
     box.append(title,edit,copy,go,note)
+    if(p.pitch?.text)box.append(RfExperiment.manualMark(p,{el,button,diary:clientBook,save:next=>commit(goals,selectedId,next)},edit,note))
     return box
   }
   function rule(g){
@@ -113,7 +118,7 @@
   async function pack(rows,clients){
     const iv=crypto.getRandomValues(new Uint8Array(12))
     // Keep legacy notebooks untouched until time or attribution has actually been recorded.
-    const doc=clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
+    const doc=Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
     const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(doc)))
     let binary=''
     for(const v of iv)binary+=String.fromCharCode(v)
@@ -360,9 +365,9 @@
       const panel=RfClients.render({el,button,link,data:income.clients,manager:income.manager,checks:income.feed?.checks,diary:clientBook,ui:clientUI,
         offers,today:day(),draftFor,form,warn,save:(next,venue)=>commit(goals,selectedId,next,venue)})
       area.append(panel)
-      if(jumpToClients&&['#work&clients','#work&manager'].includes(location.hash)){
+      if(jumpToClients&&['#work&clients','#work&manager','#work&experiment'].includes(location.hash)){
         jumpToClients=false
-        const destination=location.hash==='#work&manager'&&panel.querySelector('#orderManager')||panel
+        const destination=location.hash!=='#work&clients'&&panel.querySelector('#orderManager')||panel
         requestAnimationFrame(()=>{
           if(panel.isConnected&&!area.hidden)destination.scrollIntoView({block:'start',behavior:'instant'})
         })
@@ -611,14 +616,19 @@
         const spend=addEstimate('expenses','Другие расходы, ₽',0,999999999)
         const work=addEstimate('work','Часы работы','','9999')
         const extra=addEstimate('edits','Переписка и правки, ч',0,9999)
+        const desired=addEstimate('desired','Желаемая ставка, ₽/ч',0,999999)
+        const floor=el('p','lifeMeta')
         const output=el('p','lifeMeta');output.setAttribute('role','status')
-        const use=button('Взять остаток для цели','lifeBack',()=>{
+        const use=button(remaining==null?'Использовать расчёт':'Взять остаток для цели','lifeBack',()=>{
           if(use.disabled)return
           amount.value=String(net/100);helper.open=false;amount.focus()
         })
         let net=0
         const recalc=()=>{
           const time=+work.value + +extra.value
+          const keep=100-Number(pct.value)
+          const low=keep>0?Math.ceil((+desired.value*time+Number(spend.value))*10000/keep-1e-7)/100:Infinity
+          floor.textContent=!(+desired.value>0&&+work.value>0)?'':!Number.isFinite(low)?'При удержании 100% ставка недостижима.':'Минимальная цена · '+rub(low)+(low>p.cap?' · выше бюджета':'')
           net=Math.round(+gross.value*(100-Number(pct.value)))-cents(+spend.value)
           const valid=inputs.every(x=>x.value!==''&&x.validity.valid)&&+work.value>0&&+gross.value>0
           use.disabled=!valid||net<=0||net>cents(p.cap)
@@ -626,7 +636,7 @@
             'Останется '+rub(net/100)+' · '+rub(net/100/time)+' за час'+(net<=0?' · заказ не покрывает расходы':'')
         }
         for(const x of inputs)x.oninput=recalc
-        helper.append(output,use);recalc()
+        helper.append(floor,output,use);recalc()
         helper.ontoggle=()=>{for(const x of inputs)x.disabled=!helper.open;if(helper.open)recalc()}
         const full=el('a','lifeRoute','Расчёт на четыре недели ↗')
         full.href='./price/#profit';full.target='_blank';full.rel='noopener noreferrer'
@@ -651,7 +661,7 @@
         b.setAttribute('aria-pressed',String(selected))
         b.setAttribute('aria-label',(selected?'Убрать из расчёта · ':'Добавить в расчёт · ')+p.title)
         row.append(b)
-      }else price.disabled=true
+      }
       list.append(row);rows.push({p,price,after,selected})
     }
     update()
@@ -808,7 +818,8 @@
   }
   function enter(){
     if(!active())return
-    jumpToClients=['#work&clients','#work&manager'].includes(location.hash)
+    jumpToClients=['#work&clients','#work&manager','#work&experiment'].includes(location.hash)
+    if(location.hash==='#work&experiment')clientUI.managerTab='experiment'
     render();refresh()
   }
   addEventListener('rf-office',e=>{

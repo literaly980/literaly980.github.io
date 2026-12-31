@@ -25,6 +25,49 @@
 .mgrReport{display:block;padding:14px 0;font-size:18px;white-space:pre-wrap}
 .mgrRecord{padding:10px 0;border-bottom:1px solid #ffffff20}
 .mgrList>.lifeRoute{display:inline-flex;margin-top:9px}
+.abPanel{font-variant-numeric:tabular-nums;max-width:980px}
+.abGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.abStyle{--tone:#ff9472;background:linear-gradient(145deg,#2c1e1a,#15161a 45%);padding:22px;border-radius:20px;border:1px solid #ffffff20;display:grid;grid-template-rows:subgrid;grid-row:span 10;row-gap:0}
+.cpPlan,.cpPeriod{line-height:1.55;border-bottom:1px solid #ffffff18;padding:12px 0}
+.cpPlan b{color:#ff9978}
+#clientPath .cpBid button{min-height:42px;width:max-content;font-size:14px;cursor:pointer}
+#clientPath .cpBid button:disabled{color:#b4dabb;cursor:default}
+.abStyle[data-arm=B]{--tone:#88d3ff;background:linear-gradient(145deg,#132939,#15161a 45%)}
+#orderManager .abStyle h4{display:flex;align-items:center;font-size:19px;line-height:1.15;letter-spacing:-.03em;gap:12px;margin:0}
+.abStyle h4 b{display:grid;place-items:center;flex:none;width:36px;height:36px;background:var(--tone);color:#101115;border-radius:12px}
+.abExample,.abMetric,.abStyle small{color:#c6c7d1;font-size:15px;line-height:1.35}
+.abExample{min-height:2.7em;margin:16px 0}
+.abNet{display:block;color:var(--tone);font-size:clamp(27px,3vw,42px);line-height:1.1;letter-spacing:-.04em}
+.abStyle small{display:block;margin:4px 0 15px}
+.abMetric,.abTools,.abReceipt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.abMetric,.abReceipt{padding:9px 0;border-top:1px solid #ffffff16}
+.abMetric b{color:#fff}
+.abTools{justify-content:flex-start;flex-wrap:wrap;margin:15px 0 10px}
+#orderManager .abTools select{appearance:auto;width:auto;min-width:0;max-width:100%;margin:0;padding:0 10px;min-height:44px;font:inherit;font-size:14px;color:#f6f4f0;border:1px solid #ffffff24;background:#181920;border-radius:11px}
+.abProgress{padding:16px 0 4px;line-height:1.3}
+.abHelp summary{cursor:pointer;color:#ff9274;padding:11px 0;min-height:44px}
+.abHelp{margin-bottom:8px}
+.abConfirm{flex-basis:100%}
+@media(max-width:600px){
+  #orderManager .mgrFilters{flex-wrap:wrap}
+  #orderManager .mgrFilters button{flex:none;padding-inline:9px}
+  #orderManager .mgrFilters button[value=experiment]{font-weight:850}
+  .abGrid{gap:7px}
+  .abStyle{border-radius:14px;padding:12px 10px}
+  #orderManager .abStyle h4{font-size:15px;display:grid;gap:8px;align-content:start}
+  .abStyle h4 b{width:29px;height:29px;border-radius:9px}
+  .abExample,.abMetric,.abStyle small{font-size:13px}
+  .abExample{min-height:5.4em;margin:12px 0}
+  .abMetric{min-height:58px;display:block;padding:8px 0}
+  .abMetric b{display:block;font-size:15px}
+  .abNet{font-size:21px}
+  #orderManager .abTools select{font-size:13px;padding:0 4px;flex:1}
+  .abReceipt{flex-wrap:wrap}
+}
+@media(max-width:365px){
+  #orderManager .mgrFilters button{font-size:12px;padding-inline:6px}
+  #orderManager .mgrFilters{gap:2px}
+}
 #lifeGoals .mgrShortcuts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:-6px 0 12px}
 #lifeGoals .mgrCurtain,#lifeGoals .mgrShortcuts a{display:inline-flex;align-items:center;color:#bbbcc9;background:none;font-size:14px;min-height:44px;padding:0;border:0;text-decoration:none;cursor:pointer}
 #lifeGoals .mgrShortcuts a{color:#ff8966;font-weight:700}

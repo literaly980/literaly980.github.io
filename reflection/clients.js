@@ -7,6 +7,29 @@ globalThis.RfClients=(()=>{
   const stamp=ms=>new Date(ms+36000000).toISOString().slice(0,10)
   const date=d=>d.split('-').reverse().join('.')
   const book=()=>({logs:[],marks:{},timer:null})
+  const shifted=(iso,n)=>new Date(Date.parse(iso)+n*86400000).toISOString().slice(0,10)
+  function splitTimer(start,seconds){
+    const first=stamp(start)
+    const midnight=Date.parse(shifted(first,1))-36000000
+    const before=Math.min(seconds,Math.ceil((midnight-start)/1000))
+    const parts=[{day:first,seconds:before}]
+    if(seconds>before)parts.push({day:shifted(first,1),seconds:seconds-before})
+    return parts
+  }
+  function comparePlan(entries,diary,src){
+    const actual=new Map()
+    for(const r of entries){
+      const id=diary.marks[r.id]?.project
+      if(!id||!id.startsWith(r.src+'-')||src&&src!==r.src||!paid(r))continue
+      const rec=actual.get(id)||{net:0,mins:0}
+      rec.net+=r.net;rec.mins+=r.minutes
+      actual.set(id,rec)
+    }
+    return Object.entries(diary.estimates||{}).filter(([id])=>!src||id.startsWith(src+'-')).map(([id,e])=>{
+      const rec=actual.get(id)
+      return {id,...e,delta:rec?rec.net-e.net:null,time:rec?.mins?rec.mins-e.minutes:null}
+    })
+  }
   const srcOk=s=>Object.hasOwn(names,s)&&s!=='job'
   const paid=r=>r.stage==='paid'||r.stage==='receipt'
   const slot=()=>({sent:0,waiting:0,reply:0,open:0,work:0,paid:0,receipt:0,net:0,jobTime:0,extra:0,missing:0,reviews:0,offers:[]})
@@ -18,7 +41,10 @@ globalThis.RfClients=(()=>{
     for(const [src,k,d,n] of data.events){
       if(srcOk(src)&&['sent','reply','waiting'].includes(k)&&inside(d))row(src)[k]+=n
     }
+    const seen=new Set()
     for(const [id,base,stage,day,net,mins] of data.records){
+      if(seen.has(id))continue
+      seen.add(id)
       if(base==='job'||day>today)continue
       const mark=diary.marks[id]||{}
       const src=srcOk(mark.src)?mark.src:srcOk(base)?base:'other'
@@ -49,6 +75,7 @@ globalThis.RfClients=(()=>{
     for(const a of [...Object.values(rows),all]){
       a.time=a.extra+a.jobTime
       a.rate=a.missing||!a.time?null:Math.round(a.net*3600/a.time)
+      a.executionRate=a.missing||!a.jobTime?null:Math.round(a.net*3600/a.jobTime)
     }
     const order=Object.keys(rows).sort((a,b)=>rows[b].net-rows[a].net||
       rows[b].work-rows[a].work||rows[b].offers.length-rows[a].offers.length||
@@ -102,12 +129,17 @@ globalThis.RfClients=(()=>{
       let day,mins,secs,elapsed
       if(!starting){
         elapsed=stopping?Math.max(1,Math.floor((Date.now()-item.start)/1000)):item?.seconds??900
+        if(stopping&&elapsed>4*3600){
+          fields.append(el('p','clientHint','Таймер шёл '+duration(elapsed)+'. Проверь длительность и введи фактическое время.'))
+        }
         day=field('logDay','Дата','date',item?.day||stamp(Date.now()))
         day.max=stamp(Date.now());day.required=true
         mins=field('minutes','Минуты','number',Math.floor(elapsed/60))
         mins.min=0;mins.max=1440;mins.required=true
         secs=field('seconds','Секунды','number',elapsed%60)
         secs.min=0;secs.max=59;secs.required=true
+        if(stopping&&elapsed>4*3600){mins.value='';secs.value='0'}
+        if(stopping)fields.append(el('p','clientHint','Если оставить дату и длительность без изменений, время разделится по полуночи.'))
       }
       fields.append(el('p','clientHint','Время выполнения берётся из карточки заказа. Здесь учитывай только дополнительные затраты времени.'))
       if(item){
@@ -122,6 +154,10 @@ globalThis.RfClients=(()=>{
         const seconds=Number(mins.value)*60+Number(secs.value)
         if(!seconds||seconds>86400)return warn('Укажи время от секунды до 24 часов.')
         const id=item?.id||crypto.randomUUID()
+        if(stopping&&seconds===elapsed&&day.value===stamp(item.start)){
+          const parts=splitTimer(item.start,seconds).map(p=>({...entry,...p,id:crypto.randomUUID()}))
+          return save({...diary,timer:null,logs:[...parts,...diary.logs]})
+        }
         const log={...entry,id,seconds,day:day.value}
         save({...diary,timer:stopping?null:diary.timer,logs:item?.id?diary.logs.map(x=>x.id===id?log:x):[log,...diary.logs]})
       })
@@ -139,13 +175,23 @@ globalThis.RfClients=(()=>{
         mins.max=100000
       }
       if(paid(r)){
+        const similar=model.entries.filter(x=>x.id!==r.id&&paid(x)&&x.day===r.day&&x.net===r.net&&x.src===r.src)
+        if(similar.length)fields.append(el('p','clientHint','Есть ещё поступление на ту же сумму за этот день. Сверь исходные записи перед привязкой к заказу.'))
         review=field('review','Отзыв клиента','select')
         review.add(new Option('Пока нет','0'));review.add(new Option('Получен','1'))
         review.value=r.review?'1':'0'
       }
       fields.append(el('p','clientHint','Эти отметки видны только тебе. Сумма и статус заказа остаются в исходном учёте.'))
       show(()=>{
-        const next={src:s.value,project:project?.value||'',minutes:Number(mins?.value||0),review:review?.value==='1'}
+        const next={...diary.marks[r.id],src:s.value,project:project?.value||'',minutes:Number(mins?.value||0),review:review?.value==='1'}
+        if(next.project&&paid(r)&&model.entries.some(x=>x.id!==r.id&&paid(x)&&x.day===r.day&&x.net===r.net&&diary.marks[x.id]?.project===next.project)){
+          if(!fields.querySelector('[name=distinct]')){
+            const confirm=field('distinct','Два разных поступления одной суммы?','select')
+            confirm.add(new Option('Сначала сверить',''));confirm.add(new Option('Да, подтверждаю обе оплаты','yes'))
+            fields.append(fields.querySelector('[type=submit]'))
+          }
+          if(fields.querySelector('[name=distinct]').value!=='yes')return warn('Проверь, что платёж не внесён дважды.')
+        }
         save({...diary,marks:{...diary.marks,[r.id]:next}},next.src)
       })
     }
@@ -231,7 +277,8 @@ globalThis.RfClients=(()=>{
       right.insertBefore(go,right.querySelector('details'))
       if(Number.isFinite(offer.net)&&offer.net>0){
         const bid=el('div','cpBid','Если уйдёт ')
-        const duration=select('Оценка времени на заказ',{'1':'1 ч','2':'2 ч','4':'4 ч','8':'8 ч','16':'16 ч','24':'24 ч','40':'40 ч'},ui.bid?.id===offer.id?ui.bid.hours:'4')
+        const plan=diary.estimates?.[offer.id]
+        const duration=select('Оценка времени на заказ',{'1':'1 ч','2':'2 ч','4':'4 ч','8':'8 ч','16':'16 ч','24':'24 ч','40':'40 ч'},ui.bid?.id===offer.id?ui.bid.hours:plan?String(plan.minutes/60):'4')
         const note=el('output')
         const estimate=()=>{
           const hours=duration.value
@@ -241,6 +288,12 @@ globalThis.RfClients=(()=>{
         duration.onchange=estimate
         estimate()
         bid.append(duration,note,el('small','','Расчёт с запасом 20% на расходы. В доход не входит.'))
+        const record=button(plan?'План сохранён':'Запомнить план','cpAction',()=>{
+          const saved={net:Math.round(offer.net*100),minutes:Number(duration.value)*60}
+          save({...diary,estimates:{...diary.estimates,[offer.id]:saved}})
+        })
+        record.disabled=!!plan
+        bid.append(record)
         right.insertBefore(bid,go)
       }
     }else if(a.waiting||a.reply){
@@ -273,6 +326,28 @@ globalThis.RfClients=(()=>{
     details.ontoggle=()=>{if(details.isConnected)ui.details=details.open}
     details.append(el('summary','','Сравнить площадки и проверить записи'))
     const report=el('div','cpCompare')
+    if(a.jobTime&&a.executionRate!=null){
+      report.append(el('p','cpCaption','За выполнение · '+money(a.executionRate)+' / ч. С поиском и перепиской · '+rate(a)+'.'))
+    }
+    if(ui.span){
+      const prior=summarise(data,diary,shifted(today,-ui.span),ui.span,[])
+      const prev=src?prior.rows[src]||slot():prior.all
+      const delta=a.net-prev.net
+      report.append(el('p','cpPeriod','Предыдущие '+ui.span+' дней · '+money(prev.net)+'   /   Изменение '+(delta>0?'+':'')+money(delta)))
+    }
+    const checks=comparePlan(summarise(data,diary,today,0,[]).entries,diary,src)
+    for(const item of checks){
+      const delta=x=>(x>0?'+':'')+money(x)
+      const tm=item.time==null?'время не указано':(item.time>0?'+':'')+(item.time/60).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ч'
+      const row=el('div','cpPlan')
+      row.append(el('b','',item.id+' · план '+duration(item.minutes*60)+' / '+money(item.net)),
+        el('p','cpCaption',item.delta===null?'Оплата пока не привязана.':'Отклонение за всё время · '+tm+' / '+delta(item.delta)))
+      if(item.delta===null)row.append(button('Убрать план','cpAction',()=>{
+        const estimates={...diary.estimates};delete estimates[item.id]
+        save({...diary,estimates})
+      }))
+      report.append(row)
+    }
     const best=order.filter(k=>rows[k].net>0&&rows[k].rate!==null).sort((x,y)=>rows[y].rate-rows[x].rate)[0]
     const top=order.find(k=>rows[k].net>0)
     report.append(el('p','cpCompareLead',[
@@ -335,5 +410,5 @@ globalThis.RfClients=(()=>{
   if(typeof document!=='undefined')setInterval(()=>{
     if(!document.hidden){const node=document.querySelector('#clientPath .cpClock');if(node)tick(node)}
   },1000)
-  return {book,summarise,render}
+  return {book,summarise,render,splitTimer,comparePlan}
 })()
