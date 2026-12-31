@@ -33,7 +33,7 @@ globalThis.RfClients=(()=>{
   const srcOk=s=>Object.hasOwn(names,s)&&s!=='job'
   const paid=r=>r.stage==='paid'||r.stage==='receipt'
   const slot=()=>({sent:0,waiting:0,reply:0,open:0,work:0,paid:0,receipt:0,net:0,jobTime:0,extra:0,missing:0,reviews:0,offers:[]})
-  function summarise(data,diary,today,span,offers){
+  function summarise(data,diary,today,span,offers,includeSalary=false){
     const from=span?new Date(Date.parse(today)-(span-1)*86400000).toISOString().slice(0,10):'0000-01-01'
     const inside=d=>d>=from&&d<=today
     const rows={},entries=[]
@@ -45,9 +45,9 @@ globalThis.RfClients=(()=>{
     for(const [id,base,stage,day,net,mins] of data.records){
       if(seen.has(id))continue
       seen.add(id)
-      if(base==='job'||day>today)continue
+      if((base==='job'&&!includeSalary)||day>today)continue
       const mark=diary.marks[id]||{}
-      const src=srcOk(mark.src)?mark.src:srcOk(base)?base:'other'
+      const src=base==='job'?'job':srcOk(mark.src)?mark.src:srcOk(base)?base:'other'
       const minutes=mins||mark.minutes||0
       const r={id,src,base,stage,day,net,mins,minutes,review:!!mark.review}
       const ongoing=['work','talk','new'].includes(stage)
@@ -101,6 +101,9 @@ globalThis.RfClients=(()=>{
     const {rows,all,order}=model
     const src=ui.src||''
     const a=src?rows[src]||slot():all
+    const fmt={money,names,date,duration,kinds}
+    const history=ui.span?summarise(source,diary,today,0,[]):model
+    const cases=RfCasebook.list(history.entries,model.entries.filter(r=>!src||r.src===src),diary.marks)
     const change=(patch,focus)=>{
       Object.assign(ui,patch)
       const next=render(ctx)
@@ -185,6 +188,9 @@ globalThis.RfClients=(()=>{
       fields.append(el('p','clientHint','Эти отметки видны только тебе. Сумма и статус заказа остаются в исходном учёте.'))
       show(()=>{
         const next={...diary.marks[r.id],src:s.value,project:project?.value||'',minutes:Number(mins?.value||0),review:review?.value==='1'}
+        if(next.caseDraft&&(next.src!==r.src||next.project!==(diary.marks[r.id]?.project||''))){
+          next.caseDraft={...next.caseDraft,accepted:'',allowed:'',text:''}
+        }
         if(next.project&&paid(r)&&model.entries.some(x=>x.id!==r.id&&paid(x)&&x.day===r.day&&x.net===r.net&&diary.marks[x.id]?.project===next.project)){
           if(!fields.querySelector('[name=distinct]')){
             const confirm=field('distinct','Два разных поступления одной суммы?','select')
@@ -268,8 +274,9 @@ globalThis.RfClients=(()=>{
       action(a.work?'Заверши текущий заказ':'Согласуй результат',a.work?'Сверь требования с результатом. После оплаты укажи затраты и время.':'Уточни у клиента задачу, формат сдачи и бюджет.',manage())
     }else if(a.missing){
       action('Уточни время выполнения','Не у всех оплат есть длительность. Укажи её, чтобы сравнить ставку за час.',button('К оплатам','cpAction',inspect))
-    }else if(a.paid+a.receipt>a.reviews){
-      action('Попроси отзыв','Если работа принята, попроси клиента описать, что стало удобнее. Отметь полученный отзыв в записи оплаты.',button('К оплатам','cpAction',inspect))
+    }else if(cases.pending.length){
+      const item=cases.pending[0]
+      action('Попроси отзыв',names[item.src]+' · '+date(item.day)+'. Работа принята. Проверь текст и отметь запрос после отправки.',button('Открыть черновик','cpAction',()=>RfCasebook.editor(ctx,item,fmt)))
     }else if(offer){
       const caution=priority(offer)<0
       action(offer.title,names[offer.channel]+' · бюджет до '+money(Math.round(offer.cap*100))+'. '+(caution?'Объём большой. Согласуй один оплачиваемый этап.':offer.starter?'Небольшой заказ. Покажи один похожий результат.':'Уточни объём и условия перед откликом.'),draftFor(offer))
@@ -346,7 +353,7 @@ globalThis.RfClients=(()=>{
       const delta=a.net-prev.net
       report.append(el('p','cpPeriod','Предыдущие '+ui.span+' дней · '+money(prev.net)+'   /   Изменение '+(delta>0?'+':'')+money(delta)))
     }
-    const checks=comparePlan(summarise(data,diary,today,0,[]).entries,diary,src)
+    const checks=comparePlan(history.entries,diary,src)
     for(const item of checks){
       const delta=x=>(x>0?'+':'')+money(x)
       const tm=item.time==null?'время не указано':(item.time>0?'+':'')+(item.time/60).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ч'
@@ -411,7 +418,12 @@ globalThis.RfClients=(()=>{
     if(!items.length)records.append(el('p','cpCaption','Записей за период пока нет.'))
     records.append(el('p','cpCaption','Ставка равна чистому доходу за период, делённому на всё учтённое время. Время из карточки относится ко дню оплаты или последнего изменения. Переводы учитываются как отдельные поступления. Не вноси одну оплату дважды.'),manage())
     details.append(records)
-    if(!ctx.verify)box.append(details)
+    if(!ctx.verify){
+      box.append(details)
+      if(cases.items.length)box.append(RfCasebook.section(ctx,cases.items,fmt))
+      const month=summarise(data,diary,today,Number(today.slice(8)),[],true)
+      box.append(RfCasebook.report(ctx,month,fmt))
+    }
     return box
   }
   function tick(node){

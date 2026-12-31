@@ -193,9 +193,24 @@
     if(!income||review?.blocked)return null
     return income.days.reduce((n,[d,i,sum])=>n+(d>=start&&d<=day()&&(!source||source===i+1)?cents(sum):0),0)/100
   }
+  function privateProgress(goal){
+    if(!ready||!goal)return
+    const target=goal.kind===2?goal.steps.length:goal.target
+    const value=goal.kind===0?total(goal.start,goal.source):goal.kind===1?goal.saved:goal.steps.filter(s=>s.done).length
+    if(!Number.isFinite(value)||!(target>0))return
+    // Expose only a whole percentage, including in accessibility attributes.
+    const percent=Math.max(0,Math.min(100,Math.floor(cents(value)*100/cents(target))))
+    const pane=el('div','cbPrivate')
+    const meter=el('progress')
+    meter.max=100;meter.value=percent
+    meter.setAttribute('aria-label','Прогресс цели')
+    pane.append(el('span','','Прогресс цели'),el('strong','',percent+'%'),meter)
+    area.append(pane)
+  }
   function render(){
     area.replaceChildren()
     if(!office)return
+    area.classList.toggle('workDiscreet',discreet)
     const goal=goals.find(g=>g.id===selectedId)||goals[0]
     if(chartState.goal!==goal?.id||chartState.goalSource!==goal?.source){
       chartState={open:chartState.open,goal:goal?.id,goalSource:goal?.source,source:goal?.kind===0?goal.source:0}
@@ -204,16 +219,25 @@
     head.append(el('h2','','Работа'))
     function privacy(){
       discreet=!discreet
+      if(discreet){
+        chartState.open=false
+        clientUI.monthOpen=clientUI.casesOpen=clientUI.details=false
+      }
+      try{
+        if(discreet)sessionStorage.setItem('rfWorkHidden','1')
+        else sessionStorage.removeItem('rfWorkHidden')
+      }catch{}
       render()
       area.querySelector('.mgrCurtain')?.focus({preventScroll:true})
     }
-    if(discreet){
-      head.append(button('Показать данные','mgrCurtain',privacy))
-      area.append(head,el('p','lifeMeta','Личные данные скрыты на этом экране.'))
-      return
-    }
     if(income&&(!Number.isFinite(income.at)||Date.now()/1000-income.at>360))income=null
     review=ready&&income?RfEarnings.reconcile(income,day(),clientBook):null
+    if(discreet){
+      head.append(button('Показать данные','mgrCurtain',privacy))
+      area.append(head,el('p','lifeMeta','Суммы и личные данные скрыты в этой вкладке.'))
+      privateProgress(goal)
+      return
+    }
     const usable=ready&&income&&!review?.blocked
     const audit=review&&(review.blocked||review.pairs.length||!review.available&&income.days?.length)
       ?RfEarnings.review(review,{link,names:RfClients.names,save:distinct=>commit(goals,selectedId,{...clientBook,distinct})}):null
@@ -242,9 +266,9 @@
     }else if(ready&&goal)head.append(el('div','monthNet',review?.blocked?'За месяц · Сверка':'За месяц · Нет данных'))
     if(ready&&goals.length)head.append(button('＋ Цель','lifeNew',()=>editor()))
     area.append(head)
-    if(ready&&income){
+    if(ready){
       const tools=el('div','mgrShortcuts')
-      if(income.manager){
+      if(income?.manager){
         const quick=el('a','','Менеджер заказов ↓')
         quick.href='#work&manager'
         quick.onclick=e=>{
@@ -825,6 +849,7 @@
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
     review=null
+    area.classList.remove('workDiscreet')
     chartState={}
     clientBook=RfClients.book();clientUI={};jumpToClients=false;discreet=false
     paceStates.clear()
@@ -846,6 +871,7 @@
     const secret=localStorage.getItem('rfOwner2')||''
     if(!url||!/^[a-f0-9]{64}$/i.test(secret)){if(!secret)chooseGoal('');return}
     office=url
+    try{discreet=sessionStorage.getItem('rfWorkHidden')==='1'}catch{}
     try{selectedId=localStorage.getItem('rfGoalChoice')||''}catch{}
     key=crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['encrypt','decrypt'])
     enter()
