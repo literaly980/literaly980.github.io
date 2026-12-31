@@ -25,7 +25,7 @@ window.RfEarnings=(()=>{
       5500,0,0,10200,1800,3900,0,6700,0,0,5700,5000,0,0,8320]
     return chart(payments.map(value=>value*100),'2026-12',{},true)
   }
-  function personal(days,until,state){
+  function personal(days,until,state,goal){
     const now=until.slice(0,7)
     const ledger=days.filter(([date,,amount])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=until&&Number.isFinite(amount))
     const periods=[...new Set([now,...ledger.map(([date])=>date.slice(0,7))])].sort().reverse()
@@ -42,7 +42,20 @@ window.RfEarnings=(()=>{
         values[Number(date.slice(8))-1]+=Math.round(amount*100)
       }
       if(state.month!==ym){state.month=ym;state.selected=null}
-      const card=chart(values,ym,state,false)
+      // Translate the lifetime target to this month's scale. Payments
+      // before a mid-month start still contribute to the monthly total.
+      let mark
+      if(goal?.kind===0&&goal.source===(state.source||0)&&goal.start.slice(0,7)<=ym){
+        const first=ym+'-01'
+        let level=Math.round(goal.target*100)
+        for(const [date,source,value] of ledger){
+          if(goal.source&&goal.source!==source+1)continue
+          if(date>=goal.start&&date<first)level-=Math.round(value*100)
+          if(date>=first&&date<goal.start)level+=Math.round(value*100)
+        }
+        if(level>0)mark={level,name:goal.name,adjusted:level!==Math.round(goal.target*100)}
+      }
+      const card=chart(values,ym,state,false,mark)
       if(controls.childElementCount)card.querySelector('.earnScene').after(controls)
       box.replaceChildren(card)
     }
@@ -63,7 +76,7 @@ window.RfEarnings=(()=>{
     draw()
     return box
   }
-  function chart(values,ym,state,demo){
+  function chart(values,ym,state,demo,mark){
     const at=i=>new Date(ym+'-'+String(i+1).padStart(2,'0')+'T12:00Z')
     let total=0
     const sums=values.map(v=>total+=v)
@@ -84,6 +97,8 @@ window.RfEarnings=(()=>{
     const readout=node('div','earnReadout'), date=node('span'), value=node('strong')
     readout.append(date,value)
     const plot=node('div','earnPlot'), canvas=node('div','earnCanvas')
+    const key=mark?node('p','earnMarkKey','Уровень цели «'+mark.name+'» на графике месяца · '+rub(mark.level)+
+      (mark.adjusted?' с учётом даты старта и предыдущих оплат':'')):null
     canvas.setAttribute('aria-hidden','true')
     const cursor=node('span','earnCursor'), dot=node('span','earnDot')
     const slider=node('input','earnSlider')
@@ -109,7 +124,8 @@ window.RfEarnings=(()=>{
       const series=daily?values:sums
       for(const button of modes.children)button.setAttribute('aria-pressed',String((button===modes.lastChild)===daily))
       slider.setAttribute('aria-label',(daily?'Заработок за день':'Заработок с начала месяца')+'. Выбери день')
-      const lo=Math.min(0,...series), hi=Math.max(0,...series)
+      if(key)key.hidden=daily
+      const lo=Math.min(0,...series), hi=Math.max(0,...series,daily?0:mark?.level||0)
       const rough=Math.max(1,(hi-lo)/4)
       const scale=10**Math.floor(Math.log10(rough))
       const step=Math.ceil([1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*scale>=rough)*scale)
@@ -148,6 +164,7 @@ window.RfEarnings=(()=>{
           svg('path',{d,fill:'none',class:'earnStroke','vector-effect':'non-scaling-stroke'}))
         canvas.append(layer)
       }
+      if(mark&&!daily)canvas.append(point(node('span','earnTargetLine'),0,y(mark.level)))
       canvas.append(cursor,dot)
       highlight(state.selected??last)
     }
@@ -169,6 +186,7 @@ window.RfEarnings=(()=>{
     row.append(modes,readout)
     plot.append(canvas,slider)
     card.append(row,plot)
+    if(key)card.append(key)
     draw()
     return card
   }

@@ -1,0 +1,111 @@
+/* The goal and its history sit together. More detailed controls stay folded. */
+#lifeGoals .lifeWrap.hasTrend{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);align-items:stretch}
+#lifeGoals .hasTrend .lifeHero{min-height:290px}
+.goalTrend{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:6px 8px;gap:14px;overflow-wrap:anywhere}
+.goalTrend [hidden],#lifeGoals .targetTasks[hidden]{display:none!important}
+.goalModes,.goalActions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#lifeGoals .goalTrend button,.goalMath summary,#lifeGoals .targetTasks summary{
+  background:none;color:#b9b9c5;border:none;border-radius:0;font:700 15px/1.26 Arial,sans-serif;
+  letter-spacing:-.02em;min-height:42px;padding:10px 0;cursor:pointer
+}
+#lifeGoals .goalTrend button:hover,.goalMath summary:hover,#lifeGoals .targetTasks summary:hover{color:#fff}
+#lifeGoals .goalModes{border-bottom:1px solid #ffffff20;gap:24px}
+#lifeGoals .goalModes button{margin-bottom:-1px;border-bottom:2px solid transparent}
+#lifeGoals .goalModes button[aria-pressed=true]{color:#fff9f3;border-color:#ff6247}
+.goalStatus strong{color:#fffaf6;font:700 clamp(23px,2.15vw,34px)/1.07 Arial,sans-serif;letter-spacing:-.055em}
+.goalTrend p,#lifeGoals .bundleNote{font:400 15px/1.37 Arial,sans-serif;color:#c5c3cc;letter-spacing:-.01em;margin:5px 0 0}
+.goalPlot{position:relative;isolation:isolate;margin:22px 4px 27px;height:clamp(94px,13vh,148px)}
+.goalPlot svg{width:100%;height:100%;overflow:visible}
+.goalPlot path{stroke:#ffffff29;stroke-width:1;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.goalPlot .under{stroke:none;fill:#ff60432b;mask-image:linear-gradient(#000,#0001)}
+.goalPlot .earned{stroke:#ff7454;stroke-width:3}
+.goalPlot .projected{stroke:#ffc27b;stroke-width:2.5;stroke-dasharray:6 6}
+.goalPlot .today{stroke-dasharray:2 4;stroke:#ffffff55}
+.goalPlot .limit{stroke:#ffe3b4;stroke-width:1.2}
+.goalPoint{position:absolute;background:#fff2da;border:2px solid #ff693d;width:12px;height:12px;transform:translate(-50%,-50%);box-shadow:0 0 0 5px #ff5b3727;border-radius:50%}
+.goalDeadline,.goalProbe{position:absolute;transform:translate(-50%,-50%) rotate(45deg);background:#201c20;border:2px solid #ffd493;width:11px;height:11px;z-index:1}
+.goalProbe{background:#fff;border-radius:50%;border-color:#f65b37;box-shadow:0 0 0 5px #ff5a3426;z-index:2}
+.goalTip{position:absolute;z-index:3;top:-27px;right:0;max-width:100%;padding:4px 9px;border-radius:6px;color:#1b1716;background:#fff4df;font:bold 13px/1.26 Arial;pointer-events:none}
+#lifeGoals .goalPlot input.goalSlider{appearance:none;position:absolute;inset:0;z-index:4;width:100%;height:100%;border:0;opacity:0;cursor:crosshair;margin:0;padding:0;touch-action:pan-y}
+.goalSlider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+.goalSlider::-moz-range-thumb{width:1px;height:1px;border:0}
+.goalPlot:has(:focus-visible){outline:2px solid #ff795f;outline-offset:6px}
+.goalLineLabel{position:absolute;right:0;transform:translateY(calc(-100% - 6px));font:700 14px/1.15 Arial;color:#ffe1b9;text-shadow:0 1px 5px #121014}
+.goalAxis{position:absolute;left:0;top:calc(100% + 6px);right:0;font:13px/1.3 Arial;color:#acaab8;font-variant-numeric:tabular-nums}
+.goalAxis span{position:absolute;white-space:nowrap}
+.goalAxis span:last-child{right:0;left:auto!important}
+.goalAxis span:nth-child(2){color:#fff}
+.goalAxis span:nth-child(2):not(:last-child){transform:translateX(-50%)}
+.goalOutcome:empty{display:none}
+.goalOutcome p{margin:0;color:#e4e0ea}
+.goalOutcome[data-tone=late] p{color:#ffb494}
+.goalOutcome[data-tone=ok] p{color:#b3edc5}
+.goalExamples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:#c5c3cc}
+#lifeGoals .goalExamples button{padding:10px 12px;border:1px solid #ffffff2a;border-radius:12px;color:#ffd2af}
+#lifeGoals .goalExamples button:hover{background:#ff7f571f}
+.earnTargetLine{position:absolute;width:100%;border-top:2px dashed #ffcd8d}
+.earnMarkKey{margin:0 var(--edge) 25px;color:#ffdea9;overflow-wrap:anywhere;font:15px/1.35 Arial,sans-serif}
+.earnMarkKey:before{content:'';display:inline-block;border-top:2px dashed #ffcd8d;width:27px;margin:0 9px 4px 0}
+.earnMarkKey[hidden]{display:none}
+.bundleMeter{display:flex;overflow:hidden;height:8px;border-radius:5px;margin:12px 0;background:#ffffff1a}
+.bundleMeter span+span{box-shadow:inset 2px 0 #090a0d}
+.bundleMeter .paid{background:#ff704b}
+.bundleMeter .possible{background:repeating-linear-gradient(120deg,#ffbf7e 0 5px,#da9051 5px 8px)}
+.goalActions{gap:0 18px;display:flex}
+#lifeGoals .goalActions button:first-child,#lifeGoals button.fillPlan{color:#ff8364}
+.goalActions .goalMath{margin-left:auto}
+.goalActions .goalMath[open]{margin:0;flex-basis:100%}
+.goalMath p{font-size:14px;margin:0 0 8px}
+.goalInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.goalInputs label{display:block;color:#ceccd4;margin:0;font:bold 14px/1.25 Arial;letter-spacing:-.02em}
+#lifeGoals .goalInputs :is(input,select){
+  display:block;border-radius:10px;border:1px solid #ffffff35;background:#181920;color:#fff8f1;
+  margin:7px 0 0;min-height:46px;min-width:0;width:100%;padding:0 10px;font:16px Arial;color-scheme:dark
+}
+#lifeGoals .goalInputs [aria-invalid=true]{border-color:#ff8569}
+#lifeGoals .targetTasks{border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;margin-top:18px}
+#lifeGoals .targetTasks summary{display:flex;align-items:center;gap:14px;padding:16px 0;color:#fff9f5;font-size:19px;list-style:none}
+#lifeGoals .targetTasks summary::-webkit-details-marker{display:none}
+.targetTasks summary:after{content:"＋";color:#ff7454;margin-left:auto}
+.targetTasks[open] summary:after{content:"−"}
+.targetTasks summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c2c1cc;font:15px Arial}
+.targetTasks .lifeSteps{max-height:none;overflow:visible;padding:0 0 12px}
+#lifeGoals .targetTasks .lifeSteps h3{display:none}
+#lifeGoals .workNext article{background:none;border-radius:0;box-shadow:none;padding:17px 4px 4px;overflow:visible}
+#lifeGoals .targetTasks + .workNext{margin-top:0}
+#lifeGoals .targetTasks + .workNext article{border-top:none}
+#lifeGoals .matches{scroll-margin:20px}
+#lifeGoals .matches:focus-visible,#lifeGoals .goalTrend :is(summary,input,select):focus-visible,#lifeGoals .targetTasks summary:focus-visible{outline:2px solid #ff795f;outline-offset:3px}
+#lifeGoals .bundleTools{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin-top:8px}
+#lifeGoals .bundleTools button{background:none;min-height:44px;padding:4px 0}
+#lifeGoals .bundleTools button:hover{color:white}
+#lifeGoals .bundleNote{font-size:14px;margin:0 0 8px}
+#lifeGoals .bundleNote:empty{display:none}
+@media(max-width:850px){
+  #lifeGoals .lifeWrap.hasTrend{grid-template-columns:minmax(0,1fr)}
+  #lifeGoals .hasTrend .lifeHero{min-height:0}
+  .goalTrend{padding:0;gap:11px}
+  .goalPlot{margin-inline:6px}
+  .goalActions{gap:0 15px}
+  .goalActions .goalMath{margin-left:0}
+  #lifeGoals .goalActions button,.goalMath summary{font-size:14px}
+  #lifeGoals .targetTasks{margin-top:12px}
+  #lifeGoals .targetTasks + .workNext article:not(:first-child){border-top:1px solid #ffffff25}
+}
+@media(max-width:430px){
+  .goalAxis{font-size:12px}
+  .goalInputs{gap:8px}
+  .goalInputs label{font-size:13px}
+  #lifeGoals .goalInputs :is(input,select){padding-inline:7px}
+}
+@media(max-width:370px){
+  .goalInputs{grid-template-columns:1fr}
+  .goalExamples{gap:5px;font-size:13px}
+  #lifeGoals .goalExamples button{padding:8px;font-size:13px}
+  .goalAxis span:nth-child(2):not(:last-child){font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .goalPlot svg{animation:goalDraw .36s ease-out}
+  .goalTrend:focus-within .goalPlot svg{animation:none}
+  @keyframes goalDraw{from{clip-path:inset(-5px 100% -5px -5px)}to{clip-path:inset(-5px)}}
+}

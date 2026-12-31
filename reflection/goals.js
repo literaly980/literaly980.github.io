@@ -7,6 +7,7 @@
   const day=()=>new Date(Date.now()+36000000).toISOString().slice(0,10)
   const first=()=>day().slice(0,8)+'01'
   let chartState={}
+  const paceStates=new Map()
   const dateLabel=d=>new Date(d+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
   const el=(tag,cls='',text='')=>{
     const x=document.createElement(tag)
@@ -109,7 +110,7 @@
     return rows
   }
   async function refresh(){
-    if(!active()||reading||saving||area.querySelector('.pitchDraft[open]'))return
+    if(!active()||reading||saving||area.querySelector('.pitchDraft[open],.goalInputs:focus-within'))return
     const id=epoch,oldRev=rev
     reading=true
     try{
@@ -168,6 +169,9 @@
     area.replaceChildren()
     if(!office)return
     const goal=goals.find(g=>g.id===selectedId)||goals[0]
+    if(chartState.goal!==goal?.id||chartState.goalSource!==goal?.source){
+      chartState={open:chartState.open,goal:goal?.id,goalSource:goal?.source,source:goal?.kind===0?goal.source:0}
+    }
     const head=el('div','lifeHead')
     head.append(el('h2','','Работа'))
     let graph
@@ -184,7 +188,7 @@
       const openGraph=()=>{
         const preview=el('a','guestView','Как видят гости ↗')
         preview.href='#earnings'
-        graph.append(RfEarnings.personal(income.days,day(),chartState),preview)
+        graph.append(RfEarnings.personal(income.days,day(),chartState,goal),preview)
       }
       if(chartState.open)openGraph()
       toggle.setAttribute('aria-controls',graph.id)
@@ -210,6 +214,8 @@
       nav.scrollLeft=Math.max(0,b.offsetLeft-nav.offsetLeft-8)
     }
     const wrap=el('div','lifeWrap'),hero=el('div','lifeHero'),side=el('div','lifeSteps')
+    const trend=RfTrajectory.measure(goal,income?.days,day())
+    for(const id of paceStates.keys())if(!goals.some(g=>g.id===id))paceStates.delete(id)
     if(!goal){
       hero.append(el('small','','Заработано за месяц'),el('strong','lifeValue',income?rub(total(first(),0)):'Нет данных'),
         el('p','lifeMeta',income?'С '+dateLabel(first())+' · после расходов':'Поступления временно недоступны'))
@@ -248,7 +254,7 @@
         const days=1+(Date.parse(g.due)-Date.parse(day()))/86400000
         lines.push((days<=0&&(left||missing)?'Срок прошёл · ':'до ')+dateLabel(g.due))
         const balance=g.kind===2?missing:left
-        if(balance&&days>0)lines.push('по '+rub(Math.ceil(balance/days))+' в день')
+        if(balance&&days>0&&!trend)lines.push('по '+rub(Math.ceil(balance/days))+' в день')
       }
       if(lines.length)hero.append(el('p','lifePace',lines.join(' · ')))
       const routes=el('div','lifeRoutes')
@@ -280,7 +286,26 @@
       if(!g.steps.length)side.append(el('p','lifeMeta','Запиши первое действие, которое приблизит тебя к цели.'))
       side.append(button('＋ Добавить шаг','lifeBack',()=>editor(g,g.kind,true)))
     }
-    wrap.append(hero,side);area.append(wrap)
+    if(trend){
+      if(!paceStates.has(goal.id))paceStates.set(goal.id,{})
+      const state=paceStates.get(goal.id)
+      wrap.classList.add('hasTrend')
+      wrap.append(hero,RfTrajectory.panel(goal,trend,state,()=>{
+        editor(goal)
+        dialog.querySelector('[name=due]')?.focus()
+      }))
+      const tasks=el('details','targetTasks')
+      const next=goal.steps.find(t=>!t.done)
+      const count=goal.steps.length
+      const heading=el('summary','','Мой план'+(count?' · '+goal.steps.filter(t=>t.done).length+'/'+count:''))
+      heading.append(el('span','',next?.text||(count?'Все шаги выполнены':'Добавить первый шаг')))
+      tasks.append(heading,side)
+      tasks.open=!!state.steps
+      tasks.ontoggle=()=>{if(tasks.isConnected)state.steps=tasks.open}
+      area.append(wrap,tasks)
+    }else{
+      wrap.append(hero,side);area.append(wrap)
+    }
     const sync=el('p','lifeSync',income?'Работа · '+new Date(income.at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vladivostok'})+' · обновление каждые 2 мин':'Сверка оплат недоступна')
     const board=income?.board
     if(board){
@@ -320,7 +345,7 @@
         replies.append(link('Перейти к переписке','inbox'));area.append(replies)
       }
     }
-    area.append(suggestions(goal))
+    area.append(suggestions(goal,trend))
     if(board){
       const jobs=el('details','regularJobs')
       jobs.open=openJobs;jobs.ontoggle=()=>{if(jobs.isConnected)openJobs=jobs.open}
@@ -345,7 +370,7 @@
   // Estimates are isolated from the encrypted notebook and from actual payments.
   const scenarios=new Map()
   const cents=n=>Math.round(n*100)
-  function suggestions(goal){
+  function suggestions(goal,trend){
     const block=el('section','matches')
     const id=goal?.id||'_'
     if(!scenarios.has(id))scenarios.set(id,{ids:[],custom:new Map(),more:false})
@@ -358,10 +383,18 @@
     const list=el('div','matchList'),summary=el('div','matchPreview')
     summary.setAttribute('aria-live','polite')
     const sub=el('p','lifeMeta')
-    const redraw=()=>{block.replaceWith(suggestions(goal))}
+    const redraw=()=>{
+      const next=suggestions(goal,trend)
+      block.replaceWith(next)
+      return next
+    }
     block.append(heading,sub,summary,list)
     if(remaining===0){
       sub.textContent='Сумма собрана. Можно выбрать следующую цель.'
+      return block
+    }
+    if(!income){
+      sub.textContent='Для подбора нужны свежие данные. Проверю ещё раз, когда появится связь.'
       return block
     }
     const feed=income?.feed
@@ -424,7 +457,10 @@
     }
     pool.sort((a,b)=>weight(b)-weight(a)||b.cap-a.cap||a.id.localeCompare(b.id))
     const available=pool.filter(j=>!filtered||j.channel===market)
-    if(!available.length){
+    const byId=new Map(pool.map(p=>[p.id,p]))
+    plan.ids=plan.ids.filter(k=>byId.has(k))
+    const order=plan.ids.map(k=>byId.get(k))
+    if(!available.length&&!order.length){
       if(limited.length&&!showLimited&&!unknown.length){
         sub.textContent='У оставшихся заказов нужно проверить доступ, график или требования.'
         return block
@@ -439,7 +475,9 @@
       heading.append(link(source===1?'Доход':'Поиск',source===1?'income':'kwork'))
       return block
     }
-    if(remaining===null){
+    if(!available.length){
+      sub.textContent='На этой бирже сейчас нет предложений с ценой. Выбранные заказы остались в расчёте.'
+    }else if(remaining===null){
       if(goal&&!goal.target){
         const cta=button('Указать сумму','lifeBack',()=>editor(goal))
         heading.append(cta)
@@ -448,9 +486,6 @@
     }else{
       sub.textContent=source===1?'Расчёт по указанной цене за вычетом расходов.':'На биржах оставляю запас 20% на расходы. Нажми на сумму, чтобы уточнить расчёт.'
     }
-    const byId=new Map(pool.map(p=>[p.id,p]))
-    plan.ids=plan.ids.filter(k=>byId.has(k))
-    const order=plan.ids.map(k=>byId.get(k))
     const rest=available.filter(p=>!plan.ids.includes(p.id))
     const all=order.filter(j=>!filtered||j.channel===market).concat(rest)
     let sum=0
@@ -471,7 +506,7 @@
       summary.replaceChildren()
       if(order.length&&remaining!==null){
         const value=Math.max(0,remaining-sum)
-        summary.append(el('strong','',order.length+' в расчёте · '+(value?'останется от '+rub(value/100):'цель достижима')),
+        summary.append(el('strong','',order.length+' в расчёте · '+(value?'останется от '+rub(value/100):'хватит на цель')),
           button('Сбросить','lifeBack',()=>{plan.ids=[];redraw()}))
       }
     }
@@ -560,6 +595,46 @@
       list.append(row);rows.push({p,price,after,selected})
     }
     update()
+    if(remaining>0){
+      const tools=el('div','bundleTools')
+      const note=el('p','bundleNote')
+      note.setAttribute('role','status')
+      const gap=remaining-sum
+      if(gap>0&&rest.some(r=>!r.restricted&&estimate(r)>0)){
+        const fill=button(order.length?'Дополнить подбор':'Подобрать до трёх заказов','fillPlan',()=>{
+          const chosen=RfTrajectory.shortlist(rest,gap,estimate,Date.now()/1000)
+          if(!chosen.length){note.textContent='Предложения устарели. Обновляю список.';refresh();return}
+          plan.ids.push(...chosen)
+          const result=redraw().querySelector('.bundleNote')
+          if(result){result.tabIndex=-1;result.focus({preventScroll:true})}
+        })
+        tools.append(fill)
+      }
+      if(order.length){
+        const projected=Math.max(0,gap)
+        const effect=trend?.due>0&&projected?' Тогда с завтрашнего дня потребуется '+rub(Math.ceil(projected/trend.due)/100)+' в день.':''
+        note.textContent='Если оплатят выбранные заказы, на цель пойдёт до '+rub(sum/100)+'.'+effect+' Это только расчёт.'
+        const meter=el('div','bundleMeter')
+        const full=Math.max(remaining,cents(goal.target))
+        let room=remaining
+        const segment=(value,cls)=>{
+          const part=el('span',cls)
+          part.style.width=(100*value/full)+'%'
+          meter.append(part)
+        }
+        segment(full-remaining,'paid')
+        for(const job of order){
+          const chunk=Math.min(room,estimate(job))
+          segment(chunk,'possible')
+          room-=chunk
+        }
+        meter.setAttribute('aria-hidden','true')
+        summary.after(meter)
+        if(filtered&&order.some(job=>job.channel!==filtered))
+          tools.append(button('Все выбранные · '+order.length,'lifeBack',()=>{market='';redraw()}))
+      }else if(tools.childElementCount)note.textContent='Подбор только для расчёта. Заявки не отправляются.'
+      if(tools.childElementCount||order.length)list.before(tools,note)
+    }
     if(plan.more||all.length>visible.length)block.append(button(plan.more?'Свернуть':'Все заказы · '+all.length,'lifeBack',()=>{plan.more=!plan.more;redraw()}))
     if(remaining!==null)block.append(el('p','matchFoot','＋ складывает заказы по очереди. Отклики не отправляются.'))
     return block
@@ -664,6 +739,7 @@
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
     chartState={}
+    paceStates.clear()
     drafts.clear()
     alertGoal=market='';openJobs=openReplies=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
