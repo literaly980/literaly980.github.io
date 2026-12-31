@@ -317,12 +317,13 @@
     if(!ready)return
     const plan=RfDayplan.render({today:day(),goals,selected:goal,diary:clientBook,income,ui:clientUI,el,button,link,form,warn,
       update:updateStep,edit:editStep,save:next=>commit(goals,selectedId,next),names:RfClients.names})
-    const sessions=RfSessions.render({board:income?.board,diary:clientBook,today:day(),ui:clientUI,el,button,link,form,warn,
+    const sessions=globalThis.RfSessions?.render({board:income?.board,diary:clientBook,today:day(),ui:clientUI,el,button,link,form,warn,
       save:next=>commit(goals,selectedId,next)})
     const desk=RfWorkdesk.render({el,button,link,sessions,income:income||{},ui:clientUI,practice:pitchFor,sync:()=>refresh({desk:true})})
     if(plan.urgent)area.append(plan.wrap,desk)
     else area.append(desk,plan.wrap)
-    area.append(sessions.panel)
+    if(sessions)area.append(sessions.panel)
+    else area.append(button('Обновить страницу, чтобы открыть расписание','lifeMini',()=>location.reload()))
     if(goals.length>1){
       const nav=el('div','lifeTabs')
       for(const g of goals){
