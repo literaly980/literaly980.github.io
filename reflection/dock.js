@@ -174,7 +174,7 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','episode35')
+    url.searchParams.set('ui','entry36')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
@@ -183,7 +183,8 @@ window.RfDock = function(api){
     const style=doc.querySelector('style')
     const scripts=['notebook','diary','sync','watch-api','portals','download','earnings','hub','rank','evening','picks','trajectory','experiment','manager','casebook','clients','workdesk','planner','sessions','goals','office','visits']
     const styles=['watch','library','owner','hub','picks','earnings','trajectory','manager','casebook','clients','workdesk','planner','notebook','sessions']
-    const assets=Array.from(doc.querySelectorAll('script[src],link[rel=stylesheet]'),tag=>
+    const roots=[doc,...Array.from(doc.querySelectorAll('template[data-archive]'),t=>t.content)]
+    const assets=roots.flatMap(root=>Array.from(root.querySelectorAll('script[src],link[rel=stylesheet]'))).map(tag=>
       new URL(tag.getAttribute('src')||tag.getAttribute('href'),base))
     const asset=name=>{
       const url=assets.find(u=>u.origin===base.origin&&u.pathname===base.pathname+name)

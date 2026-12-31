@@ -2,7 +2,9 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;width:min(92%,1160px);background:#0d0e12;color:#fff9ed;font:16px Arial}nav,header,.line,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:inherit;text-decoration:none}nav,small,footer{font:bold 13px monospace;text-transform:uppercase;letter-spacing:.06em}nav,footer{padding:24px 0;border-bottom:1px solid #fff3}header{margin:42px 0 22px}h1{font-size:clamp(48px,9vw,110px);letter-spacing:-.08em;margin:0}i,em{font-style:normal;color:#ff5636}button,input,textarea,select{font:inherit;color:inherit;background:#23252d;border:1px solid #ffffff20;border-radius:12px;padding:13px;max-width:100%}button{cursor:pointer;font-weight:bold;transition:.24s}button:hover,a:hover{color:#ff9076}button:active{transform:scale(.96)}.hot,button[aria-pressed=true]{background:#ff5432;color:#110d0b}.hot{padding:16px 21px}p{line-height:1.55;color:#c6c6d0}#shelf{display:flex;overflow:auto;scroll-snap-type:x mandatory;gap:18px;padding:16px 0 22px;scrollbar-width:thin}article{scroll-snap-align:start;flex:0 0 min(87%,365px);background:#191a20;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;overflow-wrap:anywhere;animation:arrive .4s both}article .art{position:relative;padding:22px;min-height:222px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;overflow:hidden;color:#101014;background:var(--tone)}.art:before{content:'';position:absolute;inset:-100%;background:repeating-radial-gradient(ellipse at 68% 50%,transparent 0 1%,#16131d55 1.03% 1.12%);z-index:-1;transition:transform .65s}article:hover .art:before{transform:scale(1.13) rotate(8deg)}.art b{font-size:32px;letter-spacing:-.06em}h2{font-size:38px;letter-spacing:-.06em;margin:20px 0 0;line-height:1.02}.art.car{background:linear-gradient(0deg,#000d,#0004),url(car.jpg) center/cover;color:white}article p{white-space:pre-wrap;padding:0 20px;max-height:270px;overflow:auto}article .line{padding:15px 20px;margin-top:auto}.art .line{padding:0;margin:0}article button{font-size:14px}#tabs{display:flex;gap:5px}#tabs button{padding:12px}#find{flex:1;min-width:150px}#graph[hidden]{display:none}#graph{margin-bottom:13px;display:flex;align-items:end;gap:4px;height:32px;width:64px}#graph b{background:#ff5432;flex:1;min-height:2px;animation:arrive .5s both}dialog{background:#15161c;border:1px solid #fff3;color:white;border-radius:20px;width:min(94%,510px);max-height:94dvh;padding:22px}dialog::backdrop{background:#000c}form,label{display:grid;gap:9px}form{gap:15px}label{font-size:14px;min-width:0}form input,select,textarea{font-size:16px;width:100%;min-width:0}textarea{resize:vertical}#remove{color:#ff987c}summary{cursor:pointer;padding:18px 0}#msg{color:#ffac96}footer{justify-content:flex-start;margin-bottom:50px}@keyframes arrive{from{opacity:0;transform:translateY(12px)}}@media(max-width:600px){header{margin:20px 0}#add{width:100%}#tabs{width:100%}#tabs button{flex:1;padding:11px 6px;font-size:14px}footer{font-size:12px}nav{font-size:11px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #choices{display:flex;gap:6px;overflow:auto}#choices button{flex:0 0 84px;padding:4px;font-size:11px;overflow-wrap:anywhere}#choices img{width:100%;height:88px;object-fit:cover;border-radius:8px}.picked{border-color:coral;color:coral}.art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.art.withPic{color:white;min-height:395px;text-shadow:0 2px 6px black}.withPic:after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,transparent 42%,#000d);z-index:-1}form{grid-template-columns:minmax(0,1fr)}#sort{width:auto}</style>
-<link rel="stylesheet" href="watch.css?v=episode35"><link rel="stylesheet" href="library.css?v=steam1"><link rel="stylesheet" href="./owner.css?v=mine6"><link rel="stylesheet" href="./hub.css?v=signal17"><link rel="stylesheet" href="./music.css?v=play31"><link rel="stylesheet" href="./dock.css?v=signal17"><link rel="stylesheet" href="./queue.css?v=play31">
+<link rel="stylesheet" href="watch.css?v=episode35"><link rel="stylesheet" href="library.css?v=steam1"><link rel="stylesheet" href="./owner.css?v=mine6"><link rel="stylesheet" href="./hub.css?v=signal17">
+<template id="sectionStyles" data-archive>
+<link rel="stylesheet" href="./music.css?v=play31"><link rel="stylesheet" href="./dock.css?v=signal17"><link rel="stylesheet" href="./queue.css?v=play31">
 <link rel="stylesheet" href="./picks.css?v=play31"><link rel="stylesheet" href="./notebook.css?v=merge32">
 <link rel="stylesheet" href="./earnings.css?v=cases30">
 <link rel="stylesheet" href="./trajectory.css?v=22">
@@ -10,6 +12,7 @@
 <link rel="stylesheet" href="./manager.css?v=cases30">
 <link rel="stylesheet" href="./workdesk.css?v=cases30"><link rel="stylesheet" href="./sessions.css?v=study33">
 <link rel="stylesheet" href="./planner.css?v=cases30">
+</template>
 <body><div hidden id="mLoading"><a href="./larp.html">← Моё</a><p role="status" id="musicAccess">Открываю музыку…</p>
   <button hidden id="mRetry">Повторить</button></div>
 <div id="rfArchive" data-gate data-view="library" data-pick="watch">
@@ -159,4 +162,100 @@
  <video playsinline controls preload="none"></video>
 </dialog>
 <dialog id="seriesPanel" aria-label="Смотреть сериал"></dialog>
-</div><script src="./covers.js?v=stage18"></script><script src="./feel.js?v=feel11"></script><script src="./notebook.js?v=merge32"></script><script src="diary.js?v=merge32"></script><script src="sync.js?v=merge32"></script><script defer src="visits.js"></script><script defer src="watch-api.js?v=episode35"></script><script defer src="portals.js?v=play31"></script><script defer src="download.js?v=episode35"></script><script defer src="./taste.js?v=picks12"></script><script defer src="./earnings.js?v=cases30"></script><script defer src="hub.js?v=play31"></script><script defer src="./rank.js?v=life15"></script><script defer src="./evening.js?v=life15"></script><script defer src="./picks.js?v=play31"></script><script defer src="./trajectory.js?v=cases30"></script><script defer src="./experiment.js?v=cases30"></script><script defer src="./manager.js?v=cases30"></script><script defer src="./casebook.js?v=cases30"></script><script defer src="./clients.js?v=cases30"></script><script defer src="./workdesk.js?v=study33"></script><script defer src="./planner.js?v=cases30"></script><script defer src="./sessions.js?v=study33"></script><script defer src="./goals.js?v=study33b"></script><script defer src="./office.js?v=earn21"></script><script defer src="./dock.js?v=episode35"></script><script defer src="./queue.js?v=play31"></script><script defer src="./music.js?v=play31"></script></body></html>
+</div>
+<template id="sectionScripts" data-archive>
+<script src="./covers.js?v=stage18"></script><script src="./feel.js?v=feel11"></script><script src="./notebook.js?v=merge32"></script><script src="diary.js?v=merge32"></script><script src="sync.js?v=merge32"></script><script defer data-optional src="visits.js"></script><script defer src="watch-api.js?v=episode35"></script><script defer src="portals.js?v=play31"></script><script defer src="download.js?v=episode35"></script><script defer src="./taste.js?v=picks12"></script><script defer src="./earnings.js?v=cases30"></script><script defer src="hub.js?v=play31"></script><script defer src="./rank.js?v=life15"></script><script defer src="./evening.js?v=life15"></script><script defer src="./picks.js?v=play31"></script><script defer src="./trajectory.js?v=cases30"></script><script defer src="./experiment.js?v=cases30"></script><script defer src="./manager.js?v=cases30"></script><script defer src="./casebook.js?v=cases30"></script><script defer src="./clients.js?v=cases30"></script><script defer src="./workdesk.js?v=study33"></script><script defer src="./planner.js?v=cases30"></script><script defer src="./sessions.js?v=study33"></script><script defer src="./goals.js?v=study33b"></script><script defer src="./office.js?v=earn21"></script><script defer src="./dock.js?v=entry36"></script><script defer src="./queue.js?v=play31"></script><script defer src="./music.js?v=play31"></script>
+</template>
+<style>
+#rfArchive{display:contents}
+#rfArchive[data-gate] .tileScene i{display:none}
+#rfArchive[data-gate] .tileScene{background:radial-gradient(ellipse at 42% 14%,#4a4641,transparent 58%)}
+#rfArchive[aria-busy] #choice17{cursor:progress;pointer-events:none}
+#startNotice{position:fixed;z-index:500;left:50%;bottom:max(24px,env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:92%;background:#15151bf5;color:#fff;border:1px solid #ffffff36;border-radius:20px;box-shadow:0 10px 40px #0008;padding:14px 18px;font:600 16px/1.35 Arial}
+#startNotice button{margin-left:10px;color:#ff9076}
+</style>
+<div id="startNotice" role="status" hidden><span>Открываю раздел…</span><button type="button" hidden>Повторить</button></div>
+<script>
+/* Keep the two entrances independent of private data, audio and the work dashboard. */
+;(()=>{
+ const root=document.getElementById('rfArchive'), notice=document.getElementById('startNotice')
+ const media=document.getElementById('chooseMedia'), work=document.getElementById('chooseWork')
+ const route=()=>location.hash.length>1||new URLSearchParams(location.search).has('show')
+ let started=false
+ function choose(view,search=false){
+   if(started)return
+   history.pushState({rfView:view},'','#'+view)
+   start(search)
+ }
+ function keys(e){
+   if(e.altKey||e.ctrlKey||e.metaKey)return
+   if(['ArrowRight','ArrowDown','End','ArrowLeft','ArrowUp','Home'].includes(e.key)){
+     e.preventDefault()
+     const next=['ArrowRight','ArrowDown','End'].includes(e.key)?work:media
+     next.focus()
+   }else if(e.key==='/'){e.preventDefault();choose('library',true)}
+ }
+ function follow(){if(route())start()}
+ async function start(search=false){
+   if(started)return
+   started=true
+   removeEventListener('keydown',keys)
+   removeEventListener('hashchange',follow)
+   removeEventListener('popstate',follow)
+   root.setAttribute('aria-busy','true')
+   const wait=setTimeout(()=>{notice.hidden=false},420)
+   function include(tag){
+     return new Promise((resolve,reject)=>{
+       tag.onload=resolve
+       tag.onerror=reject
+       document.head.append(tag)
+     })
+   }
+   try{
+     const styles=document.getElementById('sectionStyles').content.querySelectorAll('link')
+     const scripts=document.getElementById('sectionScripts').content
+     const sources=Array.from(scripts.querySelectorAll('script[src]:not([data-optional])'),e=>e.getAttribute('src'))
+     const resources=Array.from(styles,tag=>include(document.importNode(tag,true)))
+     if(document.createElement('link').relList.supports?.('preload')){
+       for(const href of sources){
+         const link=document.createElement('link')
+         link.rel='preload';link.as='script';link.href=href
+         resources.push(include(link))
+       }
+     }
+     await Promise.all(resources)
+     // Preserve diary → sync → work and player dependencies, including on slow connections.
+     await Promise.all(sources.map(src=>{
+       const tag=document.createElement('script')
+       tag.async=false;tag.src=src
+       return include(tag)
+     }))
+     for(const source of scripts.querySelectorAll('script[data-optional]')){
+       const tag=document.createElement('script')
+       tag.src=source.getAttribute('src')
+       document.head.append(tag)
+     }
+     notice.hidden=true
+     if(search&&location.hash==='#library')document.getElementById('find').focus()
+   }catch{
+     notice.firstElementChild.textContent='Не удалось загрузить раздел.'
+     const retry=notice.lastElementChild
+     retry.onclick=()=>location.reload()
+     notice.hidden=retry.hidden=false
+     retry.focus({preventScroll:true})
+   }finally{
+     clearTimeout(wait)
+     root.removeAttribute('aria-busy')
+   }
+ }
+ media.onclick=()=>choose('library')
+ work.onclick=()=>choose('work')
+ if(route())start()
+ else{
+   addEventListener('keydown',keys)
+   addEventListener('hashchange',follow)
+   addEventListener('popstate',follow)
+ }
+})()
+</script>
+</body></html>
