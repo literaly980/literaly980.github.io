@@ -23,7 +23,57 @@ window.RfEarnings=(()=>{
   function example(){
     const payments=[0,2300,4200,0,1600,7900,0,2500,0,0,3800,8600,2000,0,5300,0,
       5500,0,0,10200,1800,3900,0,6700,0,0,5700,5000,0,0,8320]
-    return chart(payments.map(value=>value*100),'2026-12',{},true)
+    const card=chart(payments.map(value=>value*100),'2026-12',{},true)
+    // These example jobs share the exact dates and totals of the guest chart.
+    const jobs=[
+      ['Kwork','Сверка прайсов',2],['FL.ru','Исправления на сайте',4],['Kwork','Очистка таблицы',1.5],
+      ['Напрямую','Страница для мастерской',8],['Freelance.ru','Форма обратной связи',2],
+      ['FL.ru','Проверка каталога',3],['Напрямую','Запись на занятия',7],['Kwork','Перенос контактов',2],
+      ['Freelance.ru','Настройка отчёта',4],['Напрямую','Импорт товаров',5],['FL.ru','Личный кабинет',10],
+      ['Kwork','Проверка вёрстки',2],['Freelance.ru','Шаблон накладной',3],
+      ['Напрямую','Обновление каталога',6],['FL.ru','Мобильная версия',6],
+      ['Freelance.ru','Фильтры товаров',5],['Напрямую','Автоматизация отчётов',8]
+    ]
+    const details=node('details','sampleJobs')
+    details.append(node('summary','',jobs.length+' заказов · вымышленный пример'))
+    const controls=node('div','sampleFilters')
+    const rows=node('div','sampleList')
+    const hint=node('p','sampleRate')
+    const entries=payments.flatMap((amount,i)=>amount?[{amount,day:i+1}]:[])
+      .map((r,i)=>({...r,site:jobs[i][0],name:jobs[i][1],hours:jobs[i][2]}))
+    function show(key){
+      for(const b of controls.children)b.setAttribute('aria-pressed',String(b.value===key))
+      const selected=entries.filter(j=>!key||j.site===key)
+      const total=selected.reduce((sum,j)=>sum+j.amount*100,0)
+      const hours=selected.reduce((sum,j)=>sum+j.hours,0)
+      hint.textContent='После расходов · '+rub(total)+' за '+money.format(hours)+' ч'
+      hint.append(node('strong','',rub(Math.round(total/hours))+' / ч'))
+      rows.replaceChildren()
+      for(const j of selected.slice().reverse()){
+        const row=node('button','sampleJob')
+        row.type='button'
+        const title=node('span','',j.name)
+        title.append(node('small','',j.day+' дек. · '+j.site+' · '+money.format(j.hours)+' ч'))
+        row.append(title,node('b','',rub(j.amount*100)+' ↑'))
+        row.onclick=()=>{
+          card.querySelector('.earnModes button:last-child').click()
+          const slider=card.querySelector('.earnSlider')
+          slider.value=j.day
+          slider.dispatchEvent(new Event('input'))
+          slider.focus({preventScroll:true})
+          card.querySelector('.earnTools').scrollIntoView({block:'start'})
+        }
+        rows.append(row)
+      }
+    }
+    for(const key of ['',...new Set(entries.map(j=>j.site))]){
+      const b=node('button','',key||'Все')
+      b.type='button';b.value=key;b.onclick=()=>show(key);controls.append(b)
+    }
+    details.append(controls,hint,rows)
+    details.addEventListener('toggle',()=>{if(details.open&&!rows.childElementCount)show('')})
+    card.append(details)
+    return card
   }
   function personal(days,until,state,goal){
     const now=until.slice(0,7)

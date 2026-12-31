@@ -1,0 +1,101 @@
+#clientPath {
+  --cp-rule: #ffffff20;
+  --cp-muted: #bbbcc8;
+  --cp-orange: #ff896a;
+  color: #faf8f4;
+  margin: clamp(24px, 3vw, 42px) 0 16px;
+  min-width: 0;
+  scroll-margin-top: 24px;
+  font: 16px/1.45 Arial, sans-serif;
+  letter-spacing: normal;
+}
+#clientPath * {box-sizing:border-box;min-width:0}
+#clientPath :is(p,h3,h4,ol){margin:0}
+#clientPath :is(button,a,summary,select):focus-visible{outline:2px solid #ffc791;outline-offset:3px}
+#clientPath .cpHead,#clientPath .cpFilters,#clientPath .cpTools {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#clientPath .cpHead{justify-content:space-between;margin-bottom:20px}
+#clientPath h3{font:bold clamp(25px,2.4vw,36px)/1.13 Arial;letter-spacing:-.05em}
+#clientPath h4{font:bold 20px/1.3 Arial;letter-spacing:-.03em}
+#clientPath .cpFilters select{width:auto;cursor:pointer;background:#191a20;color:inherit;border:1px solid #ffffff24;padding:0 10px;max-width:100%;height:42px;border-radius:12px;font:600 15px Arial}
+#clientPath .cpLayout{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);gap:clamp(22px,4.5vw,68px);align-items:center}
+#clientPath .cpPath{position:relative;display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0}
+#clientPath .cpPath li{position:relative;display:grid;gap:3px;padding:19px 0 0}
+#clientPath .cpPath li:after{content:'';position:absolute;left:1px;top:6px;right:0;border-top:1px solid #ffffff32}
+#clientPath .cpPath li:last-child:after{display:none}
+#clientPath .cpPath li:before{content:'';width:9px;height:9px;background:#1a1b20;border-radius:50%;border:2px solid #7f7f8e;position:absolute;left:0;top:0;z-index:1}
+#clientPath .cpPath .cpHere:before{background:#ff714a;border-color:#ffc391;box-shadow:0 0 0 5px #ff78472b}
+#clientPath .cpHere b{color:#ffb484}
+#clientPath .cpPath b{font:bold clamp(23px,2.1vw,30px)/1.25 Arial;letter-spacing:-.04em}
+#clientPath .cpPath span,#clientPath .cpPerf span,#clientPath .cpCaption,#clientPath .cpNext .cpAvailable,#lifeDialog .clientHint{font:14px/1.4 Arial;color:var(--cp-muted,#bbbcc8);letter-spacing:normal}
+#clientPath .cpPerf{display:grid;grid-template-columns:1.16fr 1fr 1fr;gap:8px;margin:17px 0 6px;padding-top:14px;border-top:1px solid var(--cp-rule)}
+#clientPath .cpPerf strong{display:block;font:bold clamp(17px,1.6vw,24px)/1.35 Arial;letter-spacing:-.035em;overflow-wrap:anywhere}
+#clientPath .cpTools{margin:12px 0 0}
+#clientPath :is(.cpAdd,.cpStart,.cpAction){min-height:42px;padding:0 16px;background:#22242b;color:inherit;font-weight:bold;border:0;border-radius:30px;cursor:pointer}
+#clientPath .cpClock{font-variant-numeric:tabular-nums}
+#clientPath .cpStart{color:#181411;background:#f8f6f1}
+#clientPath .cpAction{display:inline-flex;align-items:center;color:var(--cp-orange);padding:0;background:none;text-decoration:none}
+#clientPath .cpNext{border-left:2px solid #f77755;padding:6px 0 6px clamp(18px,2.8vw,40px);overflow-wrap:anywhere}
+#clientPath .cpNext small{display:block;color:var(--cp-orange);font:bold 14px/1.4 Arial;margin-bottom:10px}
+#clientPath .cpNext>strong{display:block;font:bold clamp(20px,1.8vw,26px)/1.12 Arial;letter-spacing:-.035em;text-wrap:pretty}
+#clientPath .cpNext>p{margin-top:8px;color:#dcdae2}
+#clientPath .cpNext .pitchDraft{margin:6px 0}
+#clientPath .cpDetails{margin-top:22px;border-block:1px solid var(--cp-rule);scroll-margin-top:12px}
+#clientPath .cpDetails>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;font-weight:bold;padding-block:12px;list-style:none}
+#clientPath .cpDetails>summary::-webkit-details-marker{display:none}
+#clientPath .cpDetails>summary:after{content:'＋';color:var(--cp-orange);margin-left:auto}
+#clientPath .cpDetails[open]>summary:after{content:'−'}
+#clientPath .cpRow,#clientPath .cpEntry{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:center;text-align:left;width:100%;color:inherit;letter-spacing:normal;border:0;border-top:1px solid var(--cp-rule);background:none;min-height:64px;border-radius:0;padding:12px 6px;font:15px/1.35 Arial;overflow-wrap:anywhere}
+#clientPath .cpRow span span,#clientPath .cpEntry small{display:block;color:var(--cp-muted);font:14px/1.4 Arial}
+#clientPath .cpCash,#clientPath .cpHours,#clientPath .cpEntry b{text-align:right}
+#clientPath .cpName .cpMeter{height:3px;margin-top:8px;max-width:23em;background:linear-gradient(to right,#ff8461,#ffca92) left / var(--share) 100% no-repeat,#ffffff12}
+#clientPath .cpRow[aria-pressed=true] strong,#clientPath .cpEntry b{color:#ffab89}
+#clientPath .cpCompareLead{color:#ffce89;padding:4px 0 14px}
+#clientPath .cpRecords{margin:22px 0 16px}
+#clientPath .cpRecords p{margin:6px 0 10px}
+#clientPath .cpEntry{grid-template-columns:1fr auto}
+#clientPath .cpEntry b{max-width:136px}
+@media (hover:hover) {
+  #clientPath :is(.cpRow,.cpEntry):hover{background:#ffffff08}
+  #clientPath :is(.cpAdd,.cpStart):hover{background:#ffab89;color:#141110}
+  #clientPath .cpAction:hover{text-decoration:underline}
+}
+@media(max-width:850px) {
+  #clientPath .cpLayout{grid-template-columns:1fr}
+  #clientPath .cpHead{margin-bottom:18px;gap:14px}
+  #clientPath .cpFilters{gap:7px;flex-wrap:nowrap;max-width:100%}
+  #clientPath .cpFilters select{padding-inline:7px;font-size:14px;min-width:0}
+  #clientPath .cpNext{padding-block:0}
+  #clientPath .cpRow{grid-template-columns:1fr 1fr;gap:6px}
+  #clientPath .cpName{grid-column:1/-1}
+  #clientPath .cpCash{text-align:left}
+  #clientPath .cpDetails>summary{font-size:15px}
+}
+@media(max-width:470px) {
+  #clientPath .cpPath span,#clientPath .cpPerf span{font-size:13px}
+  #clientPath .cpPerf{grid-template-columns:1.18fr 1fr .95fr;gap:4px}
+  #clientPath .cpPerf strong{font-size:16px}
+  #clientPath .cpPerf span{display:flex;align-items:flex-end;min-height:20px}
+  #clientPath .cpTools{gap:6px}
+  #clientPath .cpStart,#clientPath .cpAdd{padding-inline:12px;font-size:14px}
+  #clientPath .cpPath{grid-template-columns:1fr 1fr 1.15fr .85fr}
+  #clientPath .cpEntry{grid-template-columns:1fr minmax(0,auto)}
+  #clientPath .cpEntry b{max-width:100px}
+}
+@media(max-width:368px){#clientPath .cpPerf span{min-height:36px}}
+#guestEarnings .sampleJobs{font:16px/1.35 Arial;letter-spacing:normal;color:#faf8f4;border-top:1px solid #ffffff20;margin-top:25px;padding:0 var(--edge) 18px}
+#guestEarnings .sampleJobs summary{padding:18px 0;cursor:pointer;font-weight:bold}
+#guestEarnings .sampleFilters{display:flex;flex-wrap:wrap;gap:6px}
+#guestEarnings .sampleJobs button{font:600 14px/1.35 Arial;min-height:42px;border:0;background:#ffffff0b;color:inherit;padding:5px 12px;border-radius:20px;cursor:pointer}
+#guestEarnings .sampleFilters button[aria-pressed=true]{color:#111;background:#faf8f4}
+#guestEarnings .sampleJobs .sampleJob{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-radius:0;background:none;border-top:1px solid #ffffff17}
+#guestEarnings .sampleJob b{white-space:nowrap;color:#ffab89}
+#guestEarnings .sampleJob small{display:block;color:#bcbcc7;font-weight:400;font-size:13px;margin-top:4px}
+#guestEarnings .sampleRate{font:15px/1.4 Arial;color:#ffce89;margin:14px 0}
+#guestEarnings .sampleRate strong{display:block;font-size:18px;margin-top:3px}
+#clientPath .cpBid{margin:8px 0;color:#e4e0de;font-size:14px}
+#clientPath .cpBid select{width:auto;margin:0 6px;padding:0 4px;min-height:44px}
+#clientPath .cpBid output{display:inline-block;color:#ffce89;font-weight:bold}
+#clientPath .cpBid small{color:#bbbcc8;font:13px/1.4 Arial;margin:4px 0;text-transform:none;letter-spacing:normal}
+#clientPath .cpNext:has(.cpBid) .cpAction{margin-right:12px}
+#guestEarnings .sampleJobs button:focus-visible{outline:2px solid #ffab89}
+#guestEarnings .sampleJob:hover{color:#ffab89}

@@ -8,6 +8,7 @@
   const first=()=>day().slice(0,8)+'01'
   let chartState={}
   const paceStates=new Map()
+  let clientBook=RfClients.book(),clientUI={},jumpToClients=false
   const dateLabel=d=>new Date(d+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
   const el=(tag,cls='',text='')=>{
     const x=document.createElement(tag)
@@ -35,6 +36,14 @@
     return {...job,channel,url}
   }
   function pitchFor(p){
+    if(/лендинг|посадочн.{0,4} страниц/i.test(p.title)){
+      const school=/школ|курс|урок/i.test(p.title)
+      return ['Проверь первый экран и запись с телефона.',
+        'Здравствуйте! По задаче «'+p.title+'» предложил бы начать с одного экрана для телефона. '+
+        (school?'На нём можно показать, для кого занятия, как они проходят и как записаться на знакомство. ':'На нём можно показать предложение и одно понятное действие для посетителя. ')+
+        'Какие тексты и фото уже есть? Подскажите, куда должна приходить заявка и входит ли подключение формы в объём работ?',
+        './cases/college.html']
+    }
     if(/excel|таблиц|прайс/i.test(p.title)&&/провер|сравн|свер|бот/i.test(p.title))return [
       'Сверь две книги с одинаковым итогом и разными ценами.',
       'Здравствуйте! Сначала проверю, нет ли пустых и повторяющихся ключей. Сопоставлю строки по артикулу, даже если их переставили. Например, при общем итоге 4 150 ₽ одна цена может вырасти на 140 ₽, а другая снизиться на столько же. В отчёте отмечу лист, адреса ячеек, разницу и влияние на итог. Подозрительные формулы отделю от подтверждённых ошибок. Проверку проведу на копиях. Какие форматы книг нужно поддержать?',
@@ -52,7 +61,13 @@
     const edit=el('textarea')
     edit.setAttribute('aria-label','Черновик для '+p.title)
     edit.value=drafts.get(p.id)??pitchFor(p)[1];edit.rows=6;edit.maxLength=1800
-    edit.oninput=()=>drafts.set(p.id,edit.value)
+    edit.dataset.pitch=p.id
+    edit.oninput=()=>{
+      drafts.set(p.id,edit.value)
+      for(const field of area.querySelectorAll('textarea[data-pitch]')){
+        if(field!==edit&&field.dataset.pitch===p.id)field.value=edit.value
+      }
+    }
     const note=el('p','','Проверь требования и стоимость отклика. Отправка вручную на площадке.')
     const copy=button('Копировать текст','lifeBack',async()=>{
       if(!edit.value.trim()){note.textContent='Сначала напиши отклик.';return}
@@ -94,9 +109,11 @@
   }
   const active=()=>office&&!area.hidden&&!$('rfArchive').hidden&&!document.hidden
   const cryptoParams=iv=>({name:'AES-GCM',iv,additionalData:encoder.encode('reflection/goals/1')})
-  async function pack(rows){
+  async function pack(rows,clients){
     const iv=crypto.getRandomValues(new Uint8Array(12))
-    const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(rows)))
+    // Keep legacy notebooks untouched until time or attribution has actually been recorded.
+    const doc=clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
+    const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(doc)))
     let binary=''
     for(const v of iv)binary+=String.fromCharCode(v)
     for(const v of new Uint8Array(body))binary+=String.fromCharCode(v)
@@ -105,9 +122,11 @@
   async function unpack(payload){
     const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0))
     const plain=await crypto.subtle.decrypt(cryptoParams(bytes.slice(0,12)),await key,bytes.slice(12))
-    const rows=JSON.parse(new TextDecoder().decode(plain))
+    const doc=JSON.parse(new TextDecoder().decode(plain))
+    const {rows,clients}=Array.isArray(doc)?{rows:doc,clients:RfClients.book()}:doc
+    if(!Array.isArray(doc)&&doc.v!==2||!Array.isArray(clients?.logs)||!clients.marks)throw Error()
     if(!Array.isArray(rows)||!rows.every(g=>g&&types[g.kind]&&typeof g.name==='string'&&Array.isArray(g.steps)))throw Error()
-    return rows
+    return {rows,clients}
   }
   async function refresh(){
     if(!active()||reading||saving||area.querySelector('.pitchDraft[open],.goalInputs:focus-within'))return
@@ -117,10 +136,10 @@
       const data=await RfTV.send({life:'sync',rev})
       if(id!==epoch||rev!==oldRev||saving)return
       if(!Number.isSafeInteger(data.rev)||data.rev<rev)throw Error()
-      const next=data.rev===rev?goals:await unpack(data.payload)
+      const next=data.rev===rev?{rows:goals,clients:clientBook}:await unpack(data.payload)
       if(id!==epoch||rev!==oldRev||saving)return
       const changed=alertGoal!==(data.alert?.goal||'')||!ready||!!error||rev!==data.rev||income?.at!==data.income?.at
-      alertGoal=data.alert?.goal||'';goals=next;rev=data.rev;income=data.income;ready=true;error=''
+      alertGoal=data.alert?.goal||'';goals=next.rows;clientBook=next.clients;rev=data.rev;income=data.income;ready=true;error=''
       if(changed)render()
     }catch{
       if(id!==epoch||saving||rev!==oldRev)return
@@ -131,28 +150,30 @@
     const msg=dialog.open?$('lifeWarn'):$('lifeStatus')
     if(msg)msg.textContent=text
   }
-  async function commit(rows,nextId){
+  async function commit(rows,nextId,clients=clientBook,venue){
     if(!office||!ready||saving)return
     if(dialog.open&&editRev!==rev){
-      warn('Цели изменились на другом устройстве. Открой форму заново.');return
+      warn('Данные изменились на другом устройстве. Открой форму заново.');return
     }
     const id=epoch
     saving=true;warn('Сохраняю…')
     dialog.setAttribute('aria-busy','true')
     for(const f of dialog.querySelectorAll('fieldset'))f.disabled=true
     try{
-      const payload=await pack(rows)
+      const payload=await pack(rows,clients)
       if(id!==epoch)return
       const data=await RfTV.send({life:'sync',rev,payload,alert:rule(rows.find(g=>g.id===alertGoal))})
       if(id!==epoch)return
       if(data.rev!==rev+1)throw Error()
       alertGoal=data.alert?.goal||'';goals=rows;rev=data.rev;income=data.income;chooseGoal(nextId);error=''
+      clientBook=clients
+      if(venue)clientUI.src=venue
       dialog.close();render()
     }catch(e){
       if(id!==epoch)return
       const conflict=e.status===409
       if(conflict)editRev=-1
-      warn(conflict?'Есть изменения с другого устройства. Открой цель заново.':'Сохранение не подтверждено. Проверь связь и попробуй ещё раз.')
+      warn(conflict?'Есть изменения с другого устройства. Открой форму заново.':'Сохранение не подтверждено. Проверь связь и попробуй ещё раз.')
       if(conflict)setTimeout(refresh,0)
     }finally{
       if(id===epoch){
@@ -308,6 +329,18 @@
     }
     const sync=el('p','lifeSync',income?'Работа · '+new Date(income.at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Vladivostok'})+' · обновление каждые 2 мин':'Сверка оплат недоступна')
     const board=income?.board
+    if(income){
+      const offers=(income.feed?.items||[]).map(p=>offer(p,Date.now()/1000)).filter(Boolean)
+      const panel=RfClients.render({el,button,link,data:income.clients,diary:clientBook,ui:clientUI,
+        offers,today:day(),draftFor,form,warn,save:(next,venue)=>commit(goals,selectedId,next,venue)})
+      area.append(panel)
+      if(jumpToClients&&location.hash==='#work&clients'){
+        jumpToClients=false
+        requestAnimationFrame(()=>{
+          if(panel.isConnected&&!area.hidden)panel.scrollIntoView({block:'start',behavior:'instant'})
+        })
+      }
+    }
     if(board){
       const panel=el('div','workNext')
       const card=(name,hint,route,label)=>{
@@ -320,7 +353,7 @@
       const priority=['offer','meeting','exam','form','suggested','prepare']
       const action=priority.map(stage=>board.queue.find(r=>phase(r)===stage)).find(Boolean)
       const waiting=board.queue.filter(r=>['waiting','submitted'].includes(phase(r)))
-      const active=(income.pipeline||[]).filter(r=>r.state==='work').length
+      const active=income.clients?.records?.filter(r=>r[2]==='work').length??(income.pipeline||[]).filter(r=>r.state==='work').length
       const first=income.feed?.items?.filter(p=>offer(p,Date.now()/1000)&&!p.restricted&&p.cap>0)
         .sort((a,b)=>Number(b.starter)-Number(a.starter)||b.score-a.score||b.posted-a.posted)[0]
       const learn=first?pitchFor(first):['Сверь два прайса с одинаковым итогом.',null,'./price/#balance']
@@ -739,6 +772,7 @@
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
     chartState={}
+    clientBook=RfClients.book();clientUI={};jumpToClients=false
     paceStates.clear()
     drafts.clear()
     alertGoal=market='';openJobs=openReplies=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
@@ -747,6 +781,7 @@
   }
   function enter(){
     if(!active())return
+    jumpToClients=location.hash==='#work&clients'
     render();refresh()
   }
   addEventListener('rf-office',e=>{
