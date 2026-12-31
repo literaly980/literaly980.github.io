@@ -253,6 +253,10 @@ globalThis.RfManager=(()=>{
       ui.managerTab=mode
       list.replaceChildren()
       for(const b of filters.children)b.setAttribute('aria-pressed',String(b.value===mode))
+      if(ctx.verify&&(mode==='experiment'||mode==='sent')){
+        list.append(button('Сначала сверь похожие оплаты ↑','mgrReport',()=>document.getElementById('paymentReview')?.focus()))
+        return
+      }
       if(mode==='experiment'&&manager.test25){
         list.append(RfExperiment.panel(ctx,src,names,money))
         return

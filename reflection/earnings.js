@@ -36,6 +36,102 @@ window.RfEarnings=(()=>{
     card.append(scene,row)
     return card
   }
+  // Compare net cents by date AND payment type. Matching monthly totals can mask
+  // offsetting mistakes, and a real second instalment can have the same amount.
+  function reconcile(income,today,diary){
+    const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
+    const days=new Map(),groups=new Map(),known=new Set()
+    const row=(date,kind)=>{
+      const key=date+'|'+kind
+      if(!days.has(key))days.set(key,{date,kind,chart:0,net:0,entries:0})
+      return days.get(key)
+    }
+    let invalid=!Array.isArray(income.days)
+    if(!invalid)for(const d of income.days){
+      if(!Array.isArray(d)||!validDate(d[0])||![0,1].includes(d[1])||
+        !Number.isFinite(d[2])||!Number.isSafeInteger(Math.round(d[2]*100))||
+        (d.length>3&&(!Number.isSafeInteger(d[3])||d[3]<0))){invalid=true;continue}
+      if(d[0]>today)continue
+      const a=row(d[0],d[1])
+      if(a.hasChart)invalid=true
+      a.hasChart=true;a.chart=Math.round(d[2]*100);a.count=d[3]
+    }
+    const c=income.clients
+    const available=c?.v===1&&Array.isArray(c.records)&&Array.isArray(c.events)
+    let badRecords=false
+    if(available)for(const r of c.records){
+      if(!Array.isArray(r)||r.length<6||typeof r[0]!=='string'||!r[0]||known.has(r[0])||
+         !validDate(r[3])||typeof r[1]!=='string'||typeof r[2]!=='string'||!Number.isSafeInteger(r[4])){
+        badRecords=true;continue
+      }
+      const [id,base,stage,date,net]=r
+      known.add(id)
+      if(date>today||!['paid','receipt'].includes(stage))continue
+      const a=row(date,stage==='paid'?0:1)
+      a.entries++;a.net+=net
+      const src=diary.marks[id]?.src||base
+      const key=JSON.stringify([date,src,net])
+      if(!groups.has(key))groups.set(key,{date,src,net,items:[]})
+      groups.get(key).items.push({id,stage})
+    }
+    const differences=available&&!badRecords?[...days.values()].filter(a=>
+      !a.hasChart||a.chart!==a.net||(a.count!==undefined&&a.count!==a.entries)||!a.entries
+    ).sort((a,b)=>b.date.localeCompare(a.date)):[]
+    const pairs=[...groups.values()].filter(g=>g.items.length>1).map(g=>{
+      g.items.sort((a,b)=>a.id.localeCompare(b.id))
+      const key=JSON.stringify([g.date,g.src,g.net,g.items])
+      return {...g,key,accepted:Array.isArray(diary.distinct)&&diary.distinct.includes(key)}
+    })
+    const pending=pairs.filter(g=>!g.accepted)
+    const blocked=invalid||badRecords||!!differences.length||!!pending.length
+    return {invalid,badRecords,available,blocked,differences,pairs,pending}
+  }
+  function review(check,{link,save,names}){
+    const box=node('section','earnReview')
+    box.id='paymentReview';box.tabIndex=-1
+    box.setAttribute('aria-label','Сверка поступлений')
+    const date=d=>d.split('-').reverse().join('.')
+    const income=link('Открыть учёт','income')
+    if(check.blocked){
+      const heading=check.pending.length?'Проверь похожие оплаты':'Итоги требуют сверки'
+      box.append(node('h3','',heading),node('p','','Итог за месяц и прогноз по цели скрыты до сверки. Все записи в учёте сохранены.'))
+    }
+    if(check.invalid||check.badRecords)box.append(node('p','','Выгрузка неполная или содержит повреждённые строки. Проверь исходные записи и обнови страницу.'))
+    if(!check.available)box.append(node('p','','Нет детализации платежей. Сверить график с учётом пока нельзя.'))
+    if(check.differences.length){
+      const list=node('details','earnMismatch');list.open=true
+      list.append(node('summary','', 'Расхождения по дням · '+check.differences.length))
+      for(const d of check.differences){
+        const row=node('div','earnDiff')
+        row.append(node('strong','',date(d.date)+' · '+(d.kind?'Биржи':'Заказы')))
+        const amount=(sum,n)=>rub(sum)+(n==null?'':' · записей '+n)
+        row.append(node('span','','В учёте — '+(d.entries?amount(d.net,d.entries):'нет записи')),
+          node('span','','На графике — '+(d.hasChart?amount(d.chart,d.count):'нет записи')))
+        list.append(row)
+      }
+      box.append(list)
+    }
+    for(const g of check.pairs){
+      const pair=node('details','earnPair')
+      pair.open=!g.accepted
+      const label=(names[g.src]||'Другое')+' · '+date(g.date)+' · '+g.items.length+' × '+rub(g.net)
+      pair.append(node('summary','',(g.accepted?'Проверено · ':'')+label))
+      for(const item of g.items){
+        const ref=item.stage==='paid'?'Заказ №'+item.id.slice(1):'Перевод · '+item.id.slice(-8)
+        const row=node('div','earnReceipt')
+        row.append(node('span','',ref),node('strong','',rub(g.net)))
+        pair.append(row)
+      }
+      pair.append(node('p','',g.accepted?'Платежи учтены отдельно. Можно вернуть их на сверку.':'Суммы после расходов. Если это разные платежи, например два аванса, подтверди их. Повторную запись исправь в учёте. Отменить подтверждение можно в графике за месяц.'))
+      const confirm=node('button','earnConfirm',g.accepted?'Проверить заново':'Это разные оплаты')
+      confirm.type='button'
+      confirm.onclick=()=>save(check.pairs.filter(p=>p===g?!g.accepted:p.accepted).map(p=>p.key))
+      pair.append(confirm)
+      box.append(pair)
+    }
+    box.append(income)
+    return box
+  }
   function personal(days,until,state,goal){
     const now=until.slice(0,7)
     const ledger=days.filter(([date,,amount])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=until&&Number.isFinite(amount))
@@ -201,5 +297,5 @@ window.RfEarnings=(()=>{
     draw()
     return card
   }
-  return {locked,personal}
+  return {locked,personal,reconcile,review}
 })()

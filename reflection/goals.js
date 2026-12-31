@@ -116,7 +116,7 @@
   async function pack(rows,clients){
     const iv=crypto.getRandomValues(new Uint8Array(12))
     // Keep legacy notebooks untouched until time or attribution has actually been recorded.
-    const doc=Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
+    const doc=clients.distinct?.length||Object.keys(clients.estimates||{}).length||Object.keys(clients.pitches||{}).length||clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
     const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(doc)))
     let binary=''
     for(const v of iv)binary+=String.fromCharCode(v)
@@ -188,8 +188,9 @@
       }
     }
   }
+  let review
   function total(start,source){
-    if(!income)return null
+    if(!income||review?.blocked)return null
     return income.days.reduce((n,[d,i,sum])=>n+(d>=start&&d<=day()&&(!source||source===i+1)?cents(sum):0),0)/100
   }
   function render(){
@@ -211,8 +212,14 @@
       area.append(head,el('p','lifeMeta','Личные данные скрыты на этом экране.'))
       return
     }
+    if(income&&(!Number.isFinite(income.at)||Date.now()/1000-income.at>360))income=null
+    review=ready&&income?RfEarnings.reconcile(income,day(),clientBook):null
+    const usable=ready&&income&&!review?.blocked
+    const audit=review&&(review.blocked||review.pairs.length||!review.available&&income.days?.length)
+      ?RfEarnings.review(review,{link,names:RfClients.names,save:distinct=>commit(goals,selectedId,{...clientBook,distinct})}):null
+    if(review?.blocked)area.append(audit)
     let graph
-    if(ready&&income){
+    if(usable){
       graph=el('div','monthGraph')
       graph.id='monthGraph'
       graph.hidden=!chartState.open
@@ -226,12 +233,13 @@
         const preview=el('a','guestView','Как видят гости ↗')
         preview.href='#earnings'
         graph.append(RfEarnings.personal(income.days,day(),chartState,goal),preview)
+        if(audit)graph.prepend(audit)
       }
       if(chartState.open)openGraph()
       toggle.setAttribute('aria-controls',graph.id)
       toggle.setAttribute('aria-expanded',String(!!chartState.open))
       head.append(toggle)
-    }else if(ready&&goal)head.append(el('div','monthNet','За месяц · Нет данных'))
+    }else if(ready&&goal)head.append(el('div','monthNet',review?.blocked?'За месяц · Сверка':'За месяц · Нет данных'))
     if(ready&&goals.length)head.append(button('＋ Цель','lifeNew',()=>editor()))
     area.append(head)
     if(ready&&income){
@@ -267,12 +275,12 @@
       nav.scrollLeft=Math.max(0,b.offsetLeft-nav.offsetLeft-8)
     }
     const wrap=el('div','lifeWrap'),hero=el('div','lifeHero'),side=el('div','lifeSteps')
-    const trend=RfTrajectory.measure(goal,income?.days,day())
+    const trend=RfTrajectory.measure(goal,usable?income.days:undefined,day())
     for(const id of paceStates.keys())if(!goals.some(g=>g.id===id))paceStates.delete(id)
     let summary
     if(!goal){
-      hero.append(el('small','','Заработано за месяц'),el('strong','lifeValue',income?rub(total(first(),0)):'Нет данных'),
-        el('p','lifeMeta',income?'С '+dateLabel(first())+' · после расходов':'Поступления временно недоступны'))
+      hero.append(el('small','','Заработано за месяц'),el('strong','lifeValue',usable?rub(total(first(),0)):review?.blocked?'Сверка':'Нет данных'),
+        el('p','lifeMeta',usable?'С '+dateLabel(first())+' · после расходов':review?.blocked?'Проверь поступления в начале раздела':'Поступления временно недоступны'))
       const routes=el('div','lifeRoutes')
       routes.append(link('К доходам','income'),link('Вакансии','vacancies'))
       hero.append(routes)
@@ -317,7 +325,7 @@
       const routes=el('div','lifeRoutes')
       if(g.kind===1||g.kind===2&&g.target)routes.append(button('＋ Отложить','lifeNew',()=>deposit(g)))
       if(g.kind!==2)routes.append(link('К доходам','income'),link('Вакансии','vacancies'))
-      if(g.kind===0)hero.append(el('p','lifeMeta',income?sources[g.source]+' с '+dateLabel(g.start)+' · после расходов':'Поступления временно недоступны'))
+      if(g.kind===0)hero.append(el('p','lifeMeta',usable?sources[g.source]+' с '+dateLabel(g.start)+' · после расходов':review?.blocked?'Проверь поступления в начале раздела':'Поступления временно недоступны'))
       if(g.kind===1)hero.append(el('p','lifeMeta','Отложено вручную'))
       if(g.kind===2&&g.target)hero.append(el('p','lifeMeta','Отложено '+rub(g.saved)+' из '+rub(g.target)))
       if(g.target){
@@ -375,7 +383,7 @@
     const board=income?.board
     if(income){
       const offers=(income.feed?.items||[]).map(p=>offer(p,Date.now()/1000)).filter(Boolean)
-      const panel=RfClients.render({el,button,link,board,data:income.clients,manager:income.manager,checks:income.feed?.checks,diary:clientBook,ui:clientUI,
+      const panel=RfClients.render({el,button,link,board,data:review.available&&!review.badRecords?income.clients:null,verify:review.pending.length>0,manager:income.manager,checks:income.feed?.checks,diary:clientBook,ui:clientUI,
         offers,today:day(),draftFor,form,warn,save:(next,venue)=>commit(goals,selectedId,next,venue)})
       area.append(panel)
       if(jumpToClients&&['#work&clients','#work&manager','#work&experiment'].includes(location.hash)){
@@ -784,6 +792,7 @@
   dialog.oncancel=e=>{if(saving)e.preventDefault()}
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
+    review=null
     chartState={}
     clientBook=RfClients.book();clientUI={};jumpToClients=false;discreet=false
     paceStates.clear()

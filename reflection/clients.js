@@ -96,7 +96,8 @@ globalThis.RfClients=(()=>{
       box.append(el('h3','','Путь к первому клиенту'),el('p','','Сводка временно недоступна. Данные обновятся при следующей проверке.'))
       return box
     }
-    const model=summarise(data,diary,today,ui.span||0,offers)
+    const source=ctx.verify?{...data,records:data.records.filter(r=>!['paid','receipt'].includes(r[2]))}:data
+    const model=summarise(source,diary,today,ui.span||0,offers)
     const {rows,all,order}=model
     const src=ui.src||''
     const a=src?rows[src]||slot():all
@@ -326,7 +327,10 @@ globalThis.RfClients=(()=>{
       }
       right.append(list)
     }
-    layout.append(left,right);box.append(layout)
+    layout.append(left,right)
+    if(ctx.verify){
+      box.append(button('Сверить похожие оплаты ↑','cpAction',()=>document.getElementById('paymentReview')?.focus()),tools)
+    }else box.append(layout)
     if(ctx.manager)box.append(RfManager.render(ctx,src,model,names,money))
 
     details.open=!!ui.details
@@ -407,7 +411,7 @@ globalThis.RfClients=(()=>{
     if(!items.length)records.append(el('p','cpCaption','Записей за период пока нет.'))
     records.append(el('p','cpCaption','Ставка равна чистому доходу за период, делённому на всё учтённое время. Время из карточки относится ко дню оплаты или последнего изменения. Переводы учитываются как отдельные поступления. Не вноси одну оплату дважды.'),manage())
     details.append(records)
-    box.append(details)
+    if(!ctx.verify)box.append(details)
     return box
   }
   function tick(node){
@@ -417,5 +421,5 @@ globalThis.RfClients=(()=>{
   if(typeof document!=='undefined')setInterval(()=>{
     if(!document.hidden){const node=document.querySelector('#clientPath .cpClock');if(node)tick(node)}
   },1000)
-  return {book,summarise,render,splitTimer,comparePlan}
+  return {book,summarise,render,splitTimer,comparePlan,names}
 })()

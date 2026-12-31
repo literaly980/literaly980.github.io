@@ -110,3 +110,22 @@
   .earnReadout strong{font-size:17px}
   .earnScene .earnPeriod{font-size:13px}
 }
+
+/* Shown only inside the private report, when records need attention. */
+#lifeGoals .earnReview{box-sizing:border-box;min-width:0;margin:0 0 22px;padding:clamp(16px,2.1vw,28px);background:linear-gradient(112deg,#302126,#191820 70%);border:1px solid #ffab8144;border-radius:20px;font:400 16px/1.45 Arial,sans-serif;overflow-wrap:anywhere;scroll-margin-top:24px}
+#lifeGoals .earnReview h3{margin:0;color:#ffbb98;font:700 clamp(22px,2.1vw,30px)/1.16 Arial;letter-spacing:-.04em}
+#lifeGoals .earnReview p{margin:7px 0 13px;color:#ded6d8}
+.earnReview details{padding:0 0 6px;border-top:1px solid #ffffff20}
+.earnReview summary{font-weight:bold;cursor:pointer;padding:13px 0}
+.earnReview summary::marker{color:#ff9979}
+.earnReceipt,.earnDiff{display:grid;align-items:baseline;gap:7px 20px;grid-template-columns:1fr auto;padding:10px 0;border-top:1px dashed #ffffff1f;font-variant-numeric:tabular-nums}
+.earnDiff{grid-template-columns:1fr 1fr 1fr}
+.earnDiff span{color:#e2dce2}
+#lifeGoals .earnConfirm{display:inline-flex;align-items:center;min-height:44px;background:#fff2e4;color:#221919;font:700 15px/1.3 Arial;border:0;border-radius:14px;padding:9px 16px;cursor:pointer}
+#lifeGoals .earnConfirm:hover{background:#ffb392}
+.earnReview .lifeRoute{margin-top:8px}
+.earnReview :focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:840px){
+  .earnDiff{grid-template-columns:1fr;gap:3px}
+  .earnReceipt{font-size:15px;column-gap:8px}
+}
