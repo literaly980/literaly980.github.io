@@ -29,19 +29,20 @@
  }
  if(!document.getElementById('goWork'))return
  let req,confirmed
- function hide(){
+ function hide(pending=false){
   req?.abort()
-  window.dispatchEvent(new CustomEvent('rf-office',{detail:null}))
+  window.dispatchEvent(new CustomEvent('rf-office',{detail:pending===true?{pending:true}:null}))
   confirmed=null
 
  }
  async function verify(){
   req?.abort()
+  let control
   try{
    const hex=localStorage.getItem(owner)
    if(!/^[a-f0-9]{64}$/.test(hex||''))return hide()
-   if(confirmed!==hex)hide()
-   const control=req=new AbortController()
+   if(confirmed!==hex)hide(true)
+   control=req=new AbortController()
    const bytes=Uint8Array.from(hex.match(/../g),v=>parseInt(v,16))
    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
    if(control.signal.aborted)return
@@ -53,10 +54,11 @@
     if(!res.ok){if(!control.signal.aborted)hide();return}
     ;({office,workThread}=await res.json())
    }finally{clearTimeout(timer)}
-   if(control.signal.aborted||hex!==localStorage.getItem(owner)||!/^https:\/\/khpet27\.ru\/workspace-[a-z0-9]+\/$/.test(office))return
+   if(control.signal.aborted||hex!==localStorage.getItem(owner))return
+   if(!/^https:\/\/khpet27\.ru\/workspace-[a-z0-9]+\/$/.test(office))return hide()
    confirmed=hex
    window.dispatchEvent(new CustomEvent('rf-office',{detail:{office,workThread}}))
-  }catch{}
+  }catch{if(control===req&&!confirmed)hide()}
  }
  window.addEventListener('storage',e=>{if(!e.key||e.key===owner)verify()})
  window.addEventListener('pagehide',hide)

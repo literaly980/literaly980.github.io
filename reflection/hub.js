@@ -2,6 +2,8 @@
 ;(() => {
   const box=$('hubResults'), field=$('find'), work=$('workTabs'), ratings=$('hubRates')
   const goWork=$('goWork'), login=$('hubLogin')
+  const sample=$('guestEarnings')
+  let verifying=!!localStorage.getItem(ownerKey)
   const narrow=matchMedia('(max-width: 470px)')
   function searchHint(){
     field.placeholder=narrow.matches?'Сериал, игра, трек…':office?'Фильм, сериал, игра, трек или работа':'Фильм, сериал, игра, трек или раздел'
@@ -33,8 +35,10 @@
     $('hubConnect').showModal()
   }
   login.onclick=connect
+  $('workLogin').onclick=connect
   $('closeLogin').onclick=()=>$('hubConnect').close()
   function workState(e){
+    verifying=!!e.detail?.pending
     const next=e.detail?.office||''
     if(office===next&&next)return
     office=next
@@ -66,7 +70,7 @@
       RfPortals.work(work,workRows,link)
     }
     if(!box.hidden){suggest();loadCatalog()}
-    if(['#work','#goals'].includes(location.hash)||root.dataset.view==='work')showView()
+    if(['#work','#goals','#earnings'].includes(location.hash)||root.dataset.view==='work')showView()
   }
   window.addEventListener('rf-office',workState)
   function clearSearch(resetSort=true){
@@ -119,9 +123,9 @@
   }
   function showView(){
     const hash=location.hash.slice(1).split('&')[0]
-    const gate=!hash&&!new URLSearchParams(location.search).has('show')||!office&&['work','goals'].includes(hash)
+    const gate=!hash&&!new URLSearchParams(location.search).has('show')
     root.toggleAttribute('data-gate',gate)
-    const section=hash==='goals'&&office?'work':Object.hasOwn(views,hash)&&!(hash==='work'&&!office)?hash:'library'
+    const section=['goals','earnings'].includes(hash)?'work':Object.hasOwn(views,hash)?hash:'library'
     if(clip.open)clip.close()
     bio(false)
     pick(tiles.find(tile=>tile.dataset.go===section))
@@ -130,10 +134,26 @@
       if(btn.dataset.go===section)btn.setAttribute('aria-current','page')
       else btn.removeAttribute('aria-current')
     }
-    work.hidden=section!=='work'
+    const workPage=section==='work', preview=hash==='earnings'
+    work.hidden=!workPage||!office||preview
     $('lifeGoals').hidden=work.hidden
-    goWork.setAttribute('aria-pressed',String(!work.hidden))
-    $('toMedia').setAttribute('aria-pressed',String(work.hidden))
+    goWork.hidden=!office&&!workPage
+    goWork.textContent=preview&&office?'Моя работа':'Работа'
+    goWork.setAttribute('aria-pressed',String(workPage&&!(office&&preview)))
+    $('toMedia').setAttribute('aria-pressed',String(!workPage))
+    $('workLogin').hidden=!workPage||!!office||verifying
+    sample.hidden=!workPage||!work.hidden
+    const mode=sample.hidden?'':verifying&&!preview?'pending':'sample'
+    if(sample.dataset.mode!==mode){
+      sample.dataset.mode=mode
+      sample.replaceChildren()
+      if(mode==='pending'){
+        const status=document.createElement('p')
+        status.setAttribute('role','status')
+        status.textContent='Открываю работу…'
+        sample.append(status)
+      }else if(mode==='sample')sample.append(RfEarnings.example())
+    }
 
     ratings.hidden=section!=='ratings'
     $('hubVideo').hidden=section!=='video'
@@ -147,7 +167,6 @@
     draw()
   }
   function go(where){
-    if(['work','goals'].includes(where)&&!office)return
     clearSearch(false)
     if(where==='ratings')rateKind='all'
     const url=new URL('./larp.html',location.href)
@@ -159,16 +178,7 @@
   }
   bar.querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
   $('chooseMedia').onclick=()=>go('library')
-  $('chooseWork').onclick=()=>{
-    if(office)go('work')
-    else if(localStorage.getItem(ownerKey)){
-      history.pushState({},'','#work')
-      showView()
-      setTimeout(()=>{
-        if(!office&&location.hash==='#work'&&!$('hubConnect').open)connect()
-      },1400)
-    }else connect()
-  }
+  $('chooseWork').onclick=()=>go('work')
   goWork.onclick=()=>go('work')
   $('toMedia').onclick=()=>go('library')
   const homeTab=root.querySelector('nav [data-section=archive]')
@@ -355,7 +365,10 @@
       add('Музыка','Подборки','./music.html','треки песни слушать волна')
       if(office)add('Сохранённая музыка','Избранное','./music.html#saved','плейлист')
       if(office)add('Работа и заработок','Панель',()=>go('work'),'поиск работы')
-      else add('Войти','Для владельца',connect,'подключить синхронизация работа поиск работы заработок личный кабинет вакансии отклики переписка стажировки резюме доход kwork lolz')
+      else{
+        add('Работа','Пример заработка',()=>go('work'),'график заработок зарплата за месяц доход выплаты')
+        add('Войти','Для владельца',connect,'подключить синхронизация поиск работы личный кабинет вакансии отклики переписка стажировки резюме kwork lolz')
+      }
       for(const x of workRows)add(x.name,'Работа ↗',x.url,x.terms)
       for(const r of [...guestTitles,...list]){
         const type=['Фильм','Сериал','Игра'][r.kind]
@@ -437,13 +450,19 @@
     }
     if(root.dataset.view==='library'||root.dataset.view!=='work'&&bar.contains(e.target))tileKeys(e)
     else if(root.dataset.view==='work'&&work.contains(e.target))RfPortals.workKeys(work,e)
+    if(e.key==='Escape'&&root.dataset.view==='work'&&!e.defaultPrevented&&!e.target.closest('textarea,input:not([type=range]),select,[contenteditable]')){
+      e.preventDefault()
+      if(location.hash==='#earnings'&&office){go('work');goWork.focus()}
+      else{go('home');$('chooseWork').focus({preventScroll:true});window.scrollTo(0,0)}
+      return
+    }
     if(e.key==='Escape'&&!e.target.closest('input,textarea,select,[contenteditable],#hubSearch')&&!e.defaultPrevented){
       if(root.dataset.view!=='library'){
         e.preventDefault();go('library');selectedTile().focus()
       }else if(!$('about').hidden){bio(false);$('bioToggle').focus()}
       return
     }
-    if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();field.focus();return}
+    if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();if(root.dataset.view==='work')go('library');field.focus();return}
     if(!e.target.closest('#hubSearch'))return
     if(e.key==='Escape'){e.preventDefault();clearSearch(false);draw();return}
     if(e.key==='Enter'&&e.target===field){e.preventDefault();if(!box.hidden)box.querySelector('button,a')?.click();else jump($('libraryTop'))}
@@ -464,9 +483,8 @@
     try{air=(await publicRadio('air')).live}catch{air=null}finally{busy=false}
     covers.radio(air)
   }
-  workState({detail:null})
+  workState({detail:{pending:verifying}})
   showView()
-  if(['#work','#goals'].includes(location.hash)&&!localStorage.getItem(ownerKey))connect()
   now();setInterval(now,10000)
   addEventListener('online',now)
   addEventListener('offline',()=>covers.radio(null))

@@ -1,0 +1,112 @@
+/* The summit on the goal card continues into the monthly statement. */
+#guestEarnings[hidden],.monthGraph[hidden],#directions [hidden]{display:none!important}
+#directions #workLogin{margin-left:auto;color:#e3dee1;font-size:15px;letter-spacing:-.02em;min-height:44px;padding:8px 0}
+#directions #workLogin:hover,.monthGraph .guestView:hover{color:#ff8268}
+#guestEarnings,.monthGraph{margin:0 auto 30px}
+#lifeGoals .lifeHead button.monthNet{
+  padding:0 6px 0 0;background:none;color:#f9f7f4;min-height:44px;border:none;border-radius:4px;
+  display:inline-flex;flex-wrap:wrap;align-items:center;text-align:left;gap:8px
+}
+#lifeGoals .lifeHead button.monthNet:after{
+  content:"";width:8px;height:8px;border:solid #ff7356;border-width:0 2px 2px 0;
+  transform:rotate(45deg);margin:0 0 4px 3px
+}
+#lifeGoals .lifeHead button.monthNet[aria-expanded=true]:after{transform:rotate(225deg);margin:5px 0 0 3px}
+.monthGraph .guestView{display:inline-flex;align-items:center;font:bold 15px Arial;color:#c5c2ca;min-height:44px}
+.earnChart{
+  --edge:clamp(22px,4.2vw,58px);--ink:#ff7454;
+  position:relative;isolation:isolate;border-radius:clamp(19px,2.1vw,32px);overflow:hidden;
+  background:#13121c;color:#faf8f6;font:16px/1.3 Arial,sans-serif;
+  box-shadow:0 22px 65px -36px #000b
+}
+.earnChart:after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid #fff2;pointer-events:none}
+.earnScene{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;
+  padding:clamp(32px,3.8vw,52px) var(--edge) clamp(22px,2.5vw,36px);
+  background:linear-gradient(112deg,#231927,#382231 55%,#c14b37)
+}
+.earnScene:before,.earnScene:after{content:'';position:absolute;inset:0;z-index:-1}
+.earnScene:before{background:url(./summit.svg) right 34%/max(64%,410px) auto no-repeat;mask-image:linear-gradient(90deg,transparent 38%,#000 68%)}
+.earnScene:after{background:linear-gradient(0deg,#13121c 0%,#13121ca8 17%,transparent 54%),linear-gradient(105deg,#13121c95,#25162722 52%,transparent 74%)}
+.earnScene .earnLabel,.earnScene .earnPeriod,.earnChart .earnEmpty{
+  font:500 clamp(15px,1.35vw,19px)/1.32 Arial,sans-serif;letter-spacing:-.02em;margin:0;color:#e0d9df
+}
+.earnScene .earnLabel{font-weight:bold;font-size:clamp(14px,1.15vw,17px);color:#ffc7b6}
+.earnScene .earnLabel:before{content:'';display:inline-block;width:8px;height:8px;background:var(--ink);border-radius:50%;margin:0 9px 2px 0}
+#rfArchive .earnChart .earnTotal{
+  margin:12px 0 7px;font:700 clamp(56px,7vw,98px)/1.02 Arial,sans-serif;letter-spacing:-.067em;
+  overflow-wrap:anywhere;color:#fffaf4;font-variant-numeric:tabular-nums
+}
+.earnChart .earnEmpty{padding:0 var(--edge) 34px}
+.earnFilters{display:flex;align-items:center;gap:8px;margin:0 var(--edge) 20px}
+#lifeGoals .earnFilters select{
+  min-width:0;max-width:100%;width:auto;min-height:44px;margin:0;
+  border:1px solid #fff3;border-radius:12px;background:#1f1e28;color:#f5f3f9;
+  padding:0 12px;font:15px Arial,sans-serif;cursor:pointer;color-scheme:dark
+}
+.earnChart .earnTools,.earnModes,.earnReadout{display:flex;align-items:center}
+.earnChart .earnTools{justify-content:space-between;gap:12px;margin:2px var(--edge) 0}
+.earnModes{gap:2px;background:#08080d99;border:1px solid #ffffff1f;border-radius:100px;padding:4px}
+#rfArchive .earnChart .earnModes button{
+  border:0;background:none;font:bold 15px Arial;letter-spacing:-.02em;min-height:42px;padding:0 20px;
+  color:#c1becb;border-radius:40px;white-space:nowrap;touch-action:manipulation
+}
+#rfArchive .earnChart .earnModes button:hover{color:white;background:#ffffff0f}
+#rfArchive .earnChart .earnModes button[aria-pressed=true]{color:#111016;background:#faf6f0}
+.earnReadout{gap:14px;font-size:16px;color:#c4c0ce;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.earnReadout strong{font-size:clamp(20px,1.9vw,28px);color:#faf8f6}
+.earnPlot{position:relative;margin:35px calc(var(--edge) + 10px) 57px calc(var(--edge) + 75px);height:clamp(160px,24vh,300px)}
+.earnCanvas,.earnPlot svg,.earnPlot input.earnSlider{position:absolute;inset:0;height:100%;width:100%;overflow:visible}
+.earnCanvas{font:14px Arial,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.earnGrid,.earnDay,.earnGrid span,.earnBar,.earnCursor,.earnDot{position:absolute}
+.earnGrid{height:1px;width:100%;background:#ffffff17}
+.earnGrid.zeroLine{background:#ffffff32}
+.earnGrid span{right:calc(100% + 17px);transform:translateY(-50%);white-space:nowrap;color:#b9b6c3}
+.earnDay{transform:translate(-50%,17px);color:#b9b6c3}
+.earnFill{fill:#ff60422b;mask-image:linear-gradient(#000,#0001)}
+.earnStroke{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.earnBar{transform:translateX(-50%);max-width:29px;min-height:2px;border-radius:4px 4px 1px 1px;background:linear-gradient(#ff8765,#e84932)}
+.earnBar.negative{background:#b3a5db;border-radius:1px 1px 4px 4px}
+.earnBar.isCurrent{background:#ffdfcd}
+.earnCursor{height:100%;border-left:1px dashed #ffdac692}
+.earnDot{width:13px;height:13px;border:3px solid #fff7eb;border-radius:50%;background:#fa5238;box-shadow:0 0 0 6px #ff67482b;transform:translate(-50%,-50%)}
+.earnPlot input.earnSlider{
+  appearance:none;border:none;background:transparent;box-shadow:none;padding:0;margin:0;border-radius:2px;cursor:crosshair;
+  touch-action:pan-y;opacity:0;min-height:0
+}
+.earnSlider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+.earnSlider::-moz-range-thumb{width:1px;height:1px;border:0}
+.earnPlot:has(:focus-visible){outline:2px solid #ff8a70;outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+  .earnCanvas svg{animation:earnReveal .52s cubic-bezier(.15,.55,.3,1)}
+  @keyframes earnReveal{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px)}}
+}
+@media(max-width:600px){
+  #rfArchive[data-view=work] #directions{margin-top:5px}
+  .earnChart{--edge:18px}
+  .earnScene{padding-top:23px;padding-bottom:57px}
+  .earnScene:before{background-size:auto 82%;background-position:right bottom;mask-image:linear-gradient(0deg,#000 58%,transparent 82%)}
+  .earnScene:after{background:linear-gradient(0deg,#13121c 0%,transparent 32%),linear-gradient(103deg,#1b1524 4%,#1b1426c7 38%,transparent 76%),linear-gradient(#321b28 0%,transparent 63%)}
+  #rfArchive .earnChart .earnTotal{font-size:clamp(42px,12.6vw,65px);margin:16px 0 6px}
+  .earnScene .earnPeriod{font-size:14px;color:#fff5ee}
+  #lifeGoals .earnFilters select{padding-inline:6px;font-size:14px;flex:auto}
+  .earnChart .earnTools{align-items:center;gap:7px}
+  .earnModes{padding:3px}
+  #rfArchive .earnChart .earnModes button{font-size:14px;padding:0 13px;min-height:40px}
+  .earnReadout{flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;text-align:right}
+  .earnReadout strong{font-size:19px;overflow-wrap:anywhere}
+  .earnPlot{margin:30px calc(var(--edge) + 6px) 49px calc(var(--edge) + 54px);height:clamp(165px,26svh,260px)}
+  .earnCanvas{font-size:12px}
+  .earnGrid span{right:calc(100% + 11px)}
+  .earnStroke{stroke-width:2.7}
+  .earnDot{width:11px;height:11px;border-width:2px}
+  .earnBar{border-radius:2px 2px 0 0}
+}
+@media(max-width:370px){
+  #rfArchive #directions{gap:16px}
+  #rfArchive #directions :is(#goWork,#toMedia){font-size:19px}
+  .earnChart{--edge:14px}
+  #rfArchive .earnChart .earnModes button{padding:0 9px;font-size:13px}
+  .earnReadout strong{font-size:17px}
+  .earnScene .earnPeriod{font-size:13px}
+}

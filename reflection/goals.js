@@ -6,6 +6,7 @@
   const rub=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
   const day=()=>new Date(Date.now()+36000000).toISOString().slice(0,10)
   const first=()=>day().slice(0,8)+'01'
+  let chartState={}
   const dateLabel=d=>new Date(d+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
   const el=(tag,cls='',text='')=>{
     const x=document.createElement(tag)
@@ -169,9 +170,30 @@
     const goal=goals.find(g=>g.id===selectedId)||goals[0]
     const head=el('div','lifeHead')
     head.append(el('h2','','Работа'))
-    if(ready&&goal)head.append(el('div','monthNet','За месяц · '+(income?rub(total(first(),0)):'Нет данных')))
+    let graph
+    if(ready&&income){
+      graph=el('div','monthGraph')
+      graph.id='monthGraph'
+      graph.hidden=!chartState.open
+      const toggle=button(goal?'За месяц · '+rub(total(first(),0)):'График за месяц','monthNet',()=>{
+        chartState.open=graph.hidden
+        graph.hidden=!chartState.open
+        toggle.setAttribute('aria-expanded',String(chartState.open))
+        if(chartState.open&&!graph.childElementCount)openGraph()
+      })
+      const openGraph=()=>{
+        const preview=el('a','guestView','Как видят гости ↗')
+        preview.href='#earnings'
+        graph.append(RfEarnings.personal(income.days,day(),chartState),preview)
+      }
+      if(chartState.open)openGraph()
+      toggle.setAttribute('aria-controls',graph.id)
+      toggle.setAttribute('aria-expanded',String(!!chartState.open))
+      head.append(toggle)
+    }else if(ready&&goal)head.append(el('div','monthNet','За месяц · Нет данных'))
     if(ready&&goals.length)head.append(button('＋ Цель','lifeNew',()=>editor()))
     area.append(head)
+    if(graph)area.append(graph)
     const msg=el('div','lifeStatus',error||(!ready?'Загружаю цели…':''))
     msg.id='lifeStatus';msg.setAttribute('role','status')
     if(error)msg.append(button('Повторить','lifeBack',refresh))
@@ -641,6 +663,7 @@
   dialog.oncancel=e=>{if(saving)e.preventDefault()}
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
+    chartState={}
     drafts.clear()
     alertGoal=market='';openJobs=openReplies=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
     office=error=selectedId='';goals=[]
@@ -663,7 +686,7 @@
   })
   addEventListener('pagehide',reset)
   addEventListener('storage',e=>{if(!e.key||e.key==='rfOwner2')reset()})
-  for(const name of ['rfhub','popstate','rfpage'])addEventListener(name,enter)
+  for(const name of ['rfhub','popstate','rfpage','hashchange'])addEventListener(name,enter)
   addEventListener('online',refresh)
   document.addEventListener('visibilitychange',refresh)
   setInterval(refresh,30000)
