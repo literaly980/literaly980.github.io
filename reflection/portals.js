@@ -87,7 +87,7 @@ window.RfPortals=(()=>{
       const {show,game}=window.RfTV?.activity?.()||{}
       const current=show?.live
       const head=document.querySelector('#rfNow .tvHead h2')
-      const heading=current?'Сейчас смотрю':document.body.classList.contains('author')?'Продолжить просмотр':'Сериалы'
+      const heading=document.getElementById('rfNow').classList.contains('hasResume')?'Продолжить':current?'Сейчас смотрю':document.body.classList.contains('author')?'Продолжить просмотр':'Сериалы'
       if(head.textContent!==heading)head.textContent=heading
       if(root.dataset.view==='work')return
       const tv={sop:'194/486526',dead:'4/12055'}[show?.id]

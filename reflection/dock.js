@@ -44,7 +44,7 @@ window.RfDock = function(api){
   function nowPlaying(){
     const t=api.track(),p=api.player()
     if(suspended||!t||!p||p.failed||(!p.playing&&!p.seconds))return null
-    return {id:api.id(),title:t.title,artist:t.artist,playing:!!p.playing,mode:t.mode}
+    return {id:api.id(),title:t.title,artist:t.artist,playing:!!p.playing,mode:t.mode,seconds:Math.floor(p.seconds||0)}
   }
   function paint(){
     const t=api.track(),p=api.player()
@@ -174,7 +174,7 @@ window.RfDock = function(api){
   }
   async function archiveAssets(){
     const url=new URL(archive.href)
-    url.searchParams.set('ui','cases30')
+    url.searchParams.set('ui','play31')
     const res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
     if(!res.ok||new URL(res.url).origin!==base.origin)throw Error('archive')
     const doc=new DOMParser().parseFromString(await res.text(),'text/html')
@@ -315,7 +315,7 @@ window.RfDock = function(api){
       if(!isMusic()&&!u.hash)return
     }else return
     e.preventDefault()
-    go(u,true,a.matches('.hubSong,.pickPlay'),a.eveningQueue)
+    go(u,true,a.matches('.hubSong,.pickPlay,.resumeSong'),a.eveningQueue)
   })
   addEventListener('rfhub',()=>go(new URL(location.href),false))
   addEventListener('popstate',()=>{

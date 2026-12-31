@@ -18,6 +18,60 @@
   const isShelf=()=>['#for-you','#evening'].includes(location.hash)
   let used=new Set(),shown=[],buckets=[],renderedDay='',seeking=isShelf()
   const applied=new Set()
+  // Keep the original episode links and use the same verified catalogue as the personal shelf.
+  const strip=$('rfNow'),rail=strip.querySelector('.tvShows')
+  let lastSong=null,stamp=''
+  function resumeMedia(){
+    const show=visible()&&!$('rfArchive').hasAttribute('data-gate')&&!$('rfArchive').hidden
+    const live=show&&window.rfSoundbar?.nowPlaying?.()
+    const recent=show&&library?.recent?.[0]
+    const track=recent&&library.tracks?.[recent]
+    const seconds=Number(library?.positions?.[recent])||0
+    const paused=track&&seconds>=5&&(!track.durationSeconds||seconds<track.durationSeconds-8)&&!library.hidden?.includes(recent)
+    const song=show&&(live||lastSong||(paused&&{id:recent,title:track.title,seconds}))
+    const game=show&&list.find(x=>x.kind===2&&x.stage===1&&!x.played)
+    const steam=game&&/^[1-9]\d{0,9}$/.test(game.steam)&&!matchMedia('(pointer:coarse)').matches
+    const key=JSON.stringify([song?.id,song?.title,song?.playing||false,song?.playing?0:song?.seconds,game?.name,game?.steam,steam])
+    const count=Number(!!song)+Number(!!game)
+    if(stamp===key&&rail.querySelectorAll('.resumeCard').length===count)return
+    stamp=key
+    rail.querySelectorAll('.resumeCard').forEach(x=>x.remove())
+    function card(kind,title,sub,cover,href,label){
+      const a=el('a','resumeCard '+kind)
+      a.href=href
+      a.setAttribute('aria-label',label+' · '+title+' · '+sub)
+      const copy=el('div'),action=el('b','',kind==='resumeGame'?'↗':'▶')
+      action.setAttribute('aria-hidden','true')
+      copy.append(el('strong','',title),el('span','',sub))
+      if(cover){
+        const img=el('img')
+        img.alt='';img.referrerPolicy='no-referrer';img.decoding='async'
+        img.onerror=()=>img.remove()
+        img.src=cover;a.append(img)
+      }
+      a.append(copy,action);rail.append(a)
+      return a
+    }
+    if(song){
+      const sec=Math.floor(song.seconds||0)
+      const sub=song.playing?'Сейчас играет':'Музыка · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
+      card('resumeSong',song.title,sub,RfCover(song.id),'./music.html#track='+encodeURIComponent(song.id)+'&resume=1','К треку')
+    }
+    if(game){
+      const cover=/^[1-9]\d{0,9}$/.test(game.steam)?'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+game.steam+'/header.jpg':''
+      const a=card('resumeGame',game.name,steam?'Открыть в Steam':'Игра · Моя запись',cover,steam?'steam://rungameid/'+game.steam:'#games','Продолжить')
+      if(!steam)a.onclick=e=>{
+        e.preventDefault()
+        const i=list.findIndex(x=>x.kind===2&&x.stage===1&&!x.played&&x.name===game.name&&x.steam===game.steam)
+        if(i>=0&&visible())openEntry(i)
+      }
+    }
+    strip.classList.toggle('hasResume',!!count)
+    strip.hidden=!rail.childElementCount
+    strip.setAttribute('aria-label',count?'Продолжить':'Сериалы')
+    if(count)strip.querySelector('h2').textContent='Продолжить'
+    else if(strip.querySelector('h2').textContent==='Продолжить')strip.querySelector('h2').textContent=owner?'Продолжить просмотр':'Сериалы'
+  }
   const delays=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
   function jump(){
     if(!visible()||!loaded){seeking=true;return}
@@ -258,6 +312,7 @@
   }
   function draw(force=false){
     const show=visible()
+    resumeMedia()
     panel.hidden=shortcut.hidden=!show
     if(!show){evening.clear();return}
     if(!loaded){
@@ -344,6 +399,7 @@
     owner=!!e.detail?.office
     epoch++
     if(!owner){
+      lastSong=null;resumeMedia()
       evening.clear()
       plansBox.close();plansBox.replaceChildren();planned=[];plansOnly=false
       $('eveNew').setAttribute('aria-pressed','true');$('evePlans').setAttribute('aria-pressed','false')
@@ -358,6 +414,8 @@
   for(const name of ['rf-ready','rf-draw','rf-taste','rfhub','rfpage','pageshow'])addEventListener(name,update)
   addEventListener('rf-track',()=>{
     const now=window.rfSoundbar?.nowPlaying?.()
+    if(owner&&now?.id)lastSong={...now,playing:false}
+    resumeMedia()
     if(now?.id&&now.playing){applied.add('3-'+now.id);update()}
   })
   addEventListener('online',()=>{if(visible())load()})

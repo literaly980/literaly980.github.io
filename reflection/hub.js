@@ -189,7 +189,7 @@
   window.addEventListener('popstate',()=>{clearSearch(false);showView()})
   window.addEventListener('hashchange',()=>{if(!root.hidden)showView()})
   window.addEventListener('rfpage',()=>{
-    if(!root.hidden&&(/^#music(&|$)/.test(location.hash)!==(root.dataset.view==='music')))showView()
+    if(!root.hidden&&(!location.hash||/^#music(&|$)/.test(location.hash)!==(root.dataset.view==='music')))showView()
   })
   window.addEventListener('rf-kind',e=>go(['movies','watch','games'][e.detail]))
   $('rateKinds').onclick=e=>{

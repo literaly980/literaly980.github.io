@@ -70,6 +70,12 @@ html:has(#musicRoom[open]:not(.mFold)){overflow:hidden}
 #musicRoom #mTransport .mIcon:is(:first-child,:last-child){color:#aaa9b1}
 #musicRoom .mIcon.mLiked,#musicRoom button:hover:not(.mMode,.mMain,.mSleeve),#musicRoom #mExternal a:hover{color:var(--accent)}
 #musicRoom #mHelp{margin:10px 16px 5px;font:14px/1.42 Arial;color:#e3dee4}
+#musicRoom #mHelp.mRecover{border-top:1px solid #ffffff20;padding:12px 0 0;color:#ffddcf}
+#musicRoom .mRecover div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#musicRoom .mRecover button{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;background:#ffffff14;border-radius:12px;color:white;font:600 14px Arial;cursor:pointer}
+#musicRoom .mRecover button:first-child{background:#ff7959;color:#180e0c}
+#musicRoom.mStage #mHelp.mRecover{max-height:24dvh;flex:none;width:min(92%,390px);padding-top:6px}
+#musicRoom.mStage:has(.mRecover) #mVideo{max-height:38dvh}
 #musicRoom #mExternal{margin:0 18px;border-top:1px solid #ffffff12;justify-content:center}
 #musicRoom #mExternal a{font-size:13px;color:#ceccd4}
 #musicRoom #mExternal svg{width:14px}
@@ -332,7 +338,7 @@ html.rfListening #rfMini{display:none!important}
 #musicRoom.mStage :is(.mShell,.mBody){display:contents;animation:none}
 #musicRoom.mStage .mShell>:not(.mBody,.mStageNote),#musicRoom.mStage .mLibrary,
 #musicRoom.mStage #mDeck>:is(#mExtras,#mFeel),#musicRoom.mStage:not(.mFilm) #mExternal,
-#musicRoom.mStage #mHelp[hidden]+#mExternal,#musicRoom.mStage #mExternal a+a,
+#musicRoom.mStage #mHelp[hidden]~#mExternal,#musicRoom.mStage #mExternal a+a,
 #musicRoom.mStage #mNow :is(button,.mKicker),#musicRoom.mStage #mTransport :is([data-action=again],[data-action=shuffle]),
 #musicRoom.mStage #mVideo :is(.mFileSource,.mJacketFog,.jacketSignal,b,.mSleeve>span),
 #musicRoom.mStage #mPercent{display:none!important}

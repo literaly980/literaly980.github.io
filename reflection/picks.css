@@ -1,4 +1,20 @@
 /* Reflection / personal shelf */
+#rfNow.hasResume .tvShows{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#555763 transparent;padding:3px 1px 9px}
+#rfNow.hasResume .tvShows a{flex:1 0 clamp(235px,23%,320px);min-height:180px;padding:18px 16px;box-sizing:border-box;scroll-snap-align:start}
+#rfNow.hasResume .tvShows .recentEpisode{order:-3}
+#rfNow.hasResume .tvShows .resumeSong{order:-2;background:linear-gradient(125deg,#543364,#151435)}
+#rfNow.hasResume .tvShows .resumeGame{order:-1;background:linear-gradient(125deg,#184343,#131d32)}
+#rfNow.hasResume .tvShows div{min-width:0}
+#rfNow.hasResume .tvShows strong{font-size:clamp(20px,1.65vw,26px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#rfNow.hasResume .tvShows div span{font-size:14px}
+#rfNow.hasResume .tvShows a>b{width:34px;height:34px}
+#rfNow.hasResume .tvShows a:before{background:linear-gradient(0deg,#060509f2 4%,#06050999 40%,#07070905 88%)}
+#rfNow.hasResume .tvShows .resumeSong img{object-position:center}
+#rfNow.hasResume .tvShows a:focus-visible{outline-offset:-3px}
+@media(max-width:640px){
+  #rfNow.hasResume .tvShows{gap:10px}
+  #rfNow.hasResume .tvShows a{flex-basis:81%;min-height:154px}
+}
 #for-you[hidden],#for-you [hidden],#toPicks[hidden],#rfArchive:not([data-view=library]) :is(#toPicks,#for-you){display:none!important}
 .hubHead #toPicks{min-height:44px;background:#19191ed9;color:#fff;border-radius:12px;padding:10px 15px;font:700 15px Arial,sans-serif;white-space:nowrap;letter-spacing:-.03em}
 #toPicks span,#pickHeading i{color:#ff5736;font-style:normal}

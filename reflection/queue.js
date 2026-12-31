@@ -1,3 +1,17 @@
+// Keep the listener's ordering. A session finishes on a track boundary, never mid-song.
+window.RfQueueLength=function(current,upcoming,seconds,duration){
+  if(!(current>=0)||!Number.isFinite(current)||!Number.isFinite(seconds)||seconds<=0)return null
+  let total=current,unknown=0
+  const next=[]
+  for(const id of upcoming){
+    if(total>=seconds)break
+    const n=duration(id)
+    if(!Number.isFinite(n)||n<=0){unknown++;continue}
+    if(Math.abs(total+n-seconds)>seconds-total)break
+    next.push(id);total+=n
+  }
+  return {next,total,unknown}
+}
 // One list and one sleep timer, whether the transport is full size or docked.
 window.RfQueue = function(api){
   const {icon,escape,time}=api
@@ -13,7 +27,14 @@ window.RfQueue = function(api){
       <span class="qSound" aria-hidden="true"></span><span class="qToggle"></span></button>
     <div class="qTools">
       <button data-q="mix">${icon('shuffle')} Перемешать</button>
+      <button data-q="fit" aria-expanded="false" aria-controls="qWindow">На время</button>
       <button data-q="sleep" aria-expanded="false" aria-controls="rfSleep">${icon('moon')}<span>Таймер сна</span></button>
+    </div>
+    <div class="qSession" hidden>
+      <div id="qWindow" hidden role="group" aria-label="Подобрать очередь по времени">
+        ${[15,25,45].map(n=>`<button data-length="${n}">${n} мин</button>`).join('')}
+      </div>
+      <div class="qSessionInfo"><span></span><button hidden data-q="restore">Вернуть все</button></div>
     </div>
     <div id="rfSleep" hidden role="group" aria-label="Остановить музыку">
       ${[15,30,45,60].map(n=>`<button data-min="${n}">${n} мин</button>`).join('')}
@@ -66,6 +87,7 @@ window.RfQueue = function(api){
     search.setAttribute('aria-label',open?'Закрыть поиск':'Поиск в очереди')
     if(open){
       options(false)
+      sessionOptions(false)
       fitKeyboard()
       window.visualViewport?.addEventListener('resize',fitKeyboard)
     }else{
@@ -74,6 +96,7 @@ window.RfQueue = function(api){
       sheet.classList.remove('qCompact')
     }
     if(!sheet.open)return
+    paintSession()
     filter()
     list.scrollTop=0
     if(focus)(open?field:search.disabled?undo:search).focus({preventScroll:true})
@@ -81,6 +104,73 @@ window.RfQueue = function(api){
   field.addEventListener('input',()=>{filter();list.scrollTop=0})
   let rows=[],previous,deadline=0,alarm,ticker,pausedBySleep=false
   let baseVolume=null,fade
+  let session=null,sessionClock
+  const fit=el('[data-q=fit]'),windows=el('#qWindow'),sessionInfo=el('.qSessionInfo span')
+  const remaining=({track,player})=>{
+    const length=player?.duration||track?.durationSeconds
+    return length>0?Math.max(0,Math.ceil(length-(player?.seconds||0))):NaN
+  }
+  const duration=id=>api.remaining(id)
+  function resetSession(){
+    session=null
+    clearInterval(sessionClock)
+    fit.textContent='На время'
+  }
+  function sessionOptions(open){
+    windows.hidden=!open
+    fit.setAttribute('aria-expanded',String(open))
+    if(open){options(false);windows.querySelector('button').focus({preventScroll:true})}
+    paintSession()
+  }
+  function paintSession(){
+    if(!sheet.open&&!session)return
+    const {id,track,player,next}=api.read()
+    if(session){
+      const i=session.chosen.indexOf(id)
+      if(i<0||session.chosen.length-i-1!==next.length||next.some((k,j)=>k!==session.chosen[i+j+1]))resetSession()
+    }
+    el('.qSession').hidden=!sheet.open||!opts.hidden||(!session&&windows.hidden)||!field.hidden
+    if(!sheet.open)return
+    const current=remaining({track,player})
+    for(const b of windows.children){
+      b.disabled=!Number.isFinite(current)
+      b.setAttribute('aria-pressed',String(session?.minutes===+b.dataset.length))
+    }
+    el('[data-q=restore]').hidden=!session
+    if(!session){
+      sessionInfo.textContent=Number.isFinite(current)?'Подберём целые треки с учётом текущего.':'Длительность трека неизвестна. Выбери другой.'
+      return
+    }
+    const left=next.reduce((sum,k)=>sum+duration(k),current)
+    const extra=session.unknown?' · Без длительности пропущено '+session.unknown:''
+    sessionInfo.textContent=(Number.isFinite(left)?'Осталось ≈ '+time(Math.ceil(left)):'Длительность изменилась')+extra
+    fit.textContent=session.minutes+' мин'
+  }
+  function fitSession(minutes){
+    const state=api.read()
+    const {id,tracks}=state
+    const original=session?session.original.slice(session.original.indexOf(id)+1).filter(k=>tracks[k]&&api.available(k)):state.next
+    const result=window.RfQueueLength(remaining(state),original,minutes*60,duration)
+    if(!result)return
+    resetSession()
+    previous=null
+    session={minutes,original:[id,...original],chosen:[id,...result.next],unknown:result.unknown}
+    api.replace(result.next)
+    sessionOptions(false)
+    fit.focus({preventScroll:true})
+    sessionClock=setInterval(()=>{if(sheet.open&&!document.hidden)paintSession()},1000)
+    el('.qAnnounce').textContent='Подобрано на '+time(Math.round(result.total))
+  }
+  function restoreSession(){
+    if(!session)return
+    const {id,tracks}=api.read()
+    const next=session.original.slice(session.original.indexOf(id)+1).filter(k=>tracks[k]&&api.available(k))
+    resetSession()
+    api.replace(next)
+    sessionOptions(false)
+    fit.focus({preventScroll:true})
+    el('.qAnnounce').textContent='Очередь восстановлена'
+  }
   const buttons=`<button data-action="upcoming">${icon('queue')}Очередь <span id="qTotal"></span></button>
     <button data-action="sleep">${icon('moon')}<span id="qTimer">Таймер сна</span></button>`
   function countDown(){
@@ -156,6 +246,8 @@ window.RfQueue = function(api){
   }
   function options(show){
     opts.hidden=!show
+    if(show)sessionOptions(false)
+    else paintSession()
     el('[data-q=sleep]').setAttribute('aria-expanded',String(show))
     el('[data-min="0"]').disabled=!deadline
     if(show)el('[data-min="15"]').focus({preventScroll:true})
@@ -164,6 +256,7 @@ window.RfQueue = function(api){
     const {id,track,player,next,tracks}=api.read()
     const count=get('qTotal')
     if(count)count.textContent=next.length||''
+    paintSession()
     if(!sheet.open)return
     if(!track){sheet.close();return}
     const playing=api.canPause(player)
@@ -245,6 +338,9 @@ window.RfQueue = function(api){
     const button=e.target.closest('button')
     if(!button||button.disabled)return
     const {q,min}=button.dataset
+    if(button.dataset.length)return fitSession(+button.dataset.length)
+    if(q==='fit')return sessionOptions(windows.hidden)
+    if(q==='restore')return restoreSession()
     if(min!==undefined){choose(min);return}
     if(q==='close'){sheet.close();return}
     if(q==='search'){searching(field.hidden);return}
@@ -280,6 +376,7 @@ window.RfQueue = function(api){
     el('.qAnnounce').textContent=rows[0]?'Дальше · '+api.read().tracks[rows[0]].title:'Очередь пуста'
   })
   sheet.addEventListener('close',()=>{
+    sessionOptions(false)
     searching(false,false)
     rows=[];previous=null
     list.replaceChildren()
@@ -291,6 +388,6 @@ window.RfQueue = function(api){
   return {buttons,show,draw,check,
     blocked:()=>check()||pausedBySleep,
     manual:()=>{pausedBySleep=false},
-    clear:()=>{disarm();pausedBySleep=false;sheet.close()}
+    clear:()=>{resetSession();disarm();pausedBySleep=false;sheet.close()}
   }
 }

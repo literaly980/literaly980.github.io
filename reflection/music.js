@@ -553,7 +553,7 @@
   function toast(text,action,label) {
     if (!active()) return
     const box=find('mToast')
-    box.classList.toggle('mStageNote',!!stage&&!action)
+    box.classList.toggle('mStageNote',!!stage&&(!action||action==='restoreTrack'))
     box.innerHTML=escape(text)+(action?`<button data-action="${action}">${label}</button>`:'')
     box.hidden=false
     clearTimeout(toastTimer)
@@ -611,6 +611,7 @@
             <button type="button" id="mExpand" data-action="stage" aria-label="На весь экран" title="На весь экран" aria-pressed="false">${icon('expand')}</button>
           </div>
           <div id="mTransport"></div>
+          <div id="mHelp" hidden role="status"></div>
           <div id="mVolume"><button id="mMute" type="button"></button><input id="mLevel" type="range" min="0" max="100" step="1" aria-label="Громкость музыки"><output id="mPercent" for="mLevel"></output></div>
           <div id="mFeel"></div>
           <div id="mExtras">${sheet.buttons}</div>
@@ -618,7 +619,6 @@
             <label>Движение фона<select id="mMotion"><option value="auto">Авто</option><option value="soft">Тихое</option><option value="off">Выключено</option></select></label>
             <label><input id="mSplit" type="checkbox">Своя громкость для каждой подборки</label>
           </details>
-          <div id="mHelp" hidden role="status"></div>
           <div id="mExternal"></div>
         </section>
         <section class="mLibrary" aria-label="Библиотека">
@@ -746,6 +746,7 @@
     return after.filter(id=>lib.tracks[id]&&!exclude.has(id))
   }
   function replaceNext(ids){
+    settleSkip()
     const future=[...new Set(ids.filter(id=>Object.hasOwn(lib.tracks,id)&&id!==current))]
     const before=queue.slice(0,Math.max(0,queue.indexOf(current))).filter(id=>!future.includes(id))
     queue=[...before,current,...future]
@@ -793,9 +794,9 @@
     return button('save',on?'Убрать из сохранённых':'Сохранить в Моё',icon('save',on),on?'mLiked':'',`data-id="${id}" aria-pressed="${on}"`)
   }
   const sizeOf=t=>(t.bytes/1048576).toFixed(1).replace('.',',')
-  const buffering=p=>p?.native&&p.wantsPlay&&!p.playing&&!media.paused
+  const buffering=p=>p?.native&&!p.failed&&p.wantsPlay&&!p.playing&&!media.paused
   const canPause=p=>p?.playing||p?.waitingForNetwork||buffering(p)
-  const transportStatus=p=>p?.waitingForNetwork?'Жду сеть':buffering(p)?'Загрузка…':''
+  const transportStatus=p=>p?.waitingForNetwork?'Жду сеть':p?.failed?'Трек недоступен':buffering(p)?'Загрузка…':''
   // Music scores are kept on this device, separately from the synced movie journal.
   function rating(track,id){
     const previous=RfTaste.scores().find(r=>r.id===id)?.score||0
@@ -924,13 +925,42 @@
     else p.ticket.then(write)
   }
   function reorder(){
-    if(edited||!discovery||!player||lib.tracks[current]?.mode!==mode)return
+    if(edited||!discovery||!player||player.keepOrder||lib.tracks[current]?.mode!==mode)return
     const before=queue.slice(0,queue.indexOf(current)+1)
     queue=[...before,...freshOrder().filter(x=>!before.includes(x))]
   }
-  function stop(switched=false){
+  // Hold a manual skip briefly. Cancelling it must not penalise either song.
+  let pendingSkip=null
+  function settleSkip(cancel=false){
+    if(!pendingSkip)return
+    clearTimeout(pendingSkip.timer)
+    const previous=pendingSkip
+    pendingSkip=null
+    const info=find('mToast')
+    if(info?.querySelector('[data-action=restoreTrack]'))info.hidden=true
+    if(!cancel)pulse(previous.player,'skip')
+  }
+  function restoreTrack(){
+    const previous=pendingSkip
+    if(!previous||dock.blocked()||!active()||!lib.tracks[previous.id]||lib.hidden.includes(previous.id))return
+    settleSkip(true)
+    const ids=previous.queue.filter(k=>lib.tracks[k]&&!lib.hidden.includes(k))
+    discovery=previous.discovery
+    edited=true
+    queue=ids
+    start(previous.id,undefined,{resume:previous.seconds,reveal:false,returning:true})
+    toast('Вернулся к треку · '+time(Math.floor(previous.seconds)))
+  }
+  function stop(switched=false,canUndo=false){
+    settleSkip()
     if(!player)return
-    if(player.state!==0)pulse(player,switched&&!player.failed?'skip':'stop')
+    if(switched&&canUndo&&player.started&&!player.failed&&player.state!==0){
+      player.heard=elapsed(player)
+      player.since=null
+      pulse(player,'pause')
+      pendingSkip={id:player.id,player,seconds:player.seconds,queue:queue.slice(),discovery,
+        timer:setTimeout(()=>settleSkip(),5200)}
+    }else if(player.state!==0)pulse(player,switched&&!player.failed?'skip':'stop')
     persistProgress()
     clearInterval(player.handshake)
     clearTimeout(player.timeout)
@@ -955,6 +985,37 @@
     const el=find('mHelp')
     el.textContent=text
     el.hidden=!text
+    el.classList.remove('mRecover')
+  }
+  function unavailable(p,message){
+    if(player!==p||!active())return
+    forgetRetry(p)
+    p.failed=true;p.playing=false;p.wantsPlay=false;p.keepOrder=true
+    const box=find('mHelp')
+    help(message)
+    box.classList.add('mRecover')
+    const actions=document.createElement('div')
+    for(const [action,label] of [['retryTrack','Повторить'],['next','Следующий']]){
+      if(action==='next'&&!canStep(1))continue
+      const b=document.createElement('button')
+      b.type='button';b.dataset.action=action;b.textContent=label
+      actions.append(b)
+    }
+    box.append(actions)
+    deck()
+  }
+  function retryTrack(p){
+    if(!p?.failed||player!==p||dock.blocked())return
+    if(!p.native)return start(current,undefined,{reveal:false,resume:p.seconds})
+    p.retried=false;p.failed=false
+    help('')
+    playNative(p,true)
+    deck()
+  }
+  function checkpoint(p){
+    if(p.restore==null&&media.readyState>=1&&!media.ended&&media.currentTime>0)p.seconds=media.currentTime
+    p.keepOrder=true
+    remember(p,true)
   }
   function post(p,event) {
     p.frame.contentWindow?.postMessage(JSON.stringify({...event,id:1,channel:'widget'}),yt)
@@ -979,15 +1040,19 @@
   }
   function reconnect(p){
     if(!p?.waitingForNetwork||player!==p||!active())return
-    if(!p.wantsPlay||Date.now()>=p.retryUntil||dock.blocked()||sheet.blocked()){
+    if(!p.wantsPlay||dock.blocked()||sheet.blocked()){
       pauseNative(p)
       return
+    }
+    if(Date.now()>=p.retryUntil){
+      pauseNative(p)
+      return unavailable(p,'Ожидание остановлено. Позиция сохранена.')
     }
     if(!navigator.onLine)return
     forgetRetry(p)
     p.retried=true
     p.failed=false
-    playNative(p)
+    playNative(p,media.readyState<3)
     help('')
     deck()
   }
@@ -995,25 +1060,34 @@
     if(!p.wantsPlay||p!==player||!active())return false
     if(p.waitingForNetwork)return true
     if(navigator.onLine&&(p.retried||media.error?.code!==2))return false
+    checkpoint(p)
     p.waitingForNetwork=true
     p.retryUntil=Date.now()+180000
-    p.retryTimer=setTimeout(()=>navigator.onLine?reconnect(p):pauseNative(p),navigator.onLine?1600:180000)
-    help('Жду соединения. Нажми паузу, чтобы отменить продолжение.')
+    p.retryTimer=setTimeout(()=>{
+      if(!p.waitingForNetwork||p!==player)return
+      if(navigator.onLine)return reconnect(p)
+      pauseNative(p)
+      unavailable(p,'Сети пока нет. Продолжи, когда появится связь.')
+    },navigator.onLine?1600:180000)
+    help((navigator.onLine?'Связь прервалась.':'Нет сети.')+' Продолжу с '+time(Math.floor(p.seconds))+' при подключении. Пауза отменит запуск.')
     deck()
     return true
   }
 
-  function playNative(p) {
-    if(dock.blocked()||sheet.blocked())return
+  function playNative(p,reload=false) {
+    if(p!==player||dock.blocked()||sheet.blocked())return
     p.wantsPlay=true
-    if(media.error)media.load()
+    if(media.error||reload){
+      p.restore=p.seconds
+      media.load()
+    }
     if(audioBus?.state==='suspended')audioBus.resume().catch(()=>{})
     media.play().catch(e=>{
       if(player===p&&!p.waitingForNetwork&&!media.error&&e.name!=='AbortError')help('Нажми ▶, чтобы продолжить воспроизведение.')
     })
   }
   function syncSeek(){
-    if(!player?.native||!active()||!Number.isFinite(media.duration)||media.duration<=0)return
+    if(!player?.native||!active()||player.restore!=null||media.error||!Number.isFinite(media.duration)||media.duration<=0)return
     const seek=find('mSeek'), slider=seek.querySelector('input')
     const sec=media.currentTime
     slider.max=media.duration
@@ -1029,8 +1103,8 @@
       try{navigator.mediaSession.setPositionState({duration:media.duration,position:Math.min(sec,media.duration),playbackRate:media.playbackRate})}catch{}
     }
   }
-  function startNative(track,zero,reveal){
-    const p=player={id:current,seconds:zero?0:pos(current),native:true,ready:true,started:false,playing:false}
+  function startNative(track,seconds,reveal){
+    const p=player={id:current,seconds,restore:seconds,native:true,ready:true,started:false,playing:false}
     find('mVideo').innerHTML=`<button data-action="toggle" class="mNativeArt" aria-label="Воспроизведение или пауза" style="--h:${parseInt(current.slice(1,5),16)%360}deg">
       <b>R<span>/</span>F</b>${sleeve(current,track)}<span class="mFileSource">${escape(track.credit||'МОЯ МУЗЫКА')}</span>
     </button>`
@@ -1050,7 +1124,9 @@
     const here=()=>player===p&&active()
     media.onloadedmetadata=()=>{
       if(!here())return
-      if(p.seconds>0&&p.seconds<media.duration-1)media.currentTime=p.seconds
+      const restore=p.restore??p.seconds
+      if(restore>0&&restore<media.duration)media.currentTime=restore
+      p.restore=null
       syncSeek()
     }
     media.onplaying=()=>{
@@ -1068,7 +1144,7 @@
     }
     media.onpause=()=>{
       if(!here()||media.ended||!p.started||!media.paused)return
-      if(!media.error&&!p.waitingForNetwork)p.wantsPlay=false
+      if(!media.error&&!p.waitingForNetwork&&p.restore==null)p.wantsPlay=false
       syncSeek();state(p,2)
       if(session)session.playbackState='paused'
     }
@@ -1079,14 +1155,12 @@
       if(session)session.playbackState='paused'
       state(p,0)
     }
-    media.onerror=async()=>{
+    media.onerror=()=>{
       if(!here())return
+      checkpoint(p)
       if(p.playing)state(p,2)
       if(networkWait(p))return
-      p.failed=true;p.playing=false
-      help('Аудиофайл не загрузился. Повтори запуск или выбери другой трек.')
-      deck()
-      await refresh()
+      unavailable(p,'Не удалось загрузить этот трек.'+(p.seconds?' Продолжим с '+time(Math.floor(p.seconds))+'.':''))
     }
     applyNative(true)
     media.src=audioOrigin+track.audio
@@ -1170,24 +1244,25 @@
       if(alive()){uploading=null;find('mUpload').disabled=false}
     }
   }
-  function start(id, from, {zero=false,reveal=true}={}) {
+  function start(id, from, {zero=false,reveal=true,resume,canUndo=false,returning=false}={}) {
     if(!active() || !lib.tracks[id] || dock.blocked())return
     sheet.manual()
-    stop(current!==id)
+    stop(current!==id&&!returning,canUndo)
+    if(pendingSkip)toast('Трек пропущен','restoreTrack','Вернуть')
     if(from&&from!==queue)edited=false
     current=id
     if(from?.includes(id))queue=[...from]
     if(!queue.includes(id))queue=[id]
     const track=lib.tracks[id]
     switchLevel(track.mode)
-    if(track.audio)return startNative(track,zero,reveal)
+    const seconds=zero?0:resume??pos(id)
+    if(track.audio)return startNative(track,seconds,reveal)
     const frame=document.createElement('iframe')
-    const seconds=zero?0:pos(id)
     frame.title='YouTube · '+lib.tracks[id].title
     frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
     frame.allowFullscreen=true
     frame.referrerPolicy='strict-origin-when-cross-origin'
-    frame.src=yt+'/embed/'+id+'?'+new URLSearchParams({autoplay:1,playsinline:1,enablejsapi:1,origin:location.origin,start:seconds,rel:0})
+    frame.src=yt+'/embed/'+id+'?'+new URLSearchParams({autoplay:1,playsinline:1,enablejsapi:1,origin:location.origin,start:Math.floor(seconds),rel:0})
     const p=player={id,frame,seconds,started:false,playing:false}
     find('mVideo').replaceChildren(frame)
     help('')
@@ -1196,8 +1271,8 @@
     p.handshake=setInterval(()=>post(p,{event:'listening'}),280)
     p.timeout=setTimeout(()=>{
       clearInterval(p.handshake)
-      if(!p.ready){p.failed=true;deck()}
-      if(!p.started)help(p.ready?'Нажми ▶ в окне YouTube. Если ролик недоступен, открой его по ссылке ниже.':'Плеер не ответил. Открой трек на YouTube или повтори попытку.')
+      if(!p.ready)return unavailable(p,'Плеер YouTube не ответил.')
+      if(!p.started)help('Нажми ▶ в окне YouTube. Если ролик недоступен, открой его по ссылке ниже.')
     },12000)
     if(!stage&&isMusic()&&innerWidth<790)find('mDeck').scrollIntoView({block:'start'})
   }
@@ -1209,16 +1284,18 @@
   }
   function move(dir){
     if(!queue.length)return
+    if(dir<0&&pendingSkip)return restoreTrack()
+    const canUndo=dir>0&&isMusic()&&player?.state!==0
     const at=queue.indexOf(current)
     if((edited||discovery)&&dir>0){
       const id=nextFresh()
-      if(id)return start(id,undefined,{reveal:false})
+      if(id)return start(id,undefined,{reveal:false,canUndo})
       if(edited)return help('Очередь закончилась.')
       return help('Все новые треки в этой очереди закончились. Выбери другую подборку или открой «Все треки».')
     }
     if((edited||discovery)&&at===0&&dir<0)return toast('Это первый трек в очереди')
     if(discovery&&dir<0)edited=true
-    start(queue[(at+dir+queue.length)%queue.length],undefined,{reveal:false})
+    start(queue[(at+dir+queue.length)%queue.length],undefined,{reveal:false,canUndo})
   }
   function toggle(){
     if(dock.blocked())return
@@ -1228,7 +1305,8 @@
       return help('Ты всё послушал. Выбери трек из списка, чтобы повторить его.')
     }
     if(player?.waitingForNetwork){pauseNative(player);return}
-    if(!player||player.failed)return start(current)
+    if(player?.failed)return retryTrack(player)
+    if(!player)return start(current)
     if(player.native){
       if(media.paused)playNative(player)
       else pauseNative(player)
@@ -1297,10 +1375,7 @@
       clearTimeout(p.timeout)
       if(!p.failed){
         if(p.playing)state(p,2)
-        p.failed=true
-        p.playing=false
-        deck()
-        help('Не удалось запустить трек здесь. Попробуй открыть его в YouTube.')
+        unavailable(p,'Трек недоступен во встроенном плеере YouTube.')
       }
       return
     }
@@ -1383,6 +1458,14 @@
       modes();deck();list(true)
     }catch(e){if(g===generation&&(!fresh||e.status===403))failure(e)}
   }
+  // Some touch browsers suppress the synthetic click immediately following a swipe.
+  room.addEventListener('pointerup',e=>{
+    if(!stage||!e.isPrimary||e.pointerType!=='touch'||!pendingSkip)return
+    const b=e.target.closest('button[data-action=restoreTrack]')
+    if(!b||!b.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+    e.preventDefault()
+    restoreTrack()
+  })
   room.addEventListener('click',e=>{
     const b=e.target.closest('button[data-action]')
     if(!b||!active())return
@@ -1451,6 +1534,8 @@
       case 'saved':showTab('saved');find('mTabs').scrollIntoView({block:'nearest'});break
       case 'rotate':batch+=6;list();break
       case 'toggle':toggle();break
+      case 'retryTrack':sheet.manual();retryTrack(player);break
+      case 'restoreTrack':restoreTrack();break
       case 'again':start(current,queue,{zero:true});break
       case 'next':move(1);break
       case 'prev':move(-1);break
@@ -1558,7 +1643,8 @@
       broadcast(lib.live)
       const play=opening.request
       if(chosen&&play?.track===chosen&&play.current()&&!document.hidden){
-        if(!startEvening(chosen,play.eveningQueue))start(chosen)
+        if(!guest&&hash.has('resume')&&chosen===resumeTrack())resumeQueue()
+        else if(!startEvening(chosen,play.eveningQueue))start(chosen)
       }
       if(isMusic()&&(chosen||hash.has('mix')))find('mDeck').scrollIntoView({block:'start'})
       else if(isMusic()&&hash.has('saved')&&lib.saved.length)find('mTabs').scrollIntoView({block:'start'})
@@ -1592,6 +1678,8 @@
       if(eveningQueue){
         showTab('radio')
         startEvening(id,eveningQueue)
+      }else if(!guest&&params.has('resume')&&!player&&id===resumeTrack()){
+        resumeQueue()
       }else if(id!==current||!player){
         discovery=true
         showTab('radio')
@@ -1606,6 +1694,8 @@
   }
   const sheet=window.RfQueue({
     icon,escape,time,waveArt,toggle,media,canPause,transportStatus,
+    remaining:id=>(lib.tracks[id]?.durationSeconds||NaN)-pos(id),
+    available:id=>!lib.hidden.includes(id),
     read:()=>({id:current,track:lib?.tracks[current],player,next:nextTracks(),tracks:lib?.tracks}),
     jump:id=>{if(id&&nextTracks().includes(id))start(id)},
     replace:replaceNext,
@@ -1634,6 +1724,12 @@
   addEventListener('storage',e=>{if((e.key===ownerKey||!e.key)&&room.open){leave();location.reload()}})
   setInterval(()=>{if(player?.playing&&active())pulse(player,'beat')},11000)
   setInterval(onAir,12000)
+  addEventListener('offline',()=>{
+    const p=player
+    if(!active()||!p?.native||!p.wantsPlay)return
+    checkpoint(p)
+    if(!media.paused&&media.readyState<3)networkWait(p)
+  })
   addEventListener('online',()=>{
     reconnect(player)
     if(!active()&&isMusic()&&!opening)open()
