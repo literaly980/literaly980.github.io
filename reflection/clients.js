@@ -40,7 +40,7 @@ globalThis.RfClients=(()=>{
     }
     const logs=diary.logs.filter(l=>srcOk(l.src)&&inside(l.day))
     for(const l of logs)row(l.src).extra+=l.seconds
-    for(const o of offers)if(srcOk(o.channel)&&!o.restricted&&o.cap>0)row(o.channel).offers.push(o)
+    for(const o of offers)if(srcOk(o.channel)&&o.delivery!=='history'&&!o.restricted&&o.cap>0)row(o.channel).offers.push(o)
     const all=slot()
     for(const a of Object.values(rows)){
       for(const k of Object.keys(all))if(k!=='offers')all[k]+=a[k]
@@ -130,6 +130,7 @@ globalThis.RfClients=(()=>{
     function editMark(r){
       const {field,fields,show}=form('Учёт заказа')
       const s=sourceField(field,r.src)
+      const project=RfManager.binding(ctx,r,s,field)
       let mins,review
       fields.append(el('p','clientHint',date(r.day)+(paid(r)?' · '+money(r.net):'')+' · '+names[r.base]))
       if(r.mins)fields.append(el('p','clientHint','В карточке уже учтено '+duration(r.mins*60)+'.'))
@@ -144,7 +145,7 @@ globalThis.RfClients=(()=>{
       }
       fields.append(el('p','clientHint','Эти отметки видны только тебе. Сумма и статус заказа остаются в исходном учёте.'))
       show(()=>{
-        const next={src:s.value,minutes:Number(mins?.value||0),review:review?.value==='1'}
+        const next={src:s.value,project:project?.value||'',minutes:Number(mins?.value||0),review:review?.value==='1'}
         save({...diary,marks:{...diary.marks,[r.id]:next}},next.src)
       })
     }
@@ -249,7 +250,7 @@ globalThis.RfClients=(()=>{
       right.lastChild.href='./price/#demo'
     }
     if(a.offers.length)right.append(el('p','cpAvailable','Открытых предложений с ценой · '+a.offers.length))
-    if(check.length){
+    if(check.length&&!ctx.manager){
       const list=el('details','cpReview')
       list.open=ui.checkOpen??(!a.offers.length&&!a.work&&!a.open)
       list.ontoggle=()=>{if(list.isConnected)ui.checkOpen=list.open}
@@ -266,6 +267,7 @@ globalThis.RfClients=(()=>{
       right.append(list)
     }
     layout.append(left,right);box.append(layout)
+    if(ctx.manager)box.append(RfManager.render(ctx,src,model,names,money))
 
     details.open=!!ui.details
     details.ontoggle=()=>{if(details.isConnected)ui.details=details.open}

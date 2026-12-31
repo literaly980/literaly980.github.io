@@ -35,7 +35,7 @@ window.RfEarnings=(()=>{
       ['Freelance.ru','Фильтры товаров',5],['Напрямую','Автоматизация отчётов',8]
     ]
     const details=node('details','sampleJobs')
-    details.append(node('summary','',jobs.length+' заказов · вымышленный пример'))
+    details.append(node('summary','',jobs.length+' заказов · пример за месяц'))
     const controls=node('div','sampleFilters')
     const rows=node('div','sampleList')
     const hint=node('p','sampleRate')
@@ -132,7 +132,7 @@ window.RfEarnings=(()=>{
     const sums=values.map(v=>total+=v)
     const card=node('div','earnChart')
     const hero=node('div','earnScene')
-    const label=node('p','earnLabel',demo?'Алексей · вымышленный профиль':['Личные данные','Заказы','Биржи'][state.source||0]+' · после расходов')
+    const label=node('p','earnLabel',demo?'Пример расчёта':['Личные данные','Заказы','Биржи'][state.source||0]+' · после расходов')
     const period=month.format(at(0)).replace(/\s*г\.$/,'')
     const title=node('h2','earnTotal',rub(total))
     hero.append(label,title,node('p','earnPeriod','Заработок за '+period))

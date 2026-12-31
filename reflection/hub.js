@@ -35,7 +35,7 @@
     $('hubConnect').showModal()
   }
   login.onclick=connect
-  $('workLogin').onclick=connect
+
   $('closeLogin').onclick=()=>$('hubConnect').close()
   function workState(e){
     verifying=!!e.detail?.pending
@@ -141,7 +141,7 @@
     goWork.textContent=preview&&office?'Моя работа':'Работа'
     goWork.setAttribute('aria-pressed',String(workPage&&!(office&&preview)))
     $('toMedia').setAttribute('aria-pressed',String(!workPage))
-    $('workLogin').hidden=!workPage||!!office||verifying
+
     sample.hidden=!workPage||!work.hidden
     const mode=sample.hidden?'':verifying&&!preview?'pending':'sample'
     if(sample.dataset.mode!==mode){
@@ -339,12 +339,31 @@
     lastQuery=''
     box.hidden=true;field.setAttribute('aria-expanded','false');box.replaceChildren()
   }
+  const en="qwertyuiop[]asdfghjkl;'zxcvbnm,.",ru='йцукенгшщзхъфывапролджэячсмитьбю'
+  function layout(s){
+    const [from,to]=/[а-я]/.test(s)?[ru,en]:[en,ru]
+    return [...s].map(c=>to[from.indexOf(c)]||c).join('')
+  }
+  function near(a,b){
+    if(a.length<4||a.length>30||Math.abs(a.length-b.length)>1)return false
+    if(a.length>b.length)[a,b]=[b,a]
+    let i=0
+    while(i<a.length&&a[i]===b[i])i++
+    if(a.length!==b.length)return a.slice(i)===b.slice(i+1)
+    return a.slice(i+1)===b.slice(i+1)||
+      a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)
+  }
   function suggest(){
     const q=fold(field.value)
-    const result=[]
+    const result=[],fallback=[],termsQ=q.split(/\s+/),alternate=layout(q).split(/\s+/)
     const add=(name,sub,fn,terms='')=>{
-      if(!q||q.split(/\s+/).every(w=>fold([name,sub,terms].join(' ')).includes(w)))
-        result.push({name,sub,fn})
+      const text=fold([name,sub,terms].join(' '))
+      if(!q||termsQ.every(w=>text.includes(w)))result.push({name,sub,fn})
+      else if(q.length>=3&&!result.length&&fallback.length<9){
+        const words=text.split(/[^а-яa-z0-9]+/)
+        if(alternate.every(w=>text.includes(w))||termsQ.every(w=>text.includes(w)||words.some(x=>near(w,x))))
+          fallback.push({name,sub,fn})
+      }
     }
     if(office)add('Цели и мечты','Работа · Мои планы',()=>go('goals'),'заработок заработать накопить деньги цель шаги план доход')
     if(office)add('Подбери мне на вечер','Настроение и время',()=>{go('library');dispatchEvent(new Event('rf-picks'))},'вечер настроение досуг подборка что посмотреть')
@@ -354,7 +373,7 @@
       add('Оценки','Все рецензии',()=>go('ratings'))
       add('Музыка','Слушать', './music.html')
 
-      if(!office)add('Войти','Для владельца',connect)
+
     }else{
       for(const a of shows())add(a.querySelector('strong').textContent,a.querySelector('div span').textContent,()=>{go('watch');a.click()},'сериал смотрю '+(names[a.dataset.series]||[]).join(' '))
       add('Оценки','Рецензии',()=>go('ratings'),'сериалов фильмов игр рейтинг оценить')
@@ -365,12 +384,13 @@
       add('Музыка','Подборки','./music.html','треки песни слушать волна')
       if(office)add('Сохранённая музыка','Избранное','./music.html#saved','плейлист')
       if(office){
+        add('Менеджер заказов','Демо и отклики',()=>go('work&manager'),'демо черновики площадки заказы оплата')
         add('Работа и заработок','Панель',()=>go('work'),'поиск работы')
         add('Путь к первому клиенту','Биржи и время',()=>go('work&clients'),'заказы клиенты таймер учёт времени ставка за час оплата источник отзывы сравнить площадки')
       }
       else{
         add('Работа','Пример заработка',()=>go('work'),'график заработок зарплата за месяц доход выплаты')
-        add('Войти','Для владельца',connect,'подключить синхронизация поиск работы личный кабинет вакансии отклики переписка стажировки резюме kwork lolz')
+
       }
       for(const x of workRows)add(x.name,'Работа ↗',x.url,x.terms)
       for(const r of [...guestTitles,...list]){
@@ -383,6 +403,7 @@
       for(const [id,t] of Object.entries(catalog?.tracks||{}))
         add(t.title,t.artist+' · Музыка','./music.html#track='+encodeURIComponent(id))
     }
+    if(!result.length)result.push(...fallback)
     // A delayed catalogue or episode update must not discard the keyboard selection.
     const focused=box.contains(document.activeElement)?document.activeElement:null
     const oldIndex=focused?Array.from(box.children).indexOf(focused):-1

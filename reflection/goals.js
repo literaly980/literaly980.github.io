@@ -9,6 +9,7 @@
   let chartState={}
   const paceStates=new Map()
   let clientBook=RfClients.book(),clientUI={},jumpToClients=false
+  let discreet=false
   const dateLabel=d=>new Date(d+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
   const el=(tag,cls='',text='')=>{
     const x=document.createElement(tag)
@@ -60,7 +61,7 @@
     const title=el('summary','','Подготовить отклик')
     const edit=el('textarea')
     edit.setAttribute('aria-label','Черновик для '+p.title)
-    edit.value=drafts.get(p.id)??pitchFor(p)[1];edit.rows=6;edit.maxLength=1800
+    edit.value=drafts.get(p.id)??(p.sample?'Здравствуйте! По задаче «'+p.title+'» подготовил пример на тестовых данных. '+p.sample.line+' '+p.sample.question:pitchFor(p)[1]);edit.rows=6;edit.maxLength=1800
     edit.dataset.pitch=p.id
     edit.oninput=()=>{
       drafts.set(p.id,edit.value)
@@ -112,7 +113,7 @@
   async function pack(rows,clients){
     const iv=crypto.getRandomValues(new Uint8Array(12))
     // Keep legacy notebooks untouched until time or attribution has actually been recorded.
-    const doc=clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
+    const doc=clients.saved?.length||clients.timer||clients.logs.length||Object.keys(clients.marks).length?{v:2,rows,clients}:rows
     const body=await crypto.subtle.encrypt(cryptoParams(iv),await key,encoder.encode(JSON.stringify(doc)))
     let binary=''
     for(const v of iv)binary+=String.fromCharCode(v)
@@ -129,7 +130,7 @@
     return {rows,clients}
   }
   async function refresh(){
-    if(!active()||reading||saving||area.querySelector('.pitchDraft[open],.goalInputs:focus-within'))return
+    if(!active()||reading||saving||area.querySelector('.pitchDraft[open],.mgrDemo[open],.goalInputs:focus-within'))return
     const id=epoch,oldRev=rev
     reading=true
     try{
@@ -195,6 +196,16 @@
     }
     const head=el('div','lifeHead')
     head.append(el('h2','','Работа'))
+    function privacy(){
+      discreet=!discreet
+      render()
+      area.querySelector('.mgrCurtain')?.focus({preventScroll:true})
+    }
+    if(discreet){
+      head.append(button('Показать данные','mgrCurtain',privacy))
+      area.append(head,el('p','lifeMeta','Личные данные скрыты на этом экране.'))
+      return
+    }
     let graph
     if(ready&&income){
       graph=el('div','monthGraph')
@@ -218,6 +229,21 @@
     }else if(ready&&goal)head.append(el('div','monthNet','За месяц · Нет данных'))
     if(ready&&goals.length)head.append(button('＋ Цель','lifeNew',()=>editor()))
     area.append(head)
+    if(ready&&income){
+      const tools=el('div','mgrShortcuts')
+      if(income.manager){
+        const quick=el('a','','Менеджер заказов ↓')
+        quick.href='#work&manager'
+        quick.onclick=e=>{
+          if(location.hash!=='#work&manager')return
+          e.preventDefault()
+          $('orderManager')?.scrollIntoView({block:'start'})
+        }
+        tools.append(quick)
+      }
+      tools.append(button('Скрыть данные','mgrCurtain',privacy))
+      area.append(tools)
+    }
     if(graph)area.append(graph)
     const msg=el('div','lifeStatus',error||(!ready?'Загружаю цели…':''))
     msg.id='lifeStatus';msg.setAttribute('role','status')
@@ -331,13 +357,14 @@
     const board=income?.board
     if(income){
       const offers=(income.feed?.items||[]).map(p=>offer(p,Date.now()/1000)).filter(Boolean)
-      const panel=RfClients.render({el,button,link,data:income.clients,diary:clientBook,ui:clientUI,
+      const panel=RfClients.render({el,button,link,data:income.clients,manager:income.manager,checks:income.feed?.checks,diary:clientBook,ui:clientUI,
         offers,today:day(),draftFor,form,warn,save:(next,venue)=>commit(goals,selectedId,next,venue)})
       area.append(panel)
-      if(jumpToClients&&location.hash==='#work&clients'){
+      if(jumpToClients&&['#work&clients','#work&manager'].includes(location.hash)){
         jumpToClients=false
+        const destination=location.hash==='#work&manager'&&panel.querySelector('#orderManager')||panel
         requestAnimationFrame(()=>{
-          if(panel.isConnected&&!area.hidden)panel.scrollIntoView({block:'start',behavior:'instant'})
+          if(panel.isConnected&&!area.hidden)destination.scrollIntoView({block:'start',behavior:'instant'})
         })
       }
     }
@@ -354,7 +381,7 @@
       const action=priority.map(stage=>board.queue.find(r=>phase(r)===stage)).find(Boolean)
       const waiting=board.queue.filter(r=>['waiting','submitted'].includes(phase(r)))
       const active=income.clients?.records?.filter(r=>r[2]==='work').length??(income.pipeline||[]).filter(r=>r.state==='work').length
-      const first=income.feed?.items?.filter(p=>offer(p,Date.now()/1000)&&!p.restricted&&p.cap>0)
+      const first=income.feed?.items?.filter(p=>offer(p,Date.now()/1000)&&p.delivery!=='history'&&!p.restricted&&p.cap>0)
         .sort((a,b)=>Number(b.starter)-Number(a.starter)||b.score-a.score||b.posted-a.posted)[0]
       const learn=first?pitchFor(first):['Сверь два прайса с одинаковым итогом.',null,'./price/#balance']
       card('Что сделать',action?[taskNames[phase(action)],action.name,action.when].filter(Boolean).join(' · '):first?'Проверить условия заказа «'+first.title+'»':'Проверить свежие предложения и ответы.',action?'inbox':'vacancies',action?'Входящие':'Вакансии')
@@ -432,7 +459,7 @@
     }
     const feed=income?.feed
     const now=Date.now()/1000
-    const listings=source===1?[]:(feed?.items||[]).map(job=>offer(job,now)).filter(Boolean)
+    const listings=source===1?[]:(feed?.items||[]).map(job=>offer(job,now)).filter(p=>p&&p.delivery!=='history')
     if(source!==1&&feed?.channels){
       const filters=el('div','channels17')
       for(const [code,name] of Object.entries({'':'Все',...feed.channels})){
@@ -772,7 +799,7 @@
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
   function reset(){
     chartState={}
-    clientBook=RfClients.book();clientUI={};jumpToClients=false
+    clientBook=RfClients.book();clientUI={};jumpToClients=false;discreet=false
     paceStates.clear()
     drafts.clear()
     alertGoal=market='';openJobs=openReplies=showLimited=false;scenarios.clear();epoch++;rev=0;income=null;key=null;ready=reading=saving=false
@@ -781,7 +808,7 @@
   }
   function enter(){
     if(!active())return
-    jumpToClients=location.hash==='#work&clients'
+    jumpToClients=['#work&clients','#work&manager'].includes(location.hash)
     render();refresh()
   }
   addEventListener('rf-office',e=>{
